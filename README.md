@@ -38,7 +38,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-GSP preview builds the shared native C UI and uses GSP 1.5.1; it does not require
+GSP preview builds the shared native C UI and uses GSP 1.12.1; it does not require
 a complete firmware build. See the [complete first-preview steps](docs/project-init.md#first-native-preview).
 After design confirmation, find and fix UI rendering and interaction problems
 in the simulator first, then validate on hardware; see [the workflow](docs/project-init.md).
@@ -52,7 +52,7 @@ and resources. Device operations always go through the product CLI.
 | Source | Integration | Maintains |
 | --- | --- | --- |
 | This workspace | Current repository | Entry, configuration, Agent workflows, consumer integration checks |
-| [utils](https://github.com/esp-mosaico/esp-mosaico-utils/tree/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1) | Pinned submodule | CLI, Vibe Mode firmware, shared application components and Hello World template |
+| [utils](https://github.com/esp-mosaico/esp-mosaico-utils/tree/68c27bf1c390fe46668a9c644d96c07dd50328dc) | Pinned submodule | CLI, Vibe Mode firmware, shared application components and Hello World template |
 | [BSP](https://github.com/esp-mosaico/esp-mosaico-bsp/tree/5f88b91e1be055d1d3674364123b2779a1758377) | Pinned submodule | Product board support and peripheral examples |
 | [Raylib Lite Engine](https://github.com/espressif2022/raylib-lite-engine) | Registry component `==0.1.1`; Host tools and examples downloaded on demand | Game runtime, complete reference games, Board adapters and Host simulator |
 

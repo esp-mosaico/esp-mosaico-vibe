@@ -49,7 +49,7 @@ migration described in the game guide.
 Vibe Mode sources are not shipped in utils; `firmware/recovery/` contains the
 reviewed bundle. Source builds require an explicit external firmware project.
 Update CMake includes, component paths,
-automation and fixtures to the public [application integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md).
+automation and fixtures to the public [application integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/68c27bf1c390fe46668a9c644d96c07dd50328dc/mosaico-tools/docs/application-integration.md).
 Recovery component names, command names, protocol fields and ABI identifiers remain.
 Do not replace every occurrence of `recovery` mechanically.
 

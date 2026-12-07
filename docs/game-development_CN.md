@@ -122,7 +122,7 @@ python mosaico.py game build --project projects/my_platformer --target iris
 运行目录下生成独立工程，添加产品服务和兼容分区，再输出 System Update 包；也接受
 引擎游戏名，如 `game build sky_hop --target iris`。构建不安装固件，原生与 Iris
 产物分别存放。适配工程引用 `main/` 和可选的 `components/`，不采用源工程顶层
-分区表或自定义顶层 CMake 逻辑；资源应在组件 CMake 中声明。详见[集成契约](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)。
+分区表或自定义顶层 CMake 逻辑；资源应在组件 CMake 中声明。详见[集成契约](https://github.com/esp-mosaico/esp-mosaico-utils/blob/68c27bf1c390fe46668a9c644d96c07dd50328dc/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)。
 
 所有创建入口支持 `--dry-run`、拒绝覆盖已有目标，并初始化独立 Git 仓库和质量
 配置，见[工程创建](project-init_CN.md)。
@@ -137,7 +137,7 @@ python mosaico.py game build --project projects/my_platformer --target iris
 `game build` 自动准备缺少的 Board Manager 配置，无需先构建失败或安装全局生成器。
 已有配置会保留，Iris 构建使用独立的包装工程配置。如果 CLI 报告配置不完整或板型
 不匹配，先将 `components/gen_bmgr_codes` 备份到 `components/` 外，再重跑构建；
-修改 Board YAML 后也按此方式重新生成。生成与校验细节见[集成契约](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)。
+修改 Board YAML 后也按此方式重新生成。生成与校验细节见[集成契约](https://github.com/esp-mosaico/esp-mosaico-utils/blob/68c27bf1c390fe46668a9c644d96c07dd50328dc/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)。
 
 `game build --target iris` 在控制台输出更新包路径；`--json` 不输出结构化
 结果对象。设备安装仍单独使用 `mosaico.py`。
