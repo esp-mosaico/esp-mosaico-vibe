@@ -110,8 +110,8 @@ incremental builds, but configuration changes may recompile more source files.
 GSP applications bootstrap the pinned standalone GSPC compiler without requiring
 the Python `gsp` module. An uncached first run needs a download; offline builds
 can set `GSPC_EXECUTABLE` to an absolute path to a compatible compiler. Application
-versions are GSPC 0.6.1 and ESP-GSP 1.5.1. Vibe Mode uses its own lightweight UI
-and does not require GSP/GSPC. Shared tool acquisition lives in utils' `shared/gsp`;
+versions are ESP-GSP 1.12.1, GSPC 0.13.0 and simulator 1.12.1. Vibe Mode uses
+its own lightweight UI. Shared tool acquisition lives in utils' `shared/gsp`;
 application pins remain in `mosaico-tools/gsp-toolchain.json`.
 
 Build error summaries include configdep `touch_file` failures and their following

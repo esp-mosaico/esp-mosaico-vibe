@@ -38,7 +38,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-GSP preview builds the shared native C UI and uses GSP 1.5.1; it does not require
+GSP preview builds the shared native C UI and uses GSP 1.12.1; it does not require
 a complete firmware build. See the [complete first-preview steps](docs/project-init.md#first-native-preview).
 After design confirmation, find and fix UI rendering and interaction problems
 in the simulator first, then validate on hardware; see [the workflow](docs/project-init.md).

@@ -35,7 +35,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-GSP 预览编译共享的原生 C UI，使用 GSP 1.5.1，不要求先完成固件构建。
+GSP 预览编译共享的原生 C UI，使用 GSP 1.12.1，不要求先完成固件构建。
 完整连续命令见[首次原生预览](docs/project-init_CN.md#首次原生预览)。
 设计确认后，先在仿真器中发现并修复 UI 显示和交互问题，再做真机验证，
 详见[开发流程](docs/project-init_CN.md)。

@@ -108,7 +108,7 @@ JSON 中 `idf.version` 是用于判定的版本，`idf.version_source` 标明来
 
 GSP 应用使用固定版本的独立 GSPC 编译器引导，无需为此安装 Python `gsp`
 模块。首次无缓存时需要下载；离线可用 `GSPC_EXECUTABLE` 指定兼容编译器的
-绝对路径。应用使用 GSPC 0.6.1 和 ESP-GSP 1.5.1；Vibe Mode 使用自己的轻量 UI，
+绝对路径。应用使用 ESP-GSP 1.12.1、GSPC 0.13.0 和模拟器 1.12.1；Vibe Mode 使用自己的轻量 UI，
 不依赖 GSP/GSPC。共享下载逻辑位于 utils 的 `shared/gsp`，应用版本由
 `mosaico-tools/gsp-toolchain.json` 固定。
 

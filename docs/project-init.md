@@ -68,7 +68,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-`reconfigure` resolves the pinned ESP-GSP 1.5.1 and other component dependencies;
+`reconfigure` resolves the pinned ESP-GSP 1.12.1 and other component dependencies;
 it does not compile the firmware. The preview builds the application's native C
 backend in `build-sim/` and obtains the matching GSP tools automatically. A host C
 compiler, CMake and network access for uncached downloads are required. A full
@@ -105,3 +105,18 @@ table and unchanged resources.
 The generated Hello World sources do not contain absolute development-machine paths.
 After moving or cloning the entire workspace, initialize the pinned dependencies
 and rebuild. Old build caches are not portable artifacts.
+
+## Upgrade an existing GSP application
+
+Update the Utils submodule to the workspace pin with
+`git submodule update --init submodule/esp-mosaico-utils`. Set
+`espressif/esp-gsp: "==1.12.1"` in the application's `main/idf_component.yml`,
+then reconfigure in a fresh build directory so CMake picks up GSPC 0.13.0.
+
+```sh
+idf.py -C projects/my_app -B build-gsp-1.12.1 -D IDF_TARGET=esp32s31 reconfigure
+python mosaico.py project sim --project projects/my_app --interactive
+```
+
+For device installation, rebuild the firmware and GSP resources together. Use
+`system-update` when the resource image changes.

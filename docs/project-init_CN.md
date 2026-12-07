@@ -58,7 +58,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-`reconfigure` 解析固定版本 ESP-GSP 1.5.1 及其他组件依赖，不编译固件。
+`reconfigure` 解析固定版本 ESP-GSP 1.12.1 及其他组件依赖，不编译固件。
 预览会在 `build-sim/` 编译应用的原生 C 后端，并自动获取匹配的 GSP 工具；
 需要 Host C 编译器、CMake，缓存未命中时需要联网。首次预览不要求完整固件构建，
 设备交付时才构建固件。有限时长冒烟检查可将 `--interactive` 换成
@@ -85,3 +85,16 @@ Vibe Mode 的方式见[设备模式](device-modes_CN.md)。新应用、布局变
 
 Hello World 生成源码不保存开发机绝对路径。移动或重新克隆整个工作区后，初始化固定版本
 依赖并重新构建；旧构建缓存不作为可移植产物。
+
+## 升级现有 GSP 应用
+
+运行 `git submodule update --init submodule/esp-mosaico-utils`，让 Utils 使用工作区固定的版本。
+将应用的 `main/idf_component.yml` 中的依赖改为 `espressif/esp-gsp: "==1.12.1"`，
+然后用新的构建目录重新配置，让 CMake 选到 GSPC 0.13.0。
+
+```sh
+idf.py -C projects/my_app -B build-gsp-1.12.1 -D IDF_TARGET=esp32s31 reconfigure
+python mosaico.py project sim --project projects/my_app --interactive
+```
+
+上板前一起重建固件和 GSP 资源。资源镜像变化时用 `system-update` 安装。
