@@ -150,7 +150,7 @@ It also accepts a named Registry example, such as `game build sky_hop --target i
 Build does not install firmware. Native and Iris outputs use separate directories.
 The wrapper references `main/` and optional `components/`; it does not use the
 source's top-level partition table or custom top-level CMake logic. Declare
-resources in component CMake files. See the [integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games).
+resources in component CMake files. See the [integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/68c27bf1c390fe46668a9c644d96c07dd50328dc/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games).
 
 All creators support `--dry-run`, refuse existing targets and initialize an
 independent Git repository plus quality configuration. See [project creation](project-init.md).
@@ -168,7 +168,7 @@ failed build or global generator installation is needed. It preserves existing
 configuration, and Iris builds use a separate wrapper configuration.
 If the CLI reports incomplete or mismatched configuration, preserve
 `components/gen_bmgr_codes` outside `components/` and repeat the build. Do the
-same after editing Board YAML. See the [integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)
+same after editing Board YAML. See the [integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/68c27bf1c390fe46668a9c644d96c07dd50328dc/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)
 for generation and validation details.
 
 Keep normal console output when building: this revision's successful
