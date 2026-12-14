@@ -7,8 +7,9 @@ description: Develop Mosaico games with Raylib Lite Engine, validate shared game
 
 Use the [workspace game guide](../../../docs/game-development_CN.md) as the
 single entry for creation, pinned Engine technical references, simulation,
-Board Manager setup and product builds. It applies to Registry `0.1.1` without
-requiring a component update. Keep ordinary app manifests pinned; local Engine
+Board Manager setup and product builds. Check the pinned Registry version and
+revision in `submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json`
+(initialize utils first if absent). Keep ordinary app manifests pinned; local Engine
 overrides are an explicit development choice.
 
 User games belong in `projects/`; runtime and reusable reference games belong

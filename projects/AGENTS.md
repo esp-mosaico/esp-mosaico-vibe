@@ -50,3 +50,36 @@ template-owned settings and keep application-specific policy in the application.
 
 - Prefer reusable instance buffers, memory pools or ring buffers in high-frequency
   or latency-sensitive paths. Avoid repeated heap allocation in those paths.
+
+## NAND file storage
+
+- Store files on the board NAND only through the BSP's `mosaico_nand_storage`
+  component (`CONFIG_MOSAICO_NAND_STORAGE_ENABLE`, mounted at `/nand` via
+  `mosaico_nand_storage_mount()`) resolved from the same BSP checkout as
+  `esp-mosaico-bsp`; any other LittleFS use must take `joltwallet/littlefs`
+  from that BSP revision.
+- Vibe Mode shares this volume. Do not mount `bsp_nand_flash_init_blockdev()`
+  or registry `spi_nand_flash`/`littlefs` directly, and never format NAND
+  automatically (including `format_if_mount_failed`). Call
+  `mosaico_nand_storage_reclaim()` after committed changes once all files are
+  closed; on unrecoverable mount failures, keep UI/Recovery available or call
+  `iris_ota_support_enter_recovery()` so Vibe Mode handles user-confirmed
+  recovery.
+
+## Upgrading existing template dependencies
+
+- When building or maintaining an existing application in `projects/` after a
+  workspace/utils update fails with an `espressif/esp-gsp` version conflict
+  (against `esp_mosaico_gsp_bundle` / `esp_mosaico_gsp_iris`) or an untrusted
+  local `esp_iris` extension, do **not** downgrade/edit files under
+  `submodule/esp-mosaico-utils/` or edit `managed_components/` in place.
+- Do not silently rewrite an existing application's dependency pins. Explain the
+  conflict and the target pinned version from
+  `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`; once the user
+  confirms (or the current task explicitly authorizes upgrading/fixing the
+  existing project's build), follow
+  [Upgrading existing GSP applications](../docs/workspace-migration.md#upgrading-existing-gsp-applications)
+  to align `main/idf_component.yml`, register `MOSAICO_ESP_IRIS_ROOT` if needed,
+  clear stale `GSPC_EXECUTABLE` CMake cache entries, re-run `idf.py reconfigure`
+  and `project sim` validation, and note that device delivery requires
+  `iris system-update` when MOSGSP resources change.

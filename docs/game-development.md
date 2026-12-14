@@ -2,7 +2,8 @@
 
 [简体中文](game-development_CN.md) | [Documentation index](README.md)
 
-Prefer **Raylib Lite Engine** (`espressif2022/raylib-lite-engine`, pinned to `0.1.1`) for games. It owns
+Prefer **Raylib Lite Engine** (`espressif2022/raylib-lite-engine`, version pinned in
+`submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json`) for games. It owns
 complete reference games, runtime, rendering, assets, behavior tests and Host
 simulation. BSP owns product board support and peripheral examples. Native engine
 examples use their own Board Manager adapters; a native build alone does not add
@@ -14,19 +15,23 @@ This page owns **creation, simulation, builds and installation in Mosaico**.
 Engine documents below own game architecture and API details; the skill keeps
 execution constraints rather than repeating the full workflow.
 
-The runtime is pinned to `0.1.1`. Tools and these technical references use the
-revision recorded in utils' `raylib-toolchain.json`. They remain usable without
-a component update. Maintain documentation in its owning repository, not the tool cache.
+The pinned runtime version and revision live in
+`submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json`. Tools and the
+technical references below use that pinned revision and remain usable without a
+component update. Maintain documentation in its owning repository, not the tool
+cache. The online Engine repository reference is linked from the centralized
+[documentation index](README.md#upstream-references); locally, `python mosaico.py game prepare --json`
+returns the prepared cache root containing these paths:
 
-| Task | Technical reference |
+| Task | Path inside prepared Engine cache |
 | --- | --- |
-| Structure model/view/feedback/module code and declare `game.sim.json` | [Game development](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/game-development.EN.md) |
-| Choose rendering paths and design inputs, feedback and asset manifests | [Reusable designs](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/reference-designs.EN.md) |
-| Check threads, lifecycle, frame ownership, input, audio and saves | [Public API contract](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/API.md) |
-| Choose public, low-level or Raylib-compatible interfaces | [API usage boundaries (Chinese)](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/custom-api.CN.md) |
-| Implement Scene lifecycle, hit testing, multiple pointers and focus | [Scene/UI contract (Chinese)](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/scene-ui.CN.md) |
-| Configure recorded input, state output and Host options | [Host reference](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/host/README.md) |
-| Select a complete reference game | [Examples and board matrix](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/examples/README.md) |
+| Structure model/view/feedback/module code and declare `game.sim.json` | `docs/game-development.EN.md` |
+| Choose rendering paths and design inputs, feedback and asset manifests | `docs/reference-designs.EN.md` |
+| Check threads, lifecycle, frame ownership, input, audio and saves | `API.md` |
+| Choose public, low-level or Raylib-compatible interfaces | `docs/custom-api.CN.md` |
+| Implement Scene lifecycle, hit testing, multiple pointers and focus | `docs/scene-ui.CN.md` |
+| Configure recorded input, state output and Host options | `host/README.md` |
+| Select a complete reference game | `examples/README.md` |
 
 These are architecture and API references, not a complete step-by-step tutorial.
 Create a project below, then consult the relevant reference. Use the `mosaico.py`
@@ -76,7 +81,8 @@ Wi-Fi and language preferences in the device adapter as described in
 
 ## Registry runtime and pinned development tools
 
-New games declare `espressif2022/raylib-lite-engine: "==0.1.1"` without
+New games declare the pinned `espressif2022/raylib-lite-engine` version
+from `submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json` without
 `override_path`. IDF downloads the firmware runtime into `managed_components/`.
 The component does not ship the Host simulator. `game prepare` downloads the
 matching Host and blank-game launcher/Board helpers from a pinned
@@ -95,7 +101,7 @@ runtime, explicitly add `override_path` to the app's Engine manifest dependency.
 Normal applications retain the exact Registry pin.
 
 Existing games are not rewritten automatically. Remove their Engine
-`override_path`, pin `==0.1.1`, point `RAYLIB_LITE_ENGINE_ROOT` at the prepared
+`override_path`, pin the exact version from `raylib-toolchain.json`, point `RAYLIB_LITE_ENGINE_ROOT` at the prepared
 toolchain (prefer the CLI's environment value), and regenerate Board Manager
 files against that path. Do not erase old builds or source checkouts to migrate;
 use a separate build directory if stale paths prevent reconfiguration.
@@ -104,7 +110,7 @@ use a separate build directory if stale paths prevent reconfiguration.
 
 `game create/new` supports `shooter`, `sky-hop`, `tower-defense`, `last-zone`,
 `living-worlds` and `neon-rift-rally`, plus `blank`. Examples are downloaded from
-Registry version `0.1.1` with their private `shared/` launcher and Board, then
+the pinned Registry version with their private `shared/` launcher and Board, then
 copied into the user project. The first download needs the pinned ESP-IDF
 environment (`IDF_PATH`, or `--idf-path`); a cached example needs no SDK or network
 for creation. Both blank and example creation dry runs do not download anything.
@@ -112,8 +118,9 @@ for creation. Both blank and example creation dry runs do not download anything.
 To download and locate an example independently, the upstream command is:
 
 ```sh
-# Run in the directory that should contain last_zone_extraction/.
-idf.py create-project-from-example "espressif2022/raylib-lite-engine=0.1.1:last_zone_extraction"
+# Run in the directory that should contain last_zone_extraction/; replace <version>
+# with the pinned version from submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json.
+idf.py create-project-from-example "espressif2022/raylib-lite-engine=<version>:last_zone_extraction"
 ```
 
 The workspace equivalent downloads into a versioned cache and reports its path:
@@ -150,7 +157,9 @@ It also accepts a named Registry example, such as `game build sky_hop --target i
 Build does not install firmware. Native and Iris outputs use separate directories.
 The wrapper references `main/` and optional `components/`; it does not use the
 source's top-level partition table or custom top-level CMake logic. Declare
-resources in component CMake files. See the [integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games).
+resources in component CMake files. See
+`submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
+(`#user-owned-raylib-lite-games`, or [upstream references](README.md#upstream-references)).
 
 All creators support `--dry-run`, refuse existing targets and initialize an
 independent Git repository plus quality configuration. See [project creation](project-init.md).
@@ -168,7 +177,9 @@ failed build or global generator installation is needed. It preserves existing
 configuration, and Iris builds use a separate wrapper configuration.
 If the CLI reports incomplete or mismatched configuration, preserve
 `components/gen_bmgr_codes` outside `components/` and repeat the build. Do the
-same after editing Board YAML. See the [integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)
+same after editing Board YAML. See
+`submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
+(`#user-owned-raylib-lite-games`, or [upstream references](README.md#upstream-references))
 for generation and validation details.
 
 Keep normal console output when building: this revision's successful

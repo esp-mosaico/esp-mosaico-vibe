@@ -9,7 +9,8 @@ keep NVS and Wi-Fi driver access out of portable game or UI models.
 ## Storage conventions and ownership
 
 These are existing Vibe Mode storage conventions, not a new stable public API.
-The utils v0.4.1 public snapshot does not include private Vibe settings sources;
+The pinned utils public snapshot does not include private Vibe settings sources
+(see `submodule/esp-mosaico-utils/firmware/recovery/manifest.json` for the bundled Vibe Mode firmware version);
 check types and defaults in the matching firmware project when upgrading firmware. Prefer an existing public reader;
 otherwise centralize read-only access in the app adapter. The partition comes from
 `MOSAICO_SYSMETA_PARTITION` in `mosaico_recovery_contract.h`, currently `sysmeta`.
@@ -44,9 +45,9 @@ obtain connection state from the app's own network service.
   Vibe preference change followed by app launch, missing/invalid values, network
   failures and wake restoration. Verify global settings remain unchanged.
 
-The public ABI is in
-[`mosaico_recovery_contract.h`](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/include/mosaico_recovery_contract.h).
-See the [Hello World template](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/templates/hello_world/README.md)
+The public ABI is in `submodule/esp-mosaico-utils/mosaico-tools/include/mosaico_recovery_contract.h`.
+See `submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/README.md`
+(online links in [upstream references](README.md#upstream-references))
 for Wi-Fi reading. Verify private preferences such as brightness and language in
 `components/app_settings/src/vibe_settings.c` and
 `components/app_network/src/factory_network.c` of the matching external Vibe
