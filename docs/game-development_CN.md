@@ -2,7 +2,8 @@
 
 [English](game-development.md) | [返回索引](README_CN.md)
 
-游戏优先使用 **Raylib Lite Engine**（Registry 组件 `espressif2022/raylib-lite-engine`，固定 `0.1.1`）。完整参考游戏、
+游戏优先使用 **Raylib Lite Engine**（Registry 组件 `espressif2022/raylib-lite-engine`，版本固定在
+`submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json`）。完整参考游戏、
 运行时、渲染、资源、行为测试和 Host 仿真由引擎维护；BSP 负责产品板级支持与外设示例。
 原生引擎示例使用自己的 Board Manager 适配器，原生构建本身不添加 Iris 或保留 Vibe Mode 布局。
 
@@ -10,17 +11,17 @@
 
 本页负责 **Mosaico 中的创建、仿真、构建与安装**。游戏架构和引擎 API 由下表链接的引擎文档维护；skill 只保留执行约束，不再复述完整流程。
 
-组件固定 `0.1.1`，配套工具和下列技术文档固定在 utils 的 `raylib-toolchain.json` 所记录提交。组件不更新也可以使用这些资料；不要改工具缓存来维护文档。
+组件固定版本与提交记录在 `submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json`。配套工具和下列技术资料使用该固定提交，组件不更新也可以使用；不要改工具缓存来维护文档。在线引擎仓库链接集中维护在[上游参考文档](README_CN.md#上游参考文档)；本地可通过 `python mosaico.py game prepare --json` 获取缓存根目录并查看下列路径：
 
-| 你要做什么 | 技术引导 |
+| 你要做什么 | 引擎缓存内路径 |
 | --- | --- |
-| 组织模型、视图、反馈与模块入口，声明 `game.sim.json` | [游戏开发指南](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/game-development.CN.md) |
-| 选择绘制路径，设计输入、反馈和资源清单 | [可复用设计方法](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/reference-designs.CN.md) |
-| 确认线程、生命周期、帧所有权、输入、音频和存档规则 | [公开 API 契约（英文）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/API.md) |
-| 选择公开接口、底层接口或 Raylib 兼容层 | [接口使用边界](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/custom-api.CN.md) |
-| 实现 Scene、按钮命中、多指针和焦点 | [Scene/UI 契约](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/docs/scene-ui.CN.md) |
-| 配置 Host 输入回放、状态输出和仿真选项 | [Host 参考（英文）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/host/README.md) |
-| 挑选完整参考游戏 | [示例与开发板矩阵（英文）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/examples/README.md) |
+| 组织模型、视图、反馈与模块入口，声明 `game.sim.json` | `docs/game-development.CN.md` |
+| 选择绘制路径，设计输入、反馈和资源清单 | `docs/reference-designs.CN.md` |
+| 确认线程、生命周期、帧所有权、输入、音频和存档规则 | `API.md` |
+| 选择公开接口、底层接口或 Raylib 兼容层 | `docs/custom-api.CN.md` |
+| 实现 Scene、按钮命中、多指针和焦点 | `docs/scene-ui.CN.md` |
+| 配置 Host 输入回放、状态输出和仿真选项 | `host/README.md` |
+| 挑选完整参考游戏 | `examples/README.md` |
 
 上表是架构与接口参考，尚无覆盖全部功能的从零逐步教程。先从本页创建工程，再按所需功能查阅；引擎文档里的独立 CLI 命令在本工作区使用下文 `mosaico.py` 入口。安装和恢复始终遵循[产品 CLI](mosaico-cli_CN.md)。
 工具缓存路径可用 `python mosaico.py game prepare --json` 查询；离线时在返回目录读取同名文档和 `include/` 头文件。
@@ -60,7 +61,7 @@ python mosaico.py iris system-update --project projects/my_game
 
 ## Registry 运行时与固定版本开发工具
 
-新游戏声明 `espressif2022/raylib-lite-engine: "==0.1.1"`，不带 `override_path`。
+新游戏声明 `submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json` 中固定的 `espressif2022/raylib-lite-engine` 版本，不带 `override_path`。
 IDF 将固件引擎下载到 `managed_components/`。组件包不含 PC Host 仿真器；
 `game prepare` 从固定提交的源码归档获取配套 Host 与空白游戏的启动器、Board 配置，
 校验 SHA-256 后缓存到工作区运行目录。版本、提交和摘要记录在 utils 的
@@ -74,7 +75,7 @@ IDF 将固件引擎下载到 `managed_components/`。组件包不含 PC Host 仿
 需要编译修改后的引擎时，在应用的 Engine 依赖中显式添加 `override_path`。
 普通应用保持精确版本依赖。
 
-旧游戏不会被自动重写。迁移时移除 Engine 的 `override_path`、固定 `==0.1.1`，将
+旧游戏不会被自动重写。迁移时移除 Engine 的 `override_path`、固定为 `raylib-toolchain.json` 记录的精确版本，将
 `RAYLIB_LITE_ENGINE_ROOT` 指向准备好的工具目录（优先使用 CLI 传入的环境变量），
 并按该路径重新生成 Board Manager 文件。不要为迁移删除源码或清空已有构建；
 旧路径阻止重新配置时，改用独立构建目录。
@@ -82,7 +83,7 @@ IDF 将固件引擎下载到 `managed_components/`。组件包不含 PC Host 仿
 ## 从引擎示例开始
 
 `game create/new` 支持 `shooter`、`sky-hop`、`tower-defense`、`last-zone`、
-`living-worlds`、`neon-rift-rally` 及 `blank`。完整示例通过 Registry `0.1.1`
+`living-worlds`、`neon-rift-rally` 及 `blank`。完整示例通过固定版本的 Registry 组件
 下载，携带自己的 `shared/` 启动器和 Board，再复制到用户工程。
 首次下载需要固定的 ESP-IDF 环境（`IDF_PATH` 或 `--idf-path`）；已有缓存时，
 创建不需要 SDK 或联网。空白和示例模板的 `--dry-run` 都不下载依赖。
@@ -90,7 +91,8 @@ IDF 将固件引擎下载到 `managed_components/`。组件包不含 PC Host 仿
 单独下载并定位示例，可在期望存放示例的父目录执行上游命令：
 
 ```sh
-idf.py create-project-from-example "espressif2022/raylib-lite-engine=0.1.1:last_zone_extraction"
+# 将 <version> 替换为 submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json 中固定的版本
+idf.py create-project-from-example "espressif2022/raylib-lite-engine=<version>:last_zone_extraction"
 ```
 
 工作区也提供下载到版本缓存并返回准确目录的入口：
@@ -122,7 +124,7 @@ python mosaico.py game build --project projects/my_platformer --target iris
 运行目录下生成独立工程，添加产品服务和兼容分区，再输出 System Update 包；也接受
 引擎游戏名，如 `game build sky_hop --target iris`。构建不安装固件，原生与 Iris
 产物分别存放。适配工程引用 `main/` 和可选的 `components/`，不采用源工程顶层
-分区表或自定义顶层 CMake 逻辑；资源应在组件 CMake 中声明。详见[集成契约](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)。
+分区表或自定义顶层 CMake 逻辑；资源应在组件 CMake 中声明。详见 `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md` 的 `#user-owned-raylib-lite-games` 节（在线链接见[上游参考文档](README_CN.md#上游参考文档)）。
 
 所有创建入口支持 `--dry-run`、拒绝覆盖已有目标，并初始化独立 Git 仓库和质量
 配置，见[工程创建](project-init_CN.md)。
@@ -137,7 +139,7 @@ python mosaico.py game build --project projects/my_platformer --target iris
 `game build` 自动准备缺少的 Board Manager 配置，无需先构建失败或安装全局生成器。
 已有配置会保留，Iris 构建使用独立的包装工程配置。如果 CLI 报告配置不完整或板型
 不匹配，先将 `components/gen_bmgr_codes` 备份到 `components/` 外，再重跑构建；
-修改 Board YAML 后也按此方式重新生成。生成与校验细节见[集成契约](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/application-integration.md#user-owned-raylib-lite-games)。
+修改 Board YAML 后也按此方式重新生成。生成与校验细节见 `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md` 的 `#user-owned-raylib-lite-games` 节（在线链接见[上游参考文档](README_CN.md#上游参考文档)）。
 
 `game build --target iris` 在控制台输出更新包路径；`--json` 不输出结构化
 结果对象。设备安装仍单独使用 `mosaico.py`。

@@ -35,7 +35,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-GSP 预览编译共享的原生 C UI，使用 GSP 1.12.1，不要求先完成固件构建。
+GSP 预览编译共享的原生 C UI，使用 utils 固定的 ESP-GSP 版本（见 `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`），不要求先完成固件构建。
 完整连续命令见[首次原生预览](docs/project-init_CN.md#首次原生预览)。
 设计确认后，先在仿真器中发现并修复 UI 显示和交互问题，再做真机验证，
 详见[开发流程](docs/project-init_CN.md)。
@@ -51,7 +51,7 @@ GSP 预览编译共享的原生 C UI，使用 GSP 1.12.1，不要求先完成固
 | 本工作区 | 当前仓库 | 入口、配置、Agent 工作流、消费者集成验证 |
 | [utils](https://github.com/esp-mosaico/esp-mosaico-utils/tree/180e78f8b24cf1180232725e32ebeae0a4e99e80) | 固定版本子模块 | CLI、Vibe Mode 固件包、公共应用组件、Hello World 模板 |
 | [BSP](https://github.com/esp-mosaico/esp-mosaico-bsp/tree/6077c56952df6faa41f6625a05714333d253275f) | 固定版本子模块 | 产品板级支持和外设示例 |
-| [Raylib Lite Engine](https://github.com/espressif2022/raylib-lite-engine) | Registry 组件 `==0.1.1`；Host 工具与示例按需下载 | 游戏运行时、完整参考游戏、Board 适配器和 Host 模拟器 |
+| [Raylib Lite Engine](https://github.com/espressif2022/raylib-lite-engine) | 固定版本 Registry 组件（见 utils 的 `raylib-toolchain.json`）；Host 工具与示例按需下载 | 游戏运行时、完整参考游戏、Board 适配器和 Host 模拟器 |
 
 游戏优先使用 Raylib Lite Engine，从空白模板或引擎示例创建，先在仿真器中验证
 画面和玩法，见[游戏入口](docs/game-development_CN.md)；

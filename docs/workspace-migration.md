@@ -42,14 +42,15 @@ migration described in the game guide.
 | Application adapter and Recovery ABI | `submodule/esp-mosaico-utils/mosaico-tools/` |
 | Shared GSP acquisition and Ideas resources | `submodule/esp-mosaico-utils/shared/` |
 | Product board/peripheral examples | `submodule/esp-mosaico-bsp/` |
-| Game runtime | Registry `espressif2022/raylib-lite-engine` `0.1.1` |
+| Game runtime | Registry `espressif2022/raylib-lite-engine` (version pinned in utils' `mosaico-tools/raylib-toolchain.json`) |
 | Host and blank-game launcher/Board tools | Verified source cache reported by `game prepare --json` |
 | Published games and their private launcher/Board adapters | Registry example cache reported by `game prepare --example <name> --json` |
 
 Vibe Mode sources are not shipped in utils; `firmware/recovery/` contains the
 reviewed bundle. Source builds require an explicit external firmware project.
 Update CMake includes, component paths,
-automation and fixtures to the public [application integration contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/application-integration.md).
+automation and fixtures to `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
+(or [upstream references](README.md#upstream-references)).
 Recovery component names, command names, protocol fields and ABI identifiers remain.
 Do not replace every occurrence of `recovery` mechanically.
 

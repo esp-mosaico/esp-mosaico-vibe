@@ -22,6 +22,12 @@ for the chip’s download program. See [device modes](docs/device-modes.md).
   Initialize and inspect only needed submodules. Follow the [game guide](docs/game-development.md) for native adapters and product integration.
 - Keep user documentation in `docs/`, indexed by `docs/README.md`; keep root
   English/Chinese READMEs aligned and short. Component API/protocol docs stay with owners.
+- Do not hardcode utils-owned component or firmware release numbers (ESP-GSP, GSPC,
+  Vibe Mode, Raylib Lite Engine) in workspace docs or skills; initialize
+  `submodule/esp-mosaico-utils` and read its manifests (`mosaico-tools/.gspc_version`,
+  `mosaico-tools/gsp-toolchain.json`, `mosaico-tools/raylib-toolchain.json`,
+  `firmware/recovery/manifest.json`). Keep pinned upstream GitHub links centralized
+  in `README*.md` and `docs/README*.md`.
 - Agent guidance/tools belong in `.agents/`, shared skills in version-controlled
   `.agents/skills/`, local analysis in `.agents/analysis/`; this is not a secrecy boundary.
 

@@ -54,7 +54,8 @@ View the app's name, icon, description and compatible release, then confirm the
 download to NAND. Downloading and selecting the boot application are separate
 operations. My Ideas manages local downloads; About provides a confirmed online
 Vibe Mode firmware update. The download and installation protocol is described in
-[Ideas file releases](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/ideas-file-release/README.md).
+`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/README.md`
+(or [upstream references](README.md#upstream-references)).
 
 The 0.2 product uses Recovery ABI 2 and the retained test-partition layout;
 normal firmware runs in `main_app` (`app/ota_0`). Source updates and reviewed

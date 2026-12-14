@@ -86,8 +86,9 @@ python mosaico.py project upload dist/release.zip --update PUBLIC_ID --yes --jso
 Package/validate are offline. Upload takes an existing ZIP, does not rebuild it,
 and creates or replaces an unsubmitted draft. Publishing is a separate step.
 Ordinary releases cannot contain Vibe Mode or bootloader components.
-For dependencies, resources, authentication and server validation, see the
-[file release guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/ideas-file-release/README.md).
+For dependencies, resources, authentication and server validation, see
+`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/README.md`
+(or [upstream references](README.md#upstream-references)).
 
 ## Build tool compatibility and diagnostics
 
@@ -112,11 +113,13 @@ GSP applications bootstrap the pinned standalone GSPC compiler through utils'
 `shared/gsp` using `esp-gsp-tools` (installed into an isolated Python 3.10+
 environment when needed). An uncached first run needs a download; offline builds
 can set `GSPC_EXECUTABLE` to an absolute path to a compatible compiler without
-installing the manager. Default application versions are GSPC 0.13.0 and
-ESP-GSP 1.12.1. CMake selects GSPC from the project's `.gspc_version`, a
-matching installed component, or `mosaico-tools/.gspc_version`; the simulator
-pin remains in `mosaico-tools/gsp-toolchain.json`. Vibe Mode uses its own
-lightweight UI and does not require GSP/GSPC.
+installing the manager. Default application versions are pinned in utils
+(`submodule/esp-mosaico-utils/mosaico-tools/.gspc_version`, `gsp-toolchain.json`,
+and the template's `main/idf_component.yml`). CMake selects GSPC from the
+project's `.gspc_version`, a matching installed component, or
+`mosaico-tools/.gspc_version`; the simulator pin remains in
+`mosaico-tools/gsp-toolchain.json`. Vibe Mode uses its own lightweight UI and does
+not require GSP/GSPC.
 
 Build error summaries include configdep `touch_file` failures and their following
 path details, falling back to `FAILED:` context when the cause is unrecognized.
@@ -169,7 +172,8 @@ table and resource images declared by the project. It preserves the fixed Vibe M
 prefix and bootloader. A reserved but unused `game_assets` partition needs no image;
 applications using external resources declare their images through CMake for inclusion
 in the bundle. Use `--bundle PATH` for an existing bundle. For Vibe Mode
-maintenance, see the [utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/README.md)
+maintenance, see `submodule/esp-mosaico-utils/mosaico-tools/README.md`
+(or [upstream references](README.md#upstream-references))
 and [device modes](device-modes.md#ideas-and-firmware-maintenance).
 
 If the partition tables differ, `app-update` returns `partition_layout_mismatch`,
