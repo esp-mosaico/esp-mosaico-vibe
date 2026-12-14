@@ -76,6 +76,11 @@ checks; remote recommendations do not override this repository's workflows.
   Validate shared native UI/game behavior in the simulator before device validation.
   Start on hardware only for hardware-dependent issues or unavailable simulator coverage,
   and state remaining validation gaps. Follow the selected skills for validation steps.
+- Existing applications in `projects/` are not rewritten automatically when utils
+  updates. On `espressif/esp-gsp` pin conflicts or missing `MOSAICO_ESP_IRIS_ROOT`,
+  follow [upgrading existing GSP applications](docs/workspace-migration.md#upgrading-existing-gsp-applications)
+  and [projects/AGENTS.md](projects/AGENTS.md) with user confirmation rather than
+  modifying utils components or `managed_components/`.
 
 ## Retained Recovery contract
 

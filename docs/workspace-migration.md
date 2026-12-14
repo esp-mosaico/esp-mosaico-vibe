@@ -69,6 +69,32 @@ puts its scene/Host adapter in `components/app_hello/` and display policy in
 Engine example copies need the Iris wrapper before product installation; see
 [game development](game-development.md).
 
+### Upgrading existing GSP applications
+
+Applications created from an older template pin an earlier `espressif/esp-gsp`
+release in `main/idf_component.yml`, which conflicts with the updated pins in
+`esp_mosaico_gsp_bundle` and `esp_mosaico_gsp_iris` after updating
+`submodule/esp-mosaico-utils`. Migrate existing applications deliberately rather
+than modifying utils components or `managed_components/`:
+
+1. Align `espressif/esp-gsp` in the application's `main/idf_component.yml` to
+   the pinned version in `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`
+   (matching `mosaico-tools/templates/hello_world/main/idf_component.yml`).
+2. If the project's root `CMakeLists.txt` does not register its local Iris
+   checkout before including `mosaico_idf_project.cmake`, add `MOSAICO_ESP_IRIS_ROOT`
+   and append `"${MOSAICO_ESP_IRIS_ROOT}/components/esp_iris"` to
+   `EXTRA_COMPONENT_DIRS` as shown in
+   `submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/README.md`.
+3. Check any project `.gspc_version` file, `GSPC_EXECUTABLE` environment
+   variable, and stale `GSPC_EXECUTABLE` entry in the CMake cache (remove stale
+   cache entries if reconfigure reports a configuration ABI mismatch), then run
+   `idf.py reconfigure` and rebuild firmware and MOSGSP resources.
+4. Re-verify UI rendering and interactions with `python mosaico.py project sim`,
+   and install with `python mosaico.py iris system-update` (not `app-update`)
+   when resource images change. See
+   `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
+   for full upgrade details.
+
 ## Device and Gateway compatibility
 
 0.2 uses Gateway API 2, Iris wire version 2, Recovery ABI 2, the

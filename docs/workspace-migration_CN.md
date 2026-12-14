@@ -56,6 +56,27 @@ CLI 拒绝 schema 1。模板描述仍使用 schema 1，两者独立。显式选�
 `components/app_hello/`，显示策略位于 `components/app_display/`；空白游戏拆分
 模型与运行时组件。引擎示例副本安装到产品前需要 Iris 适配构建，见[游戏开发](game-development_CN.md)。
 
+### 升级既有 GSP 应用
+
+由旧版模板创建的工程在 `main/idf_component.yml` 中固定了较早版本的
+`espressif/esp-gsp`；更新 `submodule/esp-mosaico-utils` 后，会与
+`esp_mosaico_gsp_bundle` 和 `esp_mosaico_gsp_iris` 的新版本固定约束冲突。
+请按以下流程显式迁移既有应用，不要修改 utils 内组件清单或 `managed_components/`：
+
+1. 将应用 `main/idf_component.yml` 中的 `espressif/esp-gsp` 对齐到
+   `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json` 记录的固定版本
+   （与 `mosaico-tools/templates/hello_world/main/idf_component.yml` 一致）。
+2. 若旧工程根 `CMakeLists.txt` 在 `include(.../mosaico_idf_project.cmake)` 前
+   尚未注册本地 Iris 目录，按
+   `submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/README.md`
+   补充 `MOSAICO_ESP_IRIS_ROOT` 并将其 `components/esp_iris` 加入 `EXTRA_COMPONENT_DIRS`。
+3. 检查工程 `.gspc_version`、`GSPC_EXECUTABLE` 环境变量及 CMake 缓存中残留的旧
+   `GSPC_EXECUTABLE`（若首次 `reconfigure` 报配置 ABI 不匹配，清除陈旧缓存项后重试），
+   重新执行 `idf.py reconfigure` 并编译固件与 MOSGSP 资源。
+4. 先通过 `python mosaico.py project sim` 复验 UI 显示与交互；资源镜像发生变化时使用
+   `python mosaico.py iris system-update`（而非 `app-update`）更新设备。详细说明见
+   `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`。
+
 ## 设备与 Gateway 兼容性
 
 0.2 使用 Gateway API 2、Iris wire version 2、Recovery ABI 2、
