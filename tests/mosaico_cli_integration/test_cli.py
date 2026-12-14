@@ -141,6 +141,8 @@ class ToolSubmoduleIntegrationTests(unittest.TestCase):
             cmake = (project / "CMakeLists.txt").read_text()
             reference = re.search(r'set\(MOSAICO_UTILS_ROOT "\$\{CMAKE_CURRENT_LIST_DIR\}/([^"\n]+)"\)', cmake).group(1)
             self.assertEqual((project / reference).resolve(), self.tools.parent)
+            iris_ref = re.search(r'set\(MOSAICO_ESP_IRIS_ROOT "\$\{CMAKE_CURRENT_LIST_DIR\}/([^"\n]+)"\)', cmake).group(1)
+            self.assertEqual((project / iris_ref).resolve(), self.tools.parent / "ESP-Iris")
 
     def test_custom_template_is_still_supported(self):
         template = self.root / "custom"

@@ -22,7 +22,7 @@ The workspace `.mosaico.json` uses `schema_version: 2`; template descriptors
 retain schema 1. See [migration](workspace-migration.md) for existing workspaces.
 `workspace.init_template` can point to a custom descriptor.
 `workspace.projects_dir` can change the output location, which must remain within
-the workspace. See [application integration](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md)
+the workspace. See [application integration](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/application-integration.md)
 for the template format and path variables.
 
 Creation initializes an independent Git repository on `main`, supplements missing
@@ -68,7 +68,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-`reconfigure` resolves the pinned ESP-GSP 1.5.1 and other component dependencies;
+`reconfigure` resolves the pinned ESP-GSP 1.12.1 and other component dependencies;
 it does not compile the firmware. The preview builds the application's native C
 backend in `build-sim/` and obtains the matching GSP tools automatically. A host C
 compiler, CMake and network access for uncached downloads are required. A full

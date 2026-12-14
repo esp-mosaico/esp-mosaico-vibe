@@ -14,17 +14,18 @@
 
 公共实现、API 和协议资料由所属仓库维护：
 
-- [utils 组件边界](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/docs/component-boundaries.md)
-- [应用公共接口](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/application-integration.md)
-- [Hello World 模板](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/templates/hello_world/README.md)
-- [GSP 预览](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/tools/gsp-sim/README.md)
-- [Vibe Mode 固件](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/firmware/recovery/manifest.json)
-- [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/5f88b91e1be055d1d3674364123b2779a1758377/README.md#examples)
+- [utils 组件边界](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/docs/component-boundaries.md)
+- [应用公共接口](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/application-integration.md)
+- [Hello World 模板](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/templates/hello_world/README.md)
+- [GSP 预览](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/tools/gsp-sim/README.md)
+- [Vibe Mode 固件](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/firmware/recovery/manifest.json)
+- [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#examples)
 - [Raylib Lite Engine 源码参考（Registry 0.1.1）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
 
-- [Ideas 文件发布](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/ideas-file-release/README.md)
-- [Gateway 存储与证据](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/ESP-Iris/components/esp_iris/tools/README.md#runtime-and-storage-model)
-- [BSP 扩展模块：ToF、热成像、矩阵 LED 与 EEPROM 配置](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/5f88b91e1be055d1d3674364123b2779a1758377/README.md#expansion-modules-and-provisioning)
+- [Ideas 文件发布](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/ideas-file-release/README.md)
+- [Gateway 存储与证据](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/ESP-Iris/components/esp_iris/tools/README.md#runtime-and-storage-model)
+- [BSP 扩展模块：ToF、热成像、继电器、矩阵 LED 与 EEPROM 配置](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#expansion-modules-and-provisioning)
+- [BSP NAND 文件存储](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/components/mosaico_nand_storage/README.md)
 
 utils/BSP 的本地实现文档随固定版本子模块获取。Raylib 使用 Registry 组件，
 运行 `python mosaico.py game prepare` 获取固定版本 Host 工具与技术文档，

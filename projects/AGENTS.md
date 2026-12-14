@@ -50,3 +50,18 @@ template-owned settings and keep application-specific policy in the application.
 
 - Prefer reusable instance buffers, memory pools or ring buffers in high-frequency
   or latency-sensitive paths. Avoid repeated heap allocation in those paths.
+
+## NAND file storage
+
+- Store files on the board NAND only through the BSP's `mosaico_nand_storage`
+  component (`CONFIG_MOSAICO_NAND_STORAGE_ENABLE`, mounted at `/nand` via
+  `mosaico_nand_storage_mount()`) resolved from the same BSP checkout as
+  `esp-mosaico-bsp`; any other LittleFS use must take `joltwallet/littlefs`
+  from that BSP revision.
+- Vibe Mode shares this volume. Do not mount `bsp_nand_flash_init_blockdev()`
+  or registry `spi_nand_flash`/`littlefs` directly, and never format NAND
+  automatically (including `format_if_mount_failed`). Call
+  `mosaico_nand_storage_reclaim()` after committed changes once all files are
+  closed; on unrecoverable mount failures, keep UI/Recovery available or call
+  `iris_ota_support_enter_recovery()` so Vibe Mode handles user-confirmed
+  recovery.

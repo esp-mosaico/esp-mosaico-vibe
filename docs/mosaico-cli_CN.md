@@ -16,7 +16,7 @@ mosaico.py
 │   ├── list / claim / pair / forget-pairing / release / reconcile
 │   ├── takeover start / status / resume / abort / reconcile
 │   ├── logs / memory / crash / rpc
-│   ├── device-status / screenshot / operation-status
+│   ├── device-status / screenshot / restart / operation-status
 │   ├── operation-reconcile
 │   ├── app-update
 │   ├── system-update
@@ -50,6 +50,7 @@ mosaico.py
 | `iris rpc` | 调用指定的应用 RPC |
 | `iris device-status` | 读取实时设备身份、Boot ID 和固件状态；拒绝缓存或身份不匹配的响应 |
 | `iris screenshot <output>` | 直接保存设备图像并返回图像及操作信息；核对截图前后 Device ID 和 Boot ID 一致 |
+| `iris restart` | 重启所选设备并验证以新的 Boot ID 重连 |
 | `iris operation-status <operation-id>` | 查询已有操作并保留其实际状态；不认领设备、不重放操作 |
 | `iris operation-reconcile <operation-id>` | 继续验证；ROM 恢复按原记录中的身份重连，不重复写入或复位 |
 | `iris app-update` | 仅更新正常应用代码，要求完整分区表与设备一致 |
@@ -82,7 +83,7 @@ python mosaico.py project upload dist/release.zip --update PUBLIC_ID --yes --jso
 
 package/validate 离线执行。upload 接收已有 ZIP，创建或替换未提交的草稿。
 正式发布是独立步骤。普通发布不能包含 Vibe Mode 或 bootloader。
-依赖、资源、认证和服务端校验见[文件发布指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/ideas-file-release/README.md)。
+依赖、资源、认证和服务端校验见[文件发布指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/ideas-file-release/README.md)。
 
 ## 构建工具兼容性与诊断
 
@@ -106,11 +107,13 @@ JSON 中 `idf.version` 是用于判定的版本，`idf.version_source` 标明来
 独立低噪声脚本采用相同的平台默认值，可通过该环境变量显式覆盖。
 关闭 configdep 仍保留 Ninja 增量构建，但修改配置可能重新编译更多源文件。
 
-GSP 应用使用固定版本的独立 GSPC 编译器引导，无需为此安装 Python `gsp`
-模块。首次无缓存时需要下载；离线可用 `GSPC_EXECUTABLE` 指定兼容编译器的
-绝对路径。应用使用 GSPC 0.6.1 和 ESP-GSP 1.5.1；Vibe Mode 使用自己的轻量 UI，
-不依赖 GSP/GSPC。共享下载逻辑位于 utils 的 `shared/gsp`，应用版本由
-`mosaico-tools/gsp-toolchain.json` 固定。
+GSP 应用通过 utils 的 `shared/gsp` 引导固定版本的独立 GSPC 编译器，默认借助
+`esp-gsp-tools`（必要时在隔离的 Python 3.10+ 环境中自动安装）下载并缓存工具。
+首次无缓存时需要联网下载；离线构建可用 `GSPC_EXECUTABLE` 指定兼容编译器的绝对路径，
+无需安装管理器。应用默认使用 GSPC 0.13.0 和 ESP-GSP 1.12.1；CMake 按工程
+`.gspc_version`、已安装组件版本、再到 `mosaico-tools/.gspc_version` 的顺序选择
+GSPC，模拟器版本固定在 `mosaico-tools/gsp-toolchain.json`。Vibe Mode 使用自己的
+轻量 UI，不依赖 GSP/GSPC。
 
 构建错误摘要会包含 configdep 的 `touch_file` 失败原因及后续路径信息；
 无法识别具体原因时回退到 `FAILED:` 上下文。文本错误写入 stderr，JSON 错误
@@ -153,7 +156,7 @@ python mosaico.py iris crash --project projects/my_app --archive
 从工程构建的 `system-update` 包包含应用、分区表及工程声明的资源镜像，保留
 Vibe Mode 固定前缀和 bootloader。仅预留但未使用的 `game_assets` 不需要镜像；
 使用外部资源的应用通过 CMake 声明将镜像纳入包。已有包可使用 `--bundle PATH`。
-Vibe Mode 维护方式见 [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/README.md)和
+Vibe Mode 维护方式见 [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/README.md)和
 [设备模式](device-modes_CN.md#ideas-与固件维护)。
 
 `app-update` 遇到分区表不同会返回 `partition_layout_mismatch`、设备/构建

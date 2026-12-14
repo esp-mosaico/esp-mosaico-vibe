@@ -16,7 +16,7 @@ mosaico.py
 │   ├── list / claim / pair / forget-pairing / release / reconcile
 │   ├── takeover start / status / resume / abort / reconcile
 │   ├── logs / memory / crash / rpc
-│   ├── device-status / screenshot / operation-status
+│   ├── device-status / screenshot / restart / operation-status
 │   ├── operation-reconcile
 │   ├── app-update
 │   ├── system-update
@@ -51,6 +51,7 @@ For mode definitions and the AI/Boot button distinction, see
 | `iris rpc` | Call the specified application RPC |
 | `iris device-status` | Read live device identity, Boot ID and firmware state; reject stale or mismatched responses |
 | `iris screenshot <output>` | Save the device image directly and return image/operation metadata; verify the same Device ID and Boot ID before and after capture |
+| `iris restart` | Restart the selected device and verify reconnection with a new Boot ID |
 | `iris operation-status <operation-id>` | Query an existing operation, preserving its actual status; does not acquire a device or replay the operation |
 | `iris operation-reconcile <operation-id>` | Continue verification; ROM recovery reconnects to its recorded identity without rewriting or resetting |
 | `iris app-update` | Update normal application code only; requires the complete partition table to match the device |
@@ -86,7 +87,7 @@ Package/validate are offline. Upload takes an existing ZIP, does not rebuild it,
 and creates or replaces an unsubmitted draft. Publishing is a separate step.
 Ordinary releases cannot contain Vibe Mode or bootloader components.
 For dependencies, resources, authentication and server validation, see the
-[file release guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/docs/ideas-file-release/README.md).
+[file release guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/ideas-file-release/README.md).
 
 ## Build tool compatibility and diagnostics
 
@@ -107,12 +108,15 @@ The standalone low-noise runner uses the same platform default and accepts that
 environment variable for explicit overrides. Disabling configdep retains Ninja
 incremental builds, but configuration changes may recompile more source files.
 
-GSP applications bootstrap the pinned standalone GSPC compiler without requiring
-the Python `gsp` module. An uncached first run needs a download; offline builds
-can set `GSPC_EXECUTABLE` to an absolute path to a compatible compiler. Application
-versions are GSPC 0.6.1 and ESP-GSP 1.5.1. Vibe Mode uses its own lightweight UI
-and does not require GSP/GSPC. Shared tool acquisition lives in utils' `shared/gsp`;
-application pins remain in `mosaico-tools/gsp-toolchain.json`.
+GSP applications bootstrap the pinned standalone GSPC compiler through utils'
+`shared/gsp` using `esp-gsp-tools` (installed into an isolated Python 3.10+
+environment when needed). An uncached first run needs a download; offline builds
+can set `GSPC_EXECUTABLE` to an absolute path to a compatible compiler without
+installing the manager. Default application versions are GSPC 0.13.0 and
+ESP-GSP 1.12.1. CMake selects GSPC from the project's `.gspc_version`, a
+matching installed component, or `mosaico-tools/.gspc_version`; the simulator
+pin remains in `mosaico-tools/gsp-toolchain.json`. Vibe Mode uses its own
+lightweight UI and does not require GSP/GSPC.
 
 Build error summaries include configdep `touch_file` failures and their following
 path details, falling back to `FAILED:` context when the cause is unrecognized.
@@ -165,7 +169,7 @@ table and resource images declared by the project. It preserves the fixed Vibe M
 prefix and bootloader. A reserved but unused `game_assets` partition needs no image;
 applications using external resources declare their images through CMake for inclusion
 in the bundle. Use `--bundle PATH` for an existing bundle. For Vibe Mode
-maintenance, see the [utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1/mosaico-tools/README.md)
+maintenance, see the [utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/README.md)
 and [device modes](device-modes.md#ideas-and-firmware-maintenance).
 
 If the partition tables differ, `app-update` returns `partition_layout_mismatch`,
