@@ -1248,6 +1248,208 @@ def cmd_upload(args: argparse.Namespace) -> None:
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
+def _locate_vibe_root(project_dir: Path, workspace_arg: str | None) -> Path | None:
+    ws_env = workspace_arg or os.environ.get("ESP_MOSAICO_VIBE")
+    if ws_env:
+        p = Path(ws_env).expanduser().resolve()
+        return p if p.is_dir() else None
+    proj = project_dir.expanduser().resolve()
+    candidates = [proj / "deps/esp-mosaico-vibe"]
+    cur = proj
+    for _ in range(5):
+        candidates.extend([
+            cur,
+            cur / "src/esp-mosaico-vibe",
+            cur / "esp-mosaico-vibe",
+        ])
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    seen: set[Path] = set()
+    for c in candidates:
+        res = c.resolve()
+        if res in seen or not res.is_dir():
+            continue
+        seen.add(res)
+        if (res / ".git").exists() and (res / ".mosaico.json").is_file():
+            return res
+    return None
+
+
+def cmd_check_vibe(args: argparse.Namespace) -> None:
+    """Read-only check that esp-mosaico-vibe and its submodules (e.g. esp-mosaico-bsp) are up to date."""
+    proj = Path(args.project).expanduser().resolve()
+    vibe = _locate_vibe_root(proj, args.workspace)
+    if vibe is None or not (vibe / ".git").exists():
+        die(
+            "Could not locate an esp-mosaico-vibe Git checkout. "
+            "Pass --workspace PATH (or set ESP_MOSAICO_VIBE)."
+        )
+
+    def git(*gargs: str, cwd: Path = vibe, timeout: int = 30) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        return subprocess.run(
+            ["git", "-C", str(cwd), *gargs],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+
+    issues: list[str] = []
+    warnings: list[str] = []
+
+    head_proc = git("rev-parse", "HEAD")
+    if head_proc.returncode != 0:
+        die(f"Failed to read HEAD in {vibe}: {head_proc.stderr.strip()}")
+    head = head_proc.stdout.strip()
+    branch_proc = git("rev-parse", "--abbrev-ref", "HEAD")
+    local_branch = branch_proc.stdout.strip() if branch_proc.returncode == 0 else "HEAD"
+
+    st_proc = git("status", "--porcelain")
+    dirty_tracked: list[str] = []
+    untracked_other: list[str] = []
+    untracked_projects: list[str] = []
+    for line in st_proc.stdout.splitlines():
+        if len(line) < 4:
+            continue
+        code, path_str = line[:2], line[3:]
+        if code == "??":
+            if path_str.startswith("projects/"):
+                untracked_projects.append(path_str)
+            else:
+                untracked_other.append(path_str)
+        else:
+            dirty_tracked.append(f"{code} {path_str}")
+    if dirty_tracked:
+        issues.append(f"esp-mosaico-vibe has {len(dirty_tracked)} modified/staged tracked path(s): {', '.join(dirty_tracked[:6])}")
+    if untracked_projects:
+        warnings.append(f"Untracked project path(s) in vibe ({len(untracked_projects)}); do not run git clean.")
+    if untracked_other:
+        warnings.append(f"Untracked file(s) in vibe ({len(untracked_other)}): {', '.join(untracked_other[:5])}")
+
+    remote = args.remote
+    fetch_ok: bool | None = None
+    fetch_error: str | None = None
+    if args.no_fetch:
+        warnings.append("Skipped 'git fetch' (--no-fetch); upstream freshness against remote was not verified.")
+    else:
+        try:
+            fp = git("fetch", remote, "--tags", "--prune", timeout=60)
+            fetch_ok = fp.returncode == 0
+            if not fetch_ok:
+                fetch_error = (fp.stderr or fp.stdout).strip()[:400]
+                issues.append(f"git fetch {remote} failed: {fetch_error}")
+        except subprocess.TimeoutExpired:
+            fetch_ok = False
+            fetch_error = "timed out after 60s"
+            issues.append(f"git fetch {remote} timed out after 60s.")
+
+    target_ref: str | None = None
+    if args.branch:
+        target_ref = args.branch if "/" in args.branch else f"{remote}/{args.branch}"
+    else:
+        sym = git("symbolic-ref", "--short", f"refs/remotes/{remote}/HEAD")
+        if sym.returncode == 0 and sym.stdout.strip():
+            target_ref = sym.stdout.strip()
+        else:
+            target_ref = f"{remote}/main"
+
+    remote_head: str | None = None
+    ahead: int | None = None
+    behind: int | None = None
+    rh = git("rev-parse", "--verify", f"{target_ref}^{{commit}}")
+    if rh.returncode == 0:
+        remote_head = rh.stdout.strip()
+        rl = git("rev-list", "--left-right", "--count", f"{head}...{remote_head}")
+        if rl.returncode == 0:
+            parts = rl.stdout.strip().split()
+            if len(parts) == 2:
+                ahead, behind = int(parts[0]), int(parts[1])
+                if behind > 0:
+                    issues.append(
+                        f"esp-mosaico-vibe is {behind} commit(s) behind {target_ref} "
+                        f"(local {head[:8]} vs remote {remote_head[:8]}). Update submodules (including esp-mosaico-bsp) and rebuild before releasing."
+                    )
+                if ahead > 0:
+                    warnings.append(f"esp-mosaico-vibe is {ahead} commit(s) ahead of {target_ref}.")
+    else:
+        issues.append(f"Could not resolve target remote ref '{target_ref}' in {vibe}.")
+
+    sub_proc = git("submodule", "status", "--recursive")
+    submodules: list[dict] = []
+    for line in sub_proc.stdout.splitlines():
+        if not line:
+            continue
+        m = re.match(r"^([ +-U])([0-9a-f]{40})\s+(\S+)(?:\s+\((.*)\))?$", line)
+        if not m:
+            continue
+        flag, sha, spath, desc = m.groups()
+        state = {" ": "clean", "-": "uninitialized", "+": "drifted", "U": "conflict"}.get(flag, "unknown")
+        submodules.append({"path": spath, "sha": sha, "state": state, "describe": desc or ""})
+        if state in ("drifted", "conflict"):
+            issues.append(f"Submodule '{spath}' is {state} at {sha[:8]} (run 'git submodule update --recursive').")
+        elif state == "uninitialized":
+            warnings.append(f"Submodule '{spath}' is uninitialized (initialize if your project uses it).")
+
+    expected_idf_sha: str | None = None
+    agents_md = vibe / "AGENTS.md"
+    if agents_md.is_file():
+        m_idf = re.search(r"ESP-IDF[\s\S]{0,120}?([0-9a-f]{40})", agents_md.read_text(encoding="utf-8", errors="replace"))
+        if m_idf:
+            expected_idf_sha = m_idf.group(1)
+
+    idf_dir_str = args.idf_path or os.environ.get("IDF_PATH")
+    actual_idf_sha: str | None = None
+    idf_matches: bool | None = None
+    if idf_dir_str:
+        idf_dir = Path(idf_dir_str).expanduser().resolve()
+        if (idf_dir / ".git").exists():
+            ip = git("rev-parse", "HEAD", cwd=idf_dir)
+            if ip.returncode == 0:
+                actual_idf_sha = ip.stdout.strip()
+                if expected_idf_sha:
+                    idf_matches = (actual_idf_sha == expected_idf_sha)
+                    if not idf_matches:
+                        issues.append(
+                            f"ESP-IDF HEAD ({actual_idf_sha[:12]}) does not match {vibe.name}/AGENTS.md pin ({expected_idf_sha[:12]})."
+                        )
+
+    short_branch = target_ref.split("/", 1)[1] if target_ref and "/" in target_ref else "main"
+    update_commands = [
+        f"git -C '{vibe}' pull --ff-only {remote} {short_branch}",
+        f"git -C '{vibe}' submodule sync --recursive && git -C '{vibe}' submodule update --recursive",
+        f"rm -f '{proj}/build/sdkconfig'  # regenerate defaults without fullclean",
+        f"# Rebuild firmware + system-update-bundle, then re-run inspect-fw / audit-repo / verification before package",
+    ]
+    result = {
+        "ok": len(issues) == 0,
+        "command": "check-vibe",
+        "vibe": str(vibe),
+        "branch": local_branch,
+        "head": head,
+        "remote_ref": target_ref,
+        "remote_head": remote_head,
+        "fetch_ok": fetch_ok,
+        "fetch_error": fetch_error,
+        "ahead": ahead,
+        "behind": behind,
+        "dirty_tracked": dirty_tracked,
+        "untracked_projects": untracked_projects,
+        "submodules": submodules,
+        "expected_idf_sha": expected_idf_sha,
+        "actual_idf_sha": actual_idf_sha,
+        "idf_matches": idf_matches,
+        "issues": issues,
+        "warnings": warnings,
+        "update_commands": update_commands if issues else [],
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if issues:
+        sys.exit(2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Mosaico Ideas end-to-end release helper")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -1256,6 +1458,17 @@ def main() -> None:
     p_det.add_argument("--project", default=".", help="Application project directory")
     p_det.add_argument("--cli", help="Explicit mosaico.py path override")
     p_det.set_defaults(func=cmd_detect_cli)
+
+    p_vibe = sub.add_parser(
+        "check-vibe",
+        help="Verify esp-mosaico-vibe and its submodules (e.g. esp-mosaico-bsp) are up to date before release",
+    )
+    p_vibe.add_argument("--project", default=".", help="Application project directory")
+    p_vibe.add_argument("--remote", default="origin", help="Git remote name in esp-mosaico-vibe (default: origin)")
+    p_vibe.add_argument("--branch", default=None, help="Target upstream branch override (default: remote HEAD / main)")
+    p_vibe.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch' (offline submodule/dirty/IDF check only)")
+    p_vibe.add_argument("--idf-path", default=None, help="Optional ESP-IDF checkout path to compare against vibe AGENTS.md pin")
+    p_vibe.set_defaults(func=cmd_check_vibe)
 
     p_cat = sub.add_parser("categories", help="Fetch live enabled categories from server")
     p_cat.add_argument("--server", default=None, help="HTTPS origin (default: env or https://mosaico.ai)")
@@ -1311,7 +1524,7 @@ def main() -> None:
     p_up.add_argument("--allow-default-fw-name", action="store_true")
     p_up.set_defaults(func=cmd_upload)
 
-    for command in (p_det, p_auth, p_pkg, p_up):
+    for command in (p_det, p_vibe, p_auth, p_pkg, p_up):
         command.add_argument("--workspace", help="ESP-Mosaico Vibe workspace containing .mosaico.json")
 
     args = parser.parse_args()

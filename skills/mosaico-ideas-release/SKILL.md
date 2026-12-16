@@ -20,9 +20,15 @@ Identify the target project, the exact build to release, and the requested stopp
 
 Use the ID from the existing project page or an authenticated listing. The project's public ID and the device's six-digit IDEA code serve different purposes. Reuse the existing listing for an update.
 
+## Check `esp-mosaico-vibe` freshness (after commit, before release)
+
+- After committing application changes and **before** packaging or releasing, run `check-vibe` from [ideas_release_tool.py](scripts/ideas_release_tool.py) to confirm `esp-mosaico-vibe` matches upstream and its initialized submodules (including `esp-mosaico-bsp` and `esp-mosaico-utils`) are clean and synced.
+- If `esp-mosaico-vibe` is behind or a submodule drifted, **update first and rebuild**: fast-forward `esp-mosaico-vibe` (use a separate `git worktree`/clone if a shared checkout is dirty or busy; bump & commit `deps/esp-mosaico-vibe` if pinned as a submodule), sync/update submodules (`git submodule sync --recursive && git submodule update --recursive`), align `IDF_PATH` if `vibe/AGENTS.md` updated its pinned ESP-IDF SHA, back up and refresh `dependencies.lock` if needed, delete `build/sdkconfig` (not `fullclean`), **rebuild firmware and `.irisfw`**, and re-run verification (`inspect-fw`, `audit-repo`, affected host/sim/hardware checks). Never reuse a pre-update `.irisfw` after updating `vibe`.
+- Record the exact `esp-mosaico-vibe`, `esp-mosaico-bsp`, `esp-mosaico-utils`, and `ESP-IDF` SHAs in the release notes/handoff. Skip updating only if the user explicitly waives it to ship an already-frozen historical build, and state that waiver in the report.
+
 ## Verify the firmware
 
-- Prefer the already tested `.irisfw` when the user requests that build. Record its SHA-256, version, and compiled partition-table hash. For a new build, use the project's offline bundle target and verify the hardware coverage required by the request.
+- For a release on the latest `esp-mosaico-vibe`, use the freshly rebuilt `.irisfw` (or the already tested `.irisfw` when the user explicitly requests a frozen build). Record its SHA-256, version, and compiled partition-table hash.
 - Run `inspect-fw` from [ideas_release_tool.py](scripts/ideas_release_tool.py). Check that the bundle targets ESP32-S31, is unsigned, and contains required built data images. Compare the compiled layout with the tested or supported layout when compatibility matters. Runtime-initialized data partitions may have no image.
 - Use an Agent API-compatible `mosaico.py` for platform packaging. Keep the project's pinned build dependencies. Pass the Vibe checkout as `--workspace` for a standalone application. Pass `--cli` if the compatible utilities checkout is separate.
 - Use `package` to generate and validate the ZIP with a firmware filename such as `firmware/my-idea-v1.2.3.irisfw`. Use `--expect-sha256` for an already tested build. The helper verifies that the packaged firmware matches the inspected bytes.

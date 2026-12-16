@@ -148,3 +148,6 @@ git submodule update --init submodule/esp-mosaico-bsp submodule/raylib-lite-engi
    - `mosaico-demo-port/SKILL.md`（718L / 66 KB → 183L / 23 KB）、`mosaico-frame-perf/SKILL.md`（604L / 42 KB → 146L / 15 KB），精简过长的 `description` 避免被客户端上下文预算踢出，清理所有 `8443`/`/v1/*`/`mosaico.py install`/`gsp_hello`/`esp-idf-master`/`py3.14`/个人路径与板卡尾号。
    - 重写两份 `device-bringup.md` / `device-ops.md` 对齐 0.2 `mosaico.py iris`。
    - 升级 `mosaico-frame-perf/scripts/perf_windows.py`：同时支持纯文本 `mosaico.py iris logs --snapshot`（自动按 uptime 回退切分最新 boot 并拼接折行）与 Gateway JSON，支持 `TAG_PREFIX` 自定义日志前缀。
+5. **跨应用持久化与发布前基线门禁**：
+   - `mosaico-demo-port`（`SKILL.md` 与 `references/storage-and-camera.md`）：补充 `sysmeta`（80 KB，`mosaico_shared_get()` 读 `shared`、`NVS_READONLY` 读 `vibe_prefs` `u32`、严禁擦除及极小量写入前 `nvs_get_stats()` 护栏）/ 默认 `nvs`（`0x200000` 独立命名空间）/ SPI NAND（`/nand/<app>/`）三层持久化契约与 C 示例；同步修正 `mosaico-tools/cmake/mosaico_idf_project.cmake` 与 `mosaico-tools/components/esp_mosaico_app_recovery` 路径。
+   - `mosaico-ideas-release` 与 `docs/RELEASE_SPEC.md`：新增 `ideas_release_tool.py check-vibe` 只读子命令与发布前门禁——提交后、Release 前检查 `esp-mosaico-vibe` 及子模块（含 `esp-mosaico-bsp`、`esp-mosaico-utils`）与 `AGENTS.md` 固定 `ESP-IDF` SHA 是否最新，落后则更新并重新编译验收，禁止复用更新前的旧 `.irisfw`。

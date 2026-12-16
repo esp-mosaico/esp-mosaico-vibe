@@ -106,7 +106,7 @@ my-idea/
 | 外层 `release.zip` | 原始 ≤100 MiB；外层解压总计 ≤100 MiB；≤164 个普通文件（含根 `manifest.json`）；≤512 个 ZIP 条目；`manifest.json` 必须在 ZIP 根（**不能套 `release/` 顶层目录**）；仅 STORED/DEFLATED，禁加密/分卷/ZIP64 |
 | ZIP 内固件文件名 | `ideas_release_tool.py package` **拒绝**裸 `firmware/app.irisfw`，自动改名为 `firmware/<slug>-v<version>.irisfw`（≤64 字符） |
 | `.irisfw` 约束 | 单个 ≤32 MiB，解压总计 ≤32 MiB，≤16 个成员；**必须无签名**（无 `signature`/`manifest.sig`）；`ESP32-S31`（`chip_id=32`）；Flash 大小匹配真实硬件且为 4096 倍数（≤32 MiB） |
-| 固件组件与分区 | 2–8 个组件，每个 ≤16 MiB，`flags` 为 0 或省略；第 1 个且唯一 `partition_table` 位于 `0x8000`（4096 B，ABI 2 / layout 5）；恰好 1 个 `application` 位于 `0x210000`；其余仅允许普通 `data` 分区。**严禁包含 bootloader、Vibe/recovery、sysmeta、identity、凭据或受保护 NVS** |
+| 固件组件与分区 | 2–8 个组件，每个 ≤16 MiB，`flags` 为 0 或省略；第 1 个且唯一 `partition_table` 位于 `0x8000`（4096 B，ABI 2 / layout 5）；恰好 1 个 `application` 位于 `0x210000`；其余仅允许普通 `data` 分区。**严禁包含 bootloader、Vibe/recovery、sysmeta、identity、凭据或受保护 NVS**；建议保留模板默认 `nvs`（`0x200000` / `0x10000`）以兼容跨应用持久化（详见 `skills/mosaico-demo-port/references/storage-and-camera.md`） |
 | 固件版本号 `release` | 1–64 ASCII 字符，首字符字母/数字，其余 `[A-Za-z0-9._+-]`；同应用**已发布**版本云端拒收（`409 VERSION_ALREADY_PUBLISHED`），必须改源码版本号重编，禁止手动篡改 ZIP manifest |
 | 完整设备下载集 | 根清单 + 固件清单 + 中英双语资源总计 ≤32 MiB、≤32 个文件 |
 | 单语展示资源集 | `display.json`（≤32 KiB）+ 1–2 个 MIFF/1 字体 + 可选图标，总计 ≤1 MiB（双语 ≤2 MiB） |
@@ -188,6 +188,30 @@ my-idea/
 
 ## 8. 标准发布命令流与 `audit-repo` 速查
 
+### 8.0 提交后、发布前：检查并更新 `esp-mosaico-vibe`（含 BSP）
+
+提交应用代码后、执行打包与发布前，必须先检查 `esp-mosaico-vibe` 是否为上游最新，确保 `esp-mosaico-bsp`、`esp-mosaico-utils` 等依赖处于最新版本：
+
+```bash
+TOOL="$HOME/.agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py"
+PROJECT="/path/to/my-idea"
+VIBE="/path/to/esp-mosaico-vibe"
+
+# 只读检查：默认 git fetch origin，校验 HEAD、所有已初始化 submodule 状态以及 AGENTS.md 固定 IDF SHA
+python3 "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE"
+```
+
+若 `check-vibe` 返回非零（退出码 `2`，落后上游或 submodule 漂移）：
+1. 拉取最新 `esp-mosaico-vibe` 与子模块（若共享工作区正在被其他会话使用或有未提交改动，改用独立 `git worktree` / 新克隆；若项目用 `deps/esp-mosaico-vibe` 子模块锁定，则同步提交更新后的子模块指针）：
+   ```bash
+   git -C "$VIBE" pull --ff-only origin main
+   git -C "$VIBE" submodule sync --recursive && git -C "$VIBE" submodule update --recursive
+   ```
+2. 核对新版 `vibe/AGENTS.md` 中的固定 `ESP-IDF` SHA；如有变更，先切换 `IDF_PATH`。
+3. 如 `dependencies.lock` 锁定了旧路径/旧版本，先备份再重解依赖并 diff；删除 `build/sdkconfig`（**不要** `fullclean`）使新默认值生效；若 `ESP-GSP`/`GSPC` 升级，同步清理旧 `pc/` 缓存。
+4. **重新完整编译固件并重新生成 `.irisfw`**（`system-update-bundle`），然后重跑 `inspect-fw`、`audit-repo` 与受影响的 Host/模拟器/实机验证（**严禁复用更新前编出的旧 `.irisfw`**）。
+5. 仅在用户明确豁免（例如重发已冻结的历史版本）时才可跳过更新，并在发布说明中写明豁免原因及 `vibe` / `esp-mosaico-bsp` / `esp-mosaico-utils` / `ESP-IDF` 四个实际 SHA。
+
 ### 8.1 前置检查与打包
 
 ```bash
@@ -251,6 +275,7 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 
 ## 9. 发布前 Checklist
 
+- [ ] 已在提交代码后执行 `ideas_release_tool.py check-vibe` 确认 `esp-mosaico-vibe` 与子模块（含 `esp-mosaico-bsp`、`esp-mosaico-utils`）为最新并基于其重新编译（或已记录用户明确豁免）；已记录 `vibe`/`bsp`/`utils`/`IDF` SHA
 - [ ] `CMakeLists.txt` 与 `sdkconfig.defaults` 版本号一致（公开首版 `0.1.0`），`build/sdkconfig` 已同步
 - [ ] `README.md` 纯英文 + `docs/images/en/` 封面；`README_CN.md` 纯简中 + `website/covers/` 封面；互链无 `🌐`
 - [ ] `website/README.md` 与 `project.title` 纯单语、无英文切换、无中英混排标题与冗余括号；图片相对路径正确

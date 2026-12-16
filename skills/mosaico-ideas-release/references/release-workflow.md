@@ -5,6 +5,14 @@
 Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. It invokes `uv` with Python 3.12 and release dependencies. Use the host's Python launcher and shell quoting.
 
 ```sh
+# 0. After committing app changes, verify esp-mosaico-vibe & submodules (esp-mosaico-bsp, utils) are latest
+python3 "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE"
+# If behind or drifted (exit 2): update vibe + submodules (use a worktree/fresh clone if shared checkout is busy),
+# align IDF_PATH if vibe/AGENTS.md changed its pinned SHA, delete build/sdkconfig (not fullclean), rebuild the
+# firmware + system-update-bundle, and re-verify before continuing below.
+#   git -C "$VIBE" pull --ff-only origin main
+#   git -C "$VIBE" submodule sync --recursive && git -C "$VIBE" submodule update --recursive
+
 python3 "$TOOL" detect-cli --project "$PROJECT" --workspace "$VIBE"
 python3 "$TOOL" audit-repo --project "$PROJECT" --check-urls
 python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
