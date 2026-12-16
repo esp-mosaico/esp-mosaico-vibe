@@ -149,7 +149,15 @@ python mosaico.py iris crash --project projects/my_app --archive
 | 仅修改应用代码，且完整分区表与设备一致 | `python mosaico.py iris app-update --project projects/my_app` |
 
 `recover` 准备经过评审的基础固件并验证 Vibe Mode 就绪；之后还需安装并验收目标
-应用。它仅支持本机 Gateway，默认使用 utils 中的 `firmware/recovery/` 已审查包。
+应用。它仅支持本机 Gateway；默认（`--source reviewed`）从公开多源 Recovery API
+拉取 ABI 兼容的已审查 Vibe Mode 固件包，校验 SHA-256 并缓存到
+`~/.espressif/esp-mosaico/vibe-mode-firmware/<target>/<version>/`（若设置了
+`IDF_TOOLS_PATH`，则以其替代 `~/.espressif`）。可通过 `--recovery-version` 指定版本、
+`--offline` 复用本地最新缓存、`--recovery-bundle-dir PATH`（或 `MOSAICO_RECOVERY_DIR` /
+`.mosaico.json` 的 `recovery.bundle_dir`）使用本地预编译包，或通过 `--recovery-api-url`
+（或 `MOSAICO_RECOVERY_API_URLS` / `recovery.api_urls`）覆盖清单源。最低支持版本由
+utils 的 `mosaico-tools/product_contract.json` 中 `minimum_recovery_version` 定义；
+`iris app-update` 同样支持 `--recovery-version` 做精确版本校验。
 从单独的 Vibe Mode 固件工程构建候选包时，`recover --source current` 要求指定
 `--source-path PATH`。使用该候选包校验应用更新时，执行
 `iris app-update --recovery-source current --recovery-source-path PATH`。
@@ -158,7 +166,7 @@ python mosaico.py iris crash --project projects/my_app --archive
 从工程构建的 `system-update` 包包含应用、分区表及工程声明的资源镜像，保留
 Vibe Mode 固定前缀和 bootloader。仅预留但未使用的 `game_assets` 不需要镜像；
 使用外部资源的应用通过 CMake 声明将镜像纳入包。已有包可使用 `--bundle PATH`。
-Vibe Mode 维护方式见 `submodule/esp-mosaico-utils/mosaico-tools/README.md`
+Vibe Mode 恢复与维护方式见 `submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md`
 （在线链接见[上游参考文档](README_CN.md#上游参考文档)）和
 [设备模式](device-modes_CN.md#ideas-与固件维护)。
 

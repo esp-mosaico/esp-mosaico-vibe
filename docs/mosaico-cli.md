@@ -160,10 +160,20 @@ restrictions are described in [Gateway device selection](project-gateway.md#devi
 
 `recover` prepares the reviewed base firmware and verifies that Vibe Mode is ready.
 The target application still needs to be installed and accepted afterward. It
-supports only a local Gateway and uses the reviewed bundle in `firmware/recovery/`
-inside utils by default. For a candidate build from a separate Vibe Mode firmware
-project, `recover --source current` requires `--source-path PATH`. To validate an
-app update against that candidate, use
+supports only a local Gateway. By default (`--source reviewed`), it fetches an
+ABI-compatible Vibe Mode bundle from the multi-source Recovery API, verifies its
+SHA-256 hashes, and caches it under
+`~/.espressif/esp-mosaico/vibe-mode-firmware/<target>/<version>/` (or under
+`$IDF_TOOLS_PATH` when set). Use `--recovery-version` to select a specific version,
+`--offline` to reuse the newest cached bundle, `--recovery-bundle-dir PATH` (or
+`MOSAICO_RECOVERY_DIR` / `recovery.bundle_dir` in `.mosaico.json`) for a local
+precompiled bundle, or `--recovery-api-url` (or `MOSAICO_RECOVERY_API_URLS` /
+`recovery.api_urls`) to override manifest sources. The minimum allowed version is
+defined by `minimum_recovery_version` in utils' `mosaico-tools/product_contract.json`;
+`iris app-update` also accepts `--recovery-version` for exact-version validation.
+For a candidate build from a separate Vibe Mode firmware project,
+`recover --source current` requires `--source-path PATH`. To validate an app update
+against that candidate, use
 `iris app-update --recovery-source current --recovery-source-path PATH`. Both
 paths identify the firmware project and resolve relative to the working directory.
 
@@ -172,7 +182,7 @@ table and resource images declared by the project. It preserves the fixed Vibe M
 prefix and bootloader. A reserved but unused `game_assets` partition needs no image;
 applications using external resources declare their images through CMake for inclusion
 in the bundle. Use `--bundle PATH` for an existing bundle. For Vibe Mode
-maintenance, see `submodule/esp-mosaico-utils/mosaico-tools/README.md`
+recovery and maintenance, see `submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md`
 (or [upstream references](README.md#upstream-references))
 and [device modes](device-modes.md#ideas-and-firmware-maintenance).
 

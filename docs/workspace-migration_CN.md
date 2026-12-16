@@ -30,7 +30,7 @@ Iris 包装工程按当前源码位置生成，不复用旧包装工程的构建
 | 所属内容 | 路径 |
 | --- | --- |
 | 产品入口、模板与构建脚本 | `submodule/esp-mosaico-utils/mosaico-tools/` |
-| Vibe Mode 固件包 | `submodule/esp-mosaico-utils/firmware/recovery/` |
+| Vibe Mode 固件包 | 公开多源 Recovery API，按需缓存于 `~/.espressif/esp-mosaico/vibe-mode-firmware/` |
 | Recovery 暂存工程 | `submodule/esp-mosaico-utils/mosaico-tools/recovery/` |
 | 应用适配组件和 Recovery ABI | `submodule/esp-mosaico-utils/mosaico-tools/` |
 | 共享 GSP 获取与 Ideas 资源工具 | `submodule/esp-mosaico-utils/shared/` |
@@ -39,7 +39,9 @@ Iris 包装工程按当前源码位置生成，不复用旧包装工程的构建
 | Host、空白游戏启动器与 Board 工具 | `game prepare --json` 返回的已校验源码缓存 |
 | 发布游戏及其自带启动器/Board 适配器 | `game prepare --example <name> --json` 返回的 Registry 示例缓存 |
 
-Vibe Mode 源码不随 utils 公开发布；`firmware/recovery/` 提供已审查固件包，源码构建需显式指定独立固件工程。
+Vibe Mode 源码和预编译二进制不随 utils 仓库检出；`mosaico.py recover` 按需从公开多源
+Recovery API 下载、校验并缓存已审查固件包（本地离线包可使用 `--recovery-bundle-dir`），
+源码构建需显式指定独立固件工程（`--source current --source-path PATH`）。
 根据 `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
 （在线链接见[上游参考文档](README_CN.md#上游参考文档)）
 更新 CMake include、组件路径、自动化脚本和测试夹具。Recovery 组件名、命令、协议字段

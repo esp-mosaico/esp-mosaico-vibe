@@ -8,7 +8,8 @@ Vibe Mode 保存设置，不代表另一个应用启动后已自动应用。开�
 ## 存储约定与职责
 
 以下是既有 Vibe Mode 存储约定，不是新的稳定公共 API。当前固定版本的 utils 公开包不包含
-Vibe 私有设置源码（随附 Vibe Mode 固件版本见 `submodule/esp-mosaico-utils/firmware/recovery/manifest.json`）；
+Vibe 私有设置源码（已发布 Vibe Mode 固件版本见[上游参考文档](README_CN.md#上游参考文档)中的发布页，
+最低支持版本见 `submodule/esp-mosaico-utils/mosaico-tools/product_contract.json`）；
 升级固件时应在对应固件工程中复核类型与默认值。
 优先使用已有公共读取接口，没有接口时使用集中、只读的应用适配器。
 分区名取自 `mosaico_recovery_contract.h` 的 `MOSAICO_SYSMETA_PARTITION`，当前为 `sysmeta`。

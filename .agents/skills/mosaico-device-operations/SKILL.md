@@ -105,7 +105,10 @@ Follow [physical entry steps](../../../docs/device-modes.md#physical-entry)
 and [ROM operation tracking](../../../docs/project-gateway_CN.md#rom-恢复操作).
 Use `python mosaico.py recover` for blank/unverified devices or when neither normal
 nor Vibe Mode Iris is reachable. Preserve accessible evidence before proceeding.
-The default recovery uses the reviewed bundle under utils' `firmware/recovery/`.
+By default (`--source reviewed`), `recover` fetches and verifies an ABI-compatible
+reviewed Vibe Mode bundle from the multi-source Recovery API and caches it locally;
+use `--offline`, `--recovery-version`, `--recovery-bundle-dir` or
+`--recovery-api-url` for cached, pinned, local-bundle or mirror workflows.
 For authorized validation of a Vibe Mode candidate, supply the separate firmware
 project with `recover --source current --source-path PATH`.
 Manual ROM entry is the last resort: when required, give the documented physical

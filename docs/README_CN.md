@@ -16,24 +16,26 @@
 
 公共实现、API 和协议资料由所属仓库维护（固定提交的 GitHub 在线链接集中在本节维护）：
 
-- [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/README.md)
-- [utils 组件边界](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/docs/component-boundaries.md)
-- [应用公共接口](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/application-integration.md)
-- [公共 Recovery ABI（mosaico_recovery_contract.h）](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/include/mosaico_recovery_contract.h)
-- [Hello World 模板](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/templates/hello_world/README.md)
-- [GSP 预览](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/tools/gsp-sim/README.md)
-- [Vibe Mode 固件](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/firmware/recovery/manifest.json)
+- [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/README.md)
+- [utils 组件边界](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/docs/component-boundaries.md)
+- [应用公共接口](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/application-integration.md)
+- [公共 Recovery ABI（mosaico_recovery_contract.h）](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/include/mosaico_recovery_contract.h)
+- [Hello World 模板](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/templates/hello_world/README.md)
+- [GSP 预览](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/tools/gsp-sim/README.md)
+- [基础固件恢复（`recover`）](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/recovery.md)
+- [Vibe Mode 固件发布页](https://vibe-mode.mosaico.esp-claw.com/)
 - [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#examples)
 - [Raylib Lite Engine 源码参考（版本见 utils 的 raylib-toolchain.json）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
 
-- [Ideas 文件发布](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/mosaico-tools/docs/ideas-file-release/README.md)
-- [Gateway 存储与证据](https://github.com/esp-mosaico/esp-mosaico-utils/blob/180e78f8b24cf1180232725e32ebeae0a4e99e80/ESP-Iris/components/esp_iris/tools/README.md#runtime-and-storage-model)
+- [Ideas 文件发布](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/ideas-file-release/README.md)
+- [Gateway 存储与排障](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md#runtime-and-storage-model)
+- [Gateway 公共主机集成](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/ESP-Iris/components/esp_iris/docs/host-integration.md#background-evidence-exports)
 - [BSP 扩展模块：ToF、热成像、继电器、矩阵 LED 与 EEPROM 配置](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#expansion-modules-and-provisioning)
 - [BSP NAND 文件存储](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/components/mosaico_nand_storage/README.md)
 
 utils/BSP 的本地实现文档与精确组件/工具版本号随固定版本子模块获取（见 `submodule/esp-mosaico-utils` 下的
 `mosaico-tools/.gspc_version`、`mosaico-tools/gsp-toolchain.json`、`mosaico-tools/raylib-toolchain.json`
-及 `firmware/recovery/manifest.json`）。Raylib 使用 Registry 组件，
+及 `mosaico-tools/product_contract.json`）。Raylib 使用 Registry 组件，
 运行 `python mosaico.py game prepare` 获取固定版本 Host 工具与技术文档，
 `python mosaico.py game prepare --example <name>` 获取示例。版本对应的技术阅读入口见[游戏开发](game-development_CN.md)；
 其他上游链接可能指向默认分支。
