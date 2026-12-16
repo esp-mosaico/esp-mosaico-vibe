@@ -59,6 +59,9 @@ class ToolSubmoduleIntegrationTests(unittest.TestCase):
         self.assertIn("game", self.cli("--help").stdout)
         self.assertIn("sim", self.cli("project", "--help").stdout)
         self.assertIn("mosaico.py iris rpc", self.cli("iris", "rpc", "1", "2", "--payload", "game", "--help").stdout)
+        recover_help = self.cli("recover", "--help").stdout
+        for flag in ("--recovery-version", "--recovery-bundle-dir", "--recovery-api-url", "--offline"):
+            self.assertIn(flag, recover_help)
 
     def test_empty_workspace_dry_run_does_not_write(self):
         before = sorted(str(p.relative_to(self.root)) for p in self.root.rglob("*") if '__pycache__' not in p.parts)

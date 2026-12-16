@@ -153,7 +153,7 @@ logs, artifacts and event segments) and credentials separately. Opening database
 schema 200/201 upgrades it to 202. Rolling back code alone does not reverse this;
 restore the independent pre-upgrade backups. The old source directory may remain
 the live credentials store, so it is not a rollback backup and must not be deleted
-while in use. Follow `submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/tools/README.md`
+while in use. Follow `submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md`
 (`#runtime-and-storage-model`, or [upstream references](README.md#upstream-references)).
 
 History is bounded and segmented. Default event retention is 7 days, 200,000 rows
@@ -162,7 +162,8 @@ queue pressure or storage failures can leave explicit history gaps. Inspect heal
 and loss indicators instead of assuming retained logs are complete. Large evidence
 exports run as bounded background jobs: the workbench tracks progress, supports
 cancellation, and downloads the completed ZIP. See `#diagnostic-retention-and-storage-failures`
-and `#background-evidence-exports` in `submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/tools/README.md`
+in `submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md`
+and `#background-evidence-exports` in `submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/host-integration.md`
 (or [upstream references](README.md#upstream-references))
 for API contracts. Agents continue using CLI status, logs, operation records and
 saved screenshots for device evidence.
@@ -247,10 +248,11 @@ failure does not fall back to a local instance.
 ## Component boundaries and version policy
 
 The host tools and public Recovery ABI live in
-`submodule/esp-mosaico-utils/mosaico-tools/`. The Vibe Mode firmware bundle is
-under `firmware/recovery/` inside utils, and `mosaico-tools/recovery/` stages it for
-ROM recovery. Use a fresh build directory after migrating paths. The CLI queries
-local state through the public ESP-Iris host API.
+`submodule/esp-mosaico-utils/mosaico-tools/`. Reviewed Vibe Mode firmware bundles
+are fetched from the multi-source Recovery API and cached locally on demand (or
+supplied via `--recovery-bundle-dir`), and `mosaico-tools/recovery/` stages the
+selected bundle for ROM recovery. Use a fresh build directory after migrating paths.
+The CLI queries local state through the public ESP-Iris host API.
 
 By default, instance reuse depends on the Gateway API and capabilities required by
 the command, not on matching the entire tools repository's Git commit. To pin the

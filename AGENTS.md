@@ -11,10 +11,11 @@ for the chip’s download program. See [device modes](docs/device-modes.md).
 
 - User applications belong in `projects/`; settings in `.mosaico.json`.
   Public tooling/templates belong in `submodule/esp-mosaico-utils/mosaico-tools`;
-  The Vibe Mode firmware bundle lives in utils' `firmware/recovery/`.
-  Recovery staging, application integration, the public ABI and firmware
-  fixtures belong in utils' `mosaico-tools/`. Current-source Vibe Mode work
-  requires a separate firmware project.
+  reviewed Vibe Mode firmware bundles are distributed via the multi-source
+  Recovery API and cached locally on demand by `mosaico.py recover` (not checked
+  into utils). Recovery staging, application integration, the public ABI and
+  firmware fixtures belong in utils' `mosaico-tools/`. Current-source Vibe Mode
+  work requires a separate firmware project.
 - Product board support and peripheral examples belong in `submodule/esp-mosaico-bsp/`.
   Game runtime, complete reference games, behavior tests and native example Board
   adapters belong to upstream Raylib Lite Engine. Firmware uses the pinned Registry
@@ -26,7 +27,7 @@ for the chip’s download program. See [device modes](docs/device-modes.md).
   Vibe Mode, Raylib Lite Engine) in workspace docs or skills; initialize
   `submodule/esp-mosaico-utils` and read its manifests (`mosaico-tools/.gspc_version`,
   `mosaico-tools/gsp-toolchain.json`, `mosaico-tools/raylib-toolchain.json`,
-  `firmware/recovery/manifest.json`). Keep pinned upstream GitHub links centralized
+  `mosaico-tools/product_contract.json`). Keep pinned upstream GitHub links centralized
   in `README*.md` and `docs/README*.md`.
 - Agent guidance/tools belong in `.agents/`, shared skills in version-controlled
   `.agents/skills/`, local analysis in `.agents/analysis/`; this is not a secrecy boundary.

@@ -52,7 +52,7 @@ and resources. Device operations always go through the product CLI.
 | Source | Integration | Maintains |
 | --- | --- | --- |
 | This workspace | Current repository | Entry, configuration, Agent workflows, consumer integration checks |
-| [utils](https://github.com/esp-mosaico/esp-mosaico-utils/tree/180e78f8b24cf1180232725e32ebeae0a4e99e80) | Pinned submodule | CLI, Vibe Mode firmware, shared application components and Hello World template |
+| [utils](https://github.com/esp-mosaico/esp-mosaico-utils/tree/683d7951e6e71fe6d313ed5308346c1dca5f3411) | Pinned submodule | CLI, Recovery acquisition/staging, shared application components and Hello World template |
 | [BSP](https://github.com/esp-mosaico/esp-mosaico-bsp/tree/6077c56952df6faa41f6625a05714333d253275f) | Pinned submodule | Product board support and peripheral examples |
 | [Raylib Lite Engine](https://github.com/espressif2022/raylib-lite-engine) | Pinned Registry component (see utils' `raylib-toolchain.json`); Host tools and examples downloaded on demand | Game runtime, complete reference games, Board adapters and Host simulator |
 

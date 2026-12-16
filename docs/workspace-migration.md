@@ -37,7 +37,7 @@ migration described in the game guide.
 | Owner | Path |
 | --- | --- |
 | Product launcher, templates and build runner | `submodule/esp-mosaico-utils/mosaico-tools/` |
-| Vibe Mode firmware bundle | `submodule/esp-mosaico-utils/firmware/recovery/` |
+| Vibe Mode firmware bundle | Multi-source Recovery API, cached under `~/.espressif/esp-mosaico/vibe-mode-firmware/` |
 | Recovery staging project | `submodule/esp-mosaico-utils/mosaico-tools/recovery/` |
 | Application adapter and Recovery ABI | `submodule/esp-mosaico-utils/mosaico-tools/` |
 | Shared GSP acquisition and Ideas resources | `submodule/esp-mosaico-utils/shared/` |
@@ -46,8 +46,10 @@ migration described in the game guide.
 | Host and blank-game launcher/Board tools | Verified source cache reported by `game prepare --json` |
 | Published games and their private launcher/Board adapters | Registry example cache reported by `game prepare --example <name> --json` |
 
-Vibe Mode sources are not shipped in utils; `firmware/recovery/` contains the
-reviewed bundle. Source builds require an explicit external firmware project.
+Vibe Mode sources and precompiled binaries are not checked into utils; `mosaico.py
+recover` fetches and verifies reviewed bundles from the multi-source Recovery API
+on demand (or uses `--recovery-bundle-dir` for local bundles). Source builds
+require an explicit external firmware project (`--source current --source-path PATH`).
 Update CMake includes, component paths,
 automation and fixtures to `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
 (or [upstream references](README.md#upstream-references)).

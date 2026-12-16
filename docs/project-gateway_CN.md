@@ -113,16 +113,17 @@ Gateway 上已连接的设备，不从当前电脑自动认领 USB。
 （包括 WAL/SHM、日志、制品和事件分段）及凭据。打开 schema 200/201 数据库会升级到
 202，仅回退代码不能降级；回滚须恢复独立的升级前备份。旧源目录可能继续作为活动
 凭据库，不能把它当回滚备份，也不能在仍使用时删除。具体步骤见
-`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/tools/README.md` 的 `#runtime-and-storage-model` 节
+`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md` 的 `#runtime-and-storage-model` 节
 （在线链接见[上游参考文档](README_CN.md#上游参考文档)）。
 
 历史按容量和时间分段保留，默认事件上限为 7 天、200,000 行、512 MiB，持久化操作
 证据独立保存。慢订阅者、队列压力或存储故障可能产生显式历史缺口；应检查健康与丢失
 指标，不能假设保留日志完整。大型证据导出通过有限额的后台任务执行，工作台显示进度、
 支持取消，并在完成后下载 ZIP。协议详见
-`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/tools/README.md` 的
-`#diagnostic-retention-and-storage-failures` 及 `#background-evidence-exports` 节
-（在线链接见[上游参考文档](README_CN.md#上游参考文档)）。
+`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md` 的
+`#diagnostic-retention-and-storage-failures` 节及
+`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/host-integration.md` 的
+`#background-evidence-exports` 节（在线链接见[上游参考文档](README_CN.md#上游参考文档)）。
 Agent 获取设备证据仍使用 CLI 状态、日志、操作记录和保存的截图。
 
 ## 跨项目协调
@@ -189,9 +190,9 @@ Gateway 重启不会自动重放设备写操作。
 ## 组件边界与版本策略
 
 主机工具和公共 Recovery ABI 位于 `submodule/esp-mosaico-utils/mosaico-tools/`。
-Vibe Mode 固件包位于 utils 内的 `firmware/recovery/`，ROM 恢复时由
-`mosaico-tools/recovery/` 工程暂存。迁移路径后使用新的构建目录。CLI 通过
-ESP-Iris 公开主机接口查询本机状态。
+已审查 Vibe Mode 固件包按需从多源 Recovery API 下载并本地缓存（或通过
+`--recovery-bundle-dir` 指定本地包），ROM 恢复时由 `mosaico-tools/recovery/`
+工程暂存。迁移路径后使用新的构建目录。CLI 通过 ESP-Iris 公开主机接口查询本机状态。
 
 默认按 Gateway API 和命令所需能力复用实例，不要求整个工具仓库的 Git 提交一致。
 需要固定实际运行源码时，可在 `.mosaico.json` 添加

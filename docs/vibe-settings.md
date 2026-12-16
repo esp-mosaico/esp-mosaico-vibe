@@ -10,7 +10,9 @@ keep NVS and Wi-Fi driver access out of portable game or UI models.
 
 These are existing Vibe Mode storage conventions, not a new stable public API.
 The pinned utils public snapshot does not include private Vibe settings sources
-(see `submodule/esp-mosaico-utils/firmware/recovery/manifest.json` for the bundled Vibe Mode firmware version);
+(see the Vibe Mode release page in [upstream references](README.md#upstream-references)
+for published versions and `submodule/esp-mosaico-utils/mosaico-tools/product_contract.json`
+for the minimum supported version);
 check types and defaults in the matching firmware project when upgrading firmware. Prefer an existing public reader;
 otherwise centralize read-only access in the app adapter. The partition comes from
 `MOSAICO_SYSMETA_PARTITION` in `mosaico_recovery_contract.h`, currently `sysmeta`.
