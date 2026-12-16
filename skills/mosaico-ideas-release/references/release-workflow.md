@@ -1,0 +1,60 @@
+# Mosaico Ideas release workflow
+
+## Select the application and workspace
+
+Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. It invokes `uv` with Python 3.12 and release dependencies. Use the host's Python launcher and shell quoting.
+
+```sh
+python3 "$TOOL" detect-cli --project "$PROJECT" --workspace "$VIBE"
+python3 "$TOOL" audit-repo --project "$PROJECT" --check-urls
+python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
+python3 "$TOOL" categories --server https://mosaico.ai --group software
+python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server https://mosaico.ai
+```
+
+The helper also accepts `ESP_MOSAICO_VIBE` for the workspace and `MOSAICO_TOOLS_CLI` for the utilities entry point. It checks actual CLI support for Agent API uploads and reports the selected path. When a project's pinned CLI is older, choose a compatible utilities checkout for the release work.
+
+**Verify the authenticated `user_id` before any upload**: `account-status` reads the cached CLI credential (`credential.json`). If `user_id` does not match the intended publishing account, revoke it first and re-authorize in the browser logged into the right account:
+
+```sh
+mosaico.py account logout --server https://mosaico.ai
+mosaico.py account login --server https://mosaico.ai
+# Complete device code entry at https://mosaico.ai/device, then re-run account-status to confirm user_id.
+```
+
+## Package the tested firmware
+
+Set `FIRMWARE` to the `.irisfw` to release and `TESTED_SHA256` to the SHA-256 recorded during verification. Set `RELEASE_ZIP` to the desired output. With `--bundle`, relative paths are interpreted from `--project`.
+
+```sh
+python3 "$TOOL" package --project "$PROJECT" --workspace "$VIBE" \
+  --bundle "$FIRMWARE" --expect-sha256 "$TESTED_SHA256" --output "$RELEASE_ZIP"
+```
+
+Check `version`, `firmware_entry`, `firmware_sha256`, archive `sha256`, `status: valid`, and the layout from `inspect-fw`. The official CLI validates the outer archive. The helper keeps the inner firmware bytes exact and replaces the output only after the checks pass.
+
+For an existing listing, preserve its category if still active. For CLI drafts use `project.external_links` with `label`, `url`, and `platform: "github"`. Use an isolated packaging copy if the application repository still uses a legacy metadata schema. Keep any Git commits and pushes within the user's requested scope.
+
+## Create or replace an unsubmitted draft
+
+```sh
+python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
+  --server https://mosaico.ai --package "$RELEASE_ZIP" --create --yes
+```
+
+Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.
+
+## Edit an already published IDEA
+
+1. Open the exact public project page and verify its owner. In the authorized account's **My projects** list, open **Edit** for that item.
+2. For a firmware update, attach the checksum-verified `.irisfw` to the edit. Confirm the new filename is visible and remove the superseded attachment from the pending edit. Preserve unrelated files. For a source link, fill **GitHub project link** with the official repository.
+3. Save the draft and re-open it to verify the attachment and link. Follow the user's authorization and the host's confirmation process for the site's content rules. Use **Submit for review** only when the requested scope and required consent cover it. Retain existing comment and community settings.
+4. Confirm the editor shows the accepted outcome. Mosaico Ideas may display **更新审核中** on the editor while the project still says **Published** in the account list. In this state the public page and device download still serve the previous release.
+
+The website's published-project editor and the Agent API draft endpoint have different behavior. A website draft save or submission confirms receipt. The public firmware manifest is the evidence for an approved same-version update.
+
+## Verify the public release
+
+Check the exact public project URL and the target of its GitHub link. If the `.irisfw` is available for direct download, compare its SHA-256 with the tested file. For device installation, resolve the published device manifest for the project's six-digit code and relevant chip, flash size, profile, and Recovery version. Read the firmware manifest by its published SHA-256 and verify the version, partition table, and application and data component hashes. The device manifest identifies components separately from the downloadable ZIP.
+
+Use the current server documentation for endpoints and fields. [File release and verification contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/main/mosaico-tools/docs/ideas-file-release/README.md) · [IDEA publishing guide](https://mosaico.ai/en/guide/develop)

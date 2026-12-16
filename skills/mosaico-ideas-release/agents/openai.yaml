@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Ideas Release"
+  short_description: "Audit, package, validate, and upload an ESP-Mosaico IDEA to mosaico.ai"
+  default_prompt: "Use $mosaico-ideas-release to audit repository conventions, inspect the .irisfw bundle, package and validate the release ZIP, and handle mosaico.ai upload within the requested scope."

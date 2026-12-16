@@ -1,0 +1,150 @@
+# ESP-Mosaico 编程与发布 Skill 整理包（精简优化版）
+
+> 整理日期：2026-12-16 ｜ 适用目标：ESP-Mosaico（ESP32-S31 / 480×480 / `esp-mosaico-vibe` 0.2）  
+> 兼容客户端：Antigravity / Claude Code / Codex / Cursor（Agent Skills 标准目录格式）
+
+本包仅保留经过审查、**对齐 0.2 工具链且跨项目独立可用**的 **5 个 Skill**（已剔除低价值/强绑定单仓库的 Skill 与失效的 0.1 脚本，并修复脚本与文档 Bug），同时附带完整的 **Release 需求与文档规范**、JSON Schema 与起步模板。
+
+---
+
+## 一、目录结构
+
+```text
+.
+├── README.md                                  # 本说明与安装指南
+├── install_skills.sh                          # macOS/Linux 一键安装脚本（支持 --dry-run）
+├── skills/                                    # 5 个独立可安装的 Skill（已去缓存、脱敏、对齐 0.2）
+│   ├── mosaico-ideas-release/                 # [核心] mosaico.ai 发布、开源/版权/字体审计、打包上传
+│   ├── mosaico-demo-port/                     # [核心] Demo 移植、IDF 陷阱、480×480 模拟器、板级踩坑、独立仓库切版
+│   ├── mosaico-frame-perf/                    # [核心] 帧率/卡顿/SRAM-PSRAM/RGB565/PIE 性能优化 + C/汇编模板
+│   ├── mosaico-idea-icons/                    # [按需] 启动器图标规范与 SVG/PNG 渲染脚本（含 64×64 发布尺寸）
+└── docs/
+    ├── RELEASE_SPEC.md                        # ★ Release 需求与文档规范（对外 IDEA + 开源 + 内部切版）
+    ├── schemas/
+    │   ├── mosaico-ideas.schema.json          # 作者配置 mosaico-ideas.json 官方 Schema
+    │   ├── upload-manifest.schema.json        # 发布 ZIP 内 manifest.json 官方 Schema
+    │   └── upload-manifest.example.json       # 发布 ZIP manifest 示例
+    ├── templates/
+    │   ├── mosaico-ideas.json                 # 可直接复制修改的作者配置模板（已过 Schema 校验）
+    │   ├── README.en.template.md              # 根目录纯英文 README.md 骨架
+    │   ├── README_CN.template.md              # 根目录纯简中 README_CN.md 骨架
+    │   └── website-README.template.md         # mosaico.ai 中文展示页 website/README.md 骨架
+    └── reference/
+        ├── ideas-file-release-protocol.md     # 官方文件发布与设备下载协议快照（见备注）
+        └── vibe-AGENTS.md                     # esp-mosaico-vibe 仓库规则快照（commit 1fbf0f7）
+```
+
+> 备注：`docs/reference/ideas-file-release-protocol.md` 内部含少量指向同级辅助文件（如 `testing.md`、`api.openapi.yaml`）的相对链接，完整目录见 `esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/`；`vibe-AGENTS.md` 为只读快照，实际以 clone 后仓库为准。
+
+---
+
+## 二、快速安装
+
+### 1. 安装本包里的独立 Skill
+
+推荐以 `~/.agents/skills/` 作为唯一主副本，并软链到 Antigravity 与 Claude Code：
+
+```bash
+# 先预览将要执行的操作
+./install_skills.sh --dry-run
+
+./install_skills.sh --vibe-only
+
+# 只装 3 个核心 Skill
+./install_skills.sh --core-only
+
+./install_skills.sh
+
+# 如系统不支持软链，改用拷贝；如覆盖已有旧版，追加 --force
+./install_skills.sh --copy --force
+
+# 如使用仅扫描 ~/.codex/skills 的旧版 Codex，追加 --codex-legacy
+./install_skills.sh --codex-legacy
+```
+
+> 默认**不会覆盖**已存在的同名 Skill；安装后新建对话即可生效。
+
+| 客户端 | 用户级目录 | 显式调用 |
+| --- | --- | --- |
+| Google Antigravity | `~/.gemini/config/skills/` | `/<skill-name>` |
+| Claude Code | `~/.claude/skills/` | `/<skill-name>` |
+| Codex | `~/.agents/skills/` | `$<skill-name>` |
+| Cursor | `~/.agents/skills/` 或 `~/.cursor/skills/` | `/<skill-name>` |
+
+### 2. 获取官方仓库自带的 Skill（不要从本包外拷）
+
+`esp-mosaico-vibe` 与 `esp-mosaico-utils` 自带的 Skill 依赖仓库内相对路径（`../../../AGENTS.md`、`../../../docs/...`），直接克隆即可：
+
+```bash
+git clone https://github.com/esp-mosaico/esp-mosaico-vibe
+cd esp-mosaico-vibe
+git submodule update --init submodule/esp-mosaico-utils
+# 如需外设示例或 Raylib Lite 游戏：
+git submodule update --init submodule/esp-mosaico-bsp submodule/raylib-lite-engine
+```
+
+### 3. 基础工具环境要求
+
+- **目标芯片**：`esp32s31`
+- **ESP-IDF**：必须使用固定提交 **`7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`**（不是最新 `master`；CMake / Component Manager 报 `6.2.0`）。核对命令：
+  ```bash
+  git -C "$IDF_PATH" rev-parse HEAD
+  ```
+- **Python / Git**：`Python >= 3.10`、`Git >= 2.28`
+- **发布工具依赖**：`uv`（`ideas_release_tool.py` 自动通过 `uv` 使用 Python 3.12 拉取 `Pillow`、`freetype-py`、`jsonschema`、`markdown-it-py`、`fonttools`、`cryptography`）。macOS 如缺文本排版库，安装 `brew install libraqm`。
+
+---
+
+## 三、全量 Skill 清单与推荐调用链路
+
+```text
+环境搭建 / 建工程 (Vibe 自带)
+  → 移植或开发 (mosaico-demo-port / mosaico-ui / mosaico-game-development)
+  → 模拟器预览 (gsp-sim)
+  → 帧率 / 内存调优 (mosaico-frame-perf / mosaico-power)
+  → 图标制作 (mosaico-idea-icons, --sizes 64,108)
+  → 开源规范审计 + 打包 + 上传草稿 (mosaico-ideas-release)
+```
+
+### A. 本包已包含：核心 3 件套（必装）
+
+| Skill | 核心用途 | 内含关键资源 |
+| --- | --- | --- |
+| `mosaico-ideas-release` | **mosaico.ai IDEA 发布全流程**：校验 `.irisfw` 二进制分区表、ESP-IDF 开源规范与语言纯度审计、字体/音频/版权/商标取证、字体子集化、打包改名、草稿上传与已发布编辑 | `scripts/ideas_release_tool.py`、4 份 `references/`、`agents/openai.yaml` |
+| `mosaico-demo-port` | **Demo 移植与工程化**（已瘦身并对齐 0.2）：Vibe 集成顺序、多屏 wall 组件、5 大常见破损、IDF/`sdkconfig` 陷阱、Host 探针、480×480 原生模拟器、板级踩坑、独立仓库切版与 CI | 7 份专题 `references/`（`device-bringup.md` 已重写对齐 0.2 `mosaico.py iris`） |
+| `mosaico-frame-perf` | **像素无损性能优化**（已瘦身并对齐 0.2）：ESP32-S31 FPU/缓存/PSRAM/CO5300 实测事实、28 个优化杠杆、脏矩形、双核 Producer、SRAM 归因、PIE SIMD、同 boot A/B 验证 | 7 份 `references/`、`scripts/perf_windows.py`（支持纯文本与 JSON）、5 个 MIT 协议 C/PIE 汇编模板 |
+
+### B. 本包已包含：按需 2 件套
+
+| Skill | 核心用途 | 何时安装 |
+| --- | --- | --- |
+| `mosaico-idea-icons` | 启动器图标规范（`#202326` 圆角底 + `#F0F2F1` 主体 + 单强调色）与 `render_icon.py`（已补全 `64×64` 发布尺寸说明） | 需要绘制或统一应用图标时（推荐 `--vibe-only` 带上） |
+
+### C. 官方仓库自带（clone 即得，未重复打包）
+
+- **`esp-mosaico-vibe/.agents/skills/`**（7 个）：`espressif-env-setup`、`idf-low-noise-build`、`mosaico-ui`、`gsp-sim`、`mosaico-game-development`、`mosaico-power`、`mosaico-device-operations`。
+- **`esp-mosaico-utils` / `ESP-Iris` / `esp-gsp`**：`mosaico-ideas-upload`（日常发布优先用本包的 `mosaico-ideas-release`，它在官方 CLI 之上增加了 `audit-repo`、`.irisfw` 分区表核查、字体子集预检与固件改名）、`esp-iris`、`esp-gsp-ui`。
+
+### D. 已剔除的 Skill 与原因
+
+- `build-mosaico-app`：强绑定 `design/mosaico-ui` HTML 原型仓库（依赖 `npm run screen:locate`），不适用于固件开发，该仓库内已自带。
+- `small-screen-app-ux`：仅 38 行通用建议、无 ESP-Mosaico 专属约束，与 `mosaico-ui` + `mosaico-demo-port` 完全重叠。
+- 非编程 / 单项目 / 历史项：`esp-mosaico-accessory-design`（3D 结构）、`esp-mosaico-customer-support`（客服）、`esp-claw` 设备端运行时 Skill、`esp-mosaico-usb-device-kit` / `esp-mosaico-usb-host-kit`（在各自开源仓库）、`character-motion-design`、`guide/skills/esp-mosaico`（DSH Web 面板版）、2026-08 历史旧版 `add-*`。
+
+---
+
+## 四、相对原始本机版本的整理与修复摘要
+
+1. **删除 4 个 0.1 失效/私有脚本**（原位于 `mosaico-frame-perf/scripts/`）：
+   - `install_guarded.sh`、`gw_private.sh`、`board_play.py`：依赖 0.2 已移除的 `/v1/*` HTTP API、共享 `8443` 端口、`mosaico.py install` 或 `--no-discover-usb`。设备操作请统一使用 `mosaico.py iris`。
+   - `version_snapshot.sh`：假设私有双目录二进制 Git 仓库且硬编码提交作者为 `Claude`。
+2. **修复 `mosaico-ideas-release`**：
+   - `ideas_release_tool.py`：`audit-repo` 补全图标 `bit_depth == 8`、`≤65536 B` 与 APNG `acTL` 块检查；复用 `cfg_data` 修复 `mosaico-ideas.json` 损坏时崩溃；公共头文件 C++ guard 改为 `rglob("*.h")`；外链与中文文档检查纳入自定义的 `website.readme`/`website.changelog` 路径；Markdown 链接/标题扫描跳过代码块，避免示例误报。
+   - `docs-and-assets-checklist.md`：示例 JSON 补齐必填的 `font`（及 `icon`），并说明 `esptool_py_flash_to_partition` 仅用于保证原生 `idf.py flash` 写表完整（日常刷机仍用 `mosaico.py iris`）。
+   - 补充 `agents/openai.yaml` 与其余 Skill 保持一致。
+3. **对齐 `mosaico-idea-icons`**：
+   - 在 `SKILL.md`、`references/style.md` 补充 `--sizes 64,108`（对应 `mosaico-ideas.json` 强制的 `64×64`）；修复 `render_icon.py` 两处报错文案缺空格并显式传 `interlace=0`；`test_render_icon.py` 增补 `64×64` 体积与尺寸校验。
+4. **瘦身与 0.2 对齐**：
+   - `mosaico-demo-port/SKILL.md`（718L / 66 KB → 183L / 23 KB）、`mosaico-frame-perf/SKILL.md`（604L / 42 KB → 146L / 15 KB），精简过长的 `description` 避免被客户端上下文预算踢出，清理所有 `8443`/`/v1/*`/`mosaico.py install`/`gsp_hello`/`esp-idf-master`/`py3.14`/个人路径与板卡尾号。
+   - 重写两份 `device-bringup.md` / `device-ops.md` 对齐 0.2 `mosaico.py iris`。
+   - 升级 `mosaico-frame-perf/scripts/perf_windows.py`：同时支持纯文本 `mosaico.py iris logs --snapshot`（自动按 uptime 回退切分最新 boot 并拼接折行）与 Gateway JSON，支持 `TAG_PREFIX` 自定义日志前缀。
