@@ -17,22 +17,22 @@
 Public implementations, APIs and protocol documentation are maintained by their
 owning repositories (pinned GitHub links are centralized here):
 
-- [Utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/README.md)
-- [Utils component boundaries](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/docs/component-boundaries.md)
-- [Public application interfaces](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/application-integration.md)
-- [Public Recovery ABI (mosaico_recovery_contract.h)](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/include/mosaico_recovery_contract.h)
-- [Hello World template](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/templates/hello_world/README.md)
-- [GSP preview](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/tools/gsp-sim/README.md)
-- [Base firmware recovery (`recover`)](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/recovery.md)
+- [Utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/README.md)
+- [Utils component boundaries](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/docs/component-boundaries.md)
+- [Public application interfaces](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/application-integration.md)
+- [Public Recovery ABI (mosaico_recovery_contract.h)](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/include/mosaico_recovery_contract.h)
+- [Hello World template](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/templates/hello_world/README.md)
+- [GSP preview](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/tools/gsp-sim/README.md)
+- [Base firmware recovery (`recover`)](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/recovery.md)
 - [Vibe Mode releases](https://vibe-mode.mosaico.esp-claw.com/)
-- [BSP examples](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#examples)
+- [BSP examples](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/README.md#examples)
 - [Raylib Lite Engine source reference (pinned in utils' raylib-toolchain.json)](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
 
-- [Ideas file releases](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/ideas-file-release/README.md)
-- [Gateway storage and troubleshooting](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md#runtime-and-storage-model)
-- [Gateway public host integration](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/ESP-Iris/components/esp_iris/docs/host-integration.md#background-evidence-exports)
-- [BSP expansion modules: ToF, thermal camera, relay, matrix LED and EEPROM provisioning](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#expansion-modules-and-provisioning)
-- [BSP NAND file storage](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/components/mosaico_nand_storage/README.md)
+- [Ideas file releases](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/ideas-file-release/README.md)
+- [Gateway storage and troubleshooting](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md#runtime-and-storage-model)
+- [Gateway public host integration](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/ESP-Iris/components/esp_iris/docs/host-integration.md#background-evidence-exports)
+- [BSP expansion modules: ToF, thermal camera, relay, matrix LED and EEPROM provisioning](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/README.md#expansion-modules-and-provisioning)
+- [BSP NAND file storage](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/components/mosaico_nand_storage/README.md)
 
 Initialize the pinned utils/BSP submodules for their local implementation docs
 and exact component/tool versions (`mosaico-tools/.gspc_version`,

@@ -16,22 +16,22 @@
 
 公共实现、API 和协议资料由所属仓库维护（固定提交的 GitHub 在线链接集中在本节维护）：
 
-- [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/README.md)
-- [utils 组件边界](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/docs/component-boundaries.md)
-- [应用公共接口](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/application-integration.md)
-- [公共 Recovery ABI（mosaico_recovery_contract.h）](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/include/mosaico_recovery_contract.h)
-- [Hello World 模板](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/templates/hello_world/README.md)
-- [GSP 预览](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/tools/gsp-sim/README.md)
-- [基础固件恢复（`recover`）](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/recovery.md)
+- [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/README.md)
+- [utils 组件边界](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/docs/component-boundaries.md)
+- [应用公共接口](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/application-integration.md)
+- [公共 Recovery ABI（mosaico_recovery_contract.h）](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/include/mosaico_recovery_contract.h)
+- [Hello World 模板](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/templates/hello_world/README.md)
+- [GSP 预览](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/tools/gsp-sim/README.md)
+- [基础固件恢复（`recover`）](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/recovery.md)
 - [Vibe Mode 固件发布页](https://vibe-mode.mosaico.esp-claw.com/)
-- [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#examples)
+- [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/README.md#examples)
 - [Raylib Lite Engine 源码参考（版本见 utils 的 raylib-toolchain.json）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
 
-- [Ideas 文件发布](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/mosaico-tools/docs/ideas-file-release/README.md)
-- [Gateway 存储与排障](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md#runtime-and-storage-model)
-- [Gateway 公共主机集成](https://github.com/esp-mosaico/esp-mosaico-utils/blob/683d7951e6e71fe6d313ed5308346c1dca5f3411/ESP-Iris/components/esp_iris/docs/host-integration.md#background-evidence-exports)
-- [BSP 扩展模块：ToF、热成像、继电器、矩阵 LED 与 EEPROM 配置](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/README.md#expansion-modules-and-provisioning)
-- [BSP NAND 文件存储](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/6077c56952df6faa41f6625a05714333d253275f/components/mosaico_nand_storage/README.md)
+- [Ideas 文件发布](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/ideas-file-release/README.md)
+- [Gateway 存储与排障](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md#runtime-and-storage-model)
+- [Gateway 公共主机集成](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/ESP-Iris/components/esp_iris/docs/host-integration.md#background-evidence-exports)
+- [BSP 扩展模块：ToF、热成像、继电器、矩阵 LED 与 EEPROM 配置](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/README.md#expansion-modules-and-provisioning)
+- [BSP NAND 文件存储](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/components/mosaico_nand_storage/README.md)
 
 utils/BSP 的本地实现文档与精确组件/工具版本号随固定版本子模块获取（见 `submodule/esp-mosaico-utils` 下的
 `mosaico-tools/.gspc_version`、`mosaico-tools/gsp-toolchain.json`、`mosaico-tools/raylib-toolchain.json`
