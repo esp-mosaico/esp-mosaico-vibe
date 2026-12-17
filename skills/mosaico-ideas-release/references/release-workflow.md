@@ -54,7 +54,7 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 
 Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.
 
-**Optional demo video (prompt user before submitting):** Because the CLI ZIP only supports single-frame static covers, prompt the user to record a dynamic PC-simulator MP4 (default pure English, `1280×720@30fps` H.264 `yuv420p` + `faststart`) for any new IDEA or major UI/feature update, then attach it in the draft's web editor **Images** gallery (slot 2 behind the static cover) and save the draft. See [demo-video-guide.md](demo-video-guide.md).
+**Optional demo video (prompt user before submitting):** Because the CLI ZIP only supports single-frame static covers, prompt the user to record a dynamic PC-simulator MP4 (`1280×720@30fps` H.264 `yuv420p` + `faststart`) for any new IDEA or major UI/feature update — **if the IDEA has an English UI, switch it to English and keep the submitted video (UI + captions) in English whenever possible** — then attach it in the draft's web editor **Images** gallery (slot 2 behind the static cover) and save the draft. See [demo-video-guide.md](demo-video-guide.md).
 
 ## Edit an already published IDEA
 

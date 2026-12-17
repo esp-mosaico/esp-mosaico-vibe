@@ -630,11 +630,14 @@ def _is_loopback_url(url: str) -> bool:
 
 _DEMO_VIDEO_REMINDER = (
     "Before submitting this IDEA on mosaico.ai (new listing or major UI/feature update), "
-    "prompt the user to record a dynamic demo video via the PC simulator (default pure English, "
-    "1280x720@30fps H.264 yuv420p +faststart MP4, ~20-50s, showing real motion/key highlights; "
-    "keep in gitignored dist/build and upload to the web editor Images gallery slot 2 behind the "
-    "static cover — CLI ZIP website.covers forbids video and mosaico.ai rejects .gif). "
-    "See references/demo-video-guide.md."
+    "prompt the user to record a dynamic demo video via the PC simulator. If the IDEA has an "
+    "English UI, switch the app UI to English before recording and make the submitted video "
+    "(both on-screen UI and overlay captions) pure English whenever possible — even when the "
+    "listing's default_locale is zh-CN (record in Chinese only if the app has no English UI or "
+    "the user explicitly asks for Chinese). Target 1280x720@30fps H.264 yuv420p +faststart MP4, "
+    "~20-50s, showing real motion/key highlights; keep in gitignored dist/build and upload to "
+    "the web editor Images gallery slot 2 behind the static cover — CLI ZIP website.covers "
+    "forbids video and mosaico.ai rejects .gif. See references/demo-video-guide.md."
 )
 
 # Common technical acronyms/proper nouns allowed inside Chinese titles/prose without triggering

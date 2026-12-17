@@ -18,8 +18,9 @@ Use this guide when submitting a new IDEA or publishing a major UI/feature updat
 
 ## Language & content rules
 
-- **Default to pure English:** Switch the app UI to English (when supported) and render all overlay titles, subtitles, and event pills in **pure English** so international `mosaico.ai` visitors understand immediately.
-- **When to use Chinese:** Only when the user explicitly asks for Chinese, or when the app UI is strictly Chinese-only (after asking whether to add English UI). Keep overlay text **strictly single-language** (never mix Chinese and English captions on the same frame). For bilingual apps inside an English video, a brief 1–2 s live toggle showing `EN ↔ 简体中文 → EN` is fine.
+- **If the IDEA has an English UI, record the video in English whenever possible:** Whenever the app supports an English interface (English-only or bilingual), **switch the app UI to English before recording** (e.g. via `--lang en`, `sysmeta/vibe_prefs` `lang = 1`, or the in-app language switch) and keep **both the recorded `480×480` screen UI and all overlay titles, subtitles, and event pills in pure English** so international `mosaico.ai` visitors can understand it directly. **Do not** record the Chinese UI merely because the `mosaico.ai` listing uses `default_locale: "zh-CN"` or `website/covers/` are in Chinese.
+- **When Chinese is acceptable:** Record in pure Chinese **only** when (1) the app has **no** English UI (after checking and confirming with the user not to add one yet), or (2) the user **explicitly requests** a Chinese video. Even then, keep overlay text **strictly single-language** (never mix Chinese and English captions on the same frame).
+- **Brief language-switch beat (bilingual apps):** Inside an English video for a bilingual app, a short 1–2 s chapter demonstrating live `English ↔ 简体中文 → English` switching is fine; keep the rest of the walkthrough in English.
 - **Real dynamic motion — NOT a static screenshot slideshow:** Every chapter must show real transitions, animations, or interactive feedback demonstrating the **app's core advantages and differentiators** (e.g., 3D motion/transforms, scrolling, live charts/sensors, camera front/rear flip with live mirror, motion/color tracking, module hot-plug auto-detect, interactive toggles and toasts, low-power mode transitions).
 - **Storyboard before recording:** Plan **4–8 focused chapters** (one highlight per chapter). Typical runtime is **~20–50 s** (~30 s for 6–8 crisp scenes; up to ~50 s for a multi-subsystem walkthrough). Play at **1.0× real time** so interactions read naturally; wait for route transitions and animations to settle before firing the next input. Seamless looping is a plus for short showcases.
 - **Watch state-order side effects:** Sequence actions so an earlier toggle does not ruin a later beat (for example, show RGB color tracking *before* turning on a bright fill light that washes out blue detection).
@@ -64,6 +65,7 @@ Confirm `codec_name=h264`, `pix_fmt=yuv420p`, `1280×720`, `30/1`, and `faststar
 
 Generate a **keyframe contact sheet** (e.g. 3 frames per chapter: start / peak action / end, or ~24–32 evenly spaced frames) and inspect before uploading:
 
+- **If the app has an English UI, the recorded `480×480` UI and all overlay captions are actually in English** (not accidentally left in Chinese, aside from an optional 1–2 s live language-switch beat), unless the user explicitly requested a Chinese video.
 - Zero route-wait timeouts, missed taps, or wrong tap coordinates.
 - Every chapter actually moves (no frozen or stuck scenes).
 - Zero text clipping, awkward wraps, overlaps, missing-glyph tofu boxes, or low-contrast pills.
