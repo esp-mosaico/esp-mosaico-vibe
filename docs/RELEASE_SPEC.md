@@ -48,7 +48,7 @@ my-idea/
 ├── website/                        # mosaico.ai 展示页资源
 │   ├── README.md                   # 严格单语（默认纯简中，无英文切换链接）
 │   ├── CHANGELOG.md                # 可选，空则不要在 JSON 中声明
-│   └── covers/                     # 纯中文封面图（1280×720 16:9，最多 9 张）
+│   └── covers/                     # 纯中文封面图（1280×720 16:9，最多 9 张，仅静态单帧；视频放 gitignored dist/）
 │       └── cover-hero.png
 └── docs/
     ├── images/en/                  # 纯英文封面图（仅供根 README.md 使用）
@@ -78,7 +78,7 @@ my-idea/
 | `firmware` | 条件 | 相对 `.irisfw` 路径（也可由 `--bundle` 指定） | 例：`build/my_app-system-update.irisfw` |
 | `website.readme` | 是 | 非空 UTF-8 Markdown，≤100,000 字符 / ≤400,000 字节 | — |
 | `website.changelog` | 否 | 非空 UTF-8 Markdown，≤10,000 字符 / ≤40,000 字节 | **文件为空时省略该字段**，不可写内联文本 |
-| `website.covers` | 否 | 0–9 张，每张 1 B–10 MiB，1–4096 px | 仅限**单帧静态** JPEG/PNG/GIF/WebP（禁 APNG/动图）；数组顺序即展示顺序 |
+| `website.covers` | 否 | 0–9 张，每张 1 B–10 MiB，1–4096 px | 仅限**单帧静态** JPEG/PNG/GIF/WebP（禁 APNG/动图/视频）；数组顺序即展示顺序。演示视频不放此处，改走网页端图库上传 |
 | `website.resources` | 否 | 0–100 项；图片 ≤10 MiB，其他 ≤20 MiB | 正文引用资源必须**显式声明**；已在 `covers`/`attachments` 声明的**不要重复**列入 |
 | `website.attachments` | 否 | 0–20 项；图片 ≤10 MiB，其他 ≤20 MiB | 可下载附件，顺序即展示顺序；不可替代固件数据分区镜像 |
 | `device.default_locale` | 是 | `"zh-CN"` 或 `"en"` | 缺省建议 `"zh-CN"` |
@@ -137,6 +137,10 @@ my-idea/
 4. **版本号与干净的公开历史**：
    - `CMakeLists.txt` 的 `project(<name> VERSION x.y.z)` 与 `sdkconfig.defaults` 的 `CONFIG_APP_PROJECT_VER="x.y.z"` **必须一致**（首次开源建议 `0.1.0` / `v0.1.0`）。
    - 首次公开推送前清理内部实验日志（`evidence/`）、旧代号、本地缓存（`.gateway/`、`build-test/`、`.codex-runs/`）及内部 remote。
+5. **应用 UI 仅中文时的双语提示**：
+   - `audit-repo` 会扫描应用实际 UI/源码字符串（`ui/`、`main/`、`components/`、`native/`、`firmware/`、`app/`、`design/`，自动跳过注释、`ESP_LOG*` 与测试目录，独立于 `mosaico-ideas.json` 中的 `device.presentations.en`）。
+   - 若检测到**应用界面仅包含中文且无双语切换信号**（`ui_i18n.status == "chinese_only"`），会输出 **WARNING**；此时必须**明确提示用户考虑补充英文界面**（读取 `sysmeta/vibe_prefs` 的 `lang`，参考 `skills/mosaico-demo-port/references/i18n.md`），仅在用户确认后才以纯中文应用发布。
+   - **禁止**把中文直接填进 `device.presentations.en` 的 `name` / `description`（直接报 **ERROR**）。
 
 ---
 
@@ -148,7 +152,7 @@ my-idea/
 | **音频 / 音效** | 所有 `.wav/.mp3/.ogg/.opus/.flac/.aac/.m4a/.mid` 必须在 README 或 `THIRD_PARTY_LICENSES.md` 写明来源：原创合成/录制、`CC0`（如 Kenney.nl）或规范署名的 `CC-BY` | `CC-BY-NC`、`CC-BY-ND`、游戏拆包、版权音乐、禁止商用的 TTS 音频 |
 | **代码许可与静态链接** | 静态链接 `LGPL-2.1`（如 `libusb-1.0.a`）的宿主工具须开源源码与构建脚本（允许用户重链接），并在仓库、`.app`、`.dmg` 及 Release Notes 中附 `THIRD_PARTY_LICENSES.md` | 在 Apache-2.0 固件中混入 `GPL` / `AGPL` 代码片段 |
 | **商标与商业 IP** | 项目名、标题、美术、音频必须原创或获明确授权 | 未授权的 `LEGO`、`Nintendo`、`Mario`、`Pokemon`、`Disney`、`PVZ`、`QQ Pet`、`Travel Frog`、`Minecraft`、`Tetris`、`Sanrio` 等 |
-| **二进制与宿主配套软件** | 自研桌面端（`.dmg` / `.zip`）发到 **GitHub Releases**，附 `SHA256SUMS.txt` 与 `THIRD_PARTY_LICENSES.md`；第三方 Windows 签名驱动直接链官方 CDN（如 `dl.espressif.com`）。并在 `mosaico-ideas.json` `external_links` 和各 README 顶部露出下载链接 | **严禁向 Git 提交** `.exe`、`.dmg`、`.pkg`、`.irisfw`、`.p12`；严禁在许可不明时镜像重传第三方 `.exe` |
+| **二进制、视频与宿主配套软件** | 自研桌面端（`.dmg` / `.zip`）发到 **GitHub Releases**，附 `SHA256SUMS.txt` 与 `THIRD_PARTY_LICENSES.md`；第三方 Windows 签名驱动直接链官方 CDN（如 `dl.espressif.com`）；演示视频放 `.gitignore` 覆盖的 `dist/` 或 `build/` 并通过网页端上传。并在 `mosaico-ideas.json` `external_links` 和各 README 顶部露出下载链接 | **严禁向 Git 提交** `.exe`、`.dmg`、`.pkg`、`.irisfw`、`.p12` 及 `.mp4`/`.mov`/`.webm`/`.mkv`/`.avi`/`.m4v`；严禁在许可不明时镜像重传第三方 `.exe` |
 
 **macOS 伴侣应用补充**：编译 Universal（`arm64` + `x86_64`，autoconf 交叉编译加 `--disable-dependency-tracking`），静态链接第三方库（零 Homebrew 运行时 dylib；`otool -L` 校验用 `awk '/^\t/ {print $1}'` 而非 `tail -n +2`），打包 `.dmg`（含 `/Applications` 软链）+ `.zip`。无签名社区版需在文档写明 `xattr -dr com.apple.quarantine` 与录屏/辅助功能权限说明。GitHub Actions macOS runner 使用 `macos-latest`（`macos-14` 已退役）。
 
@@ -174,6 +178,13 @@ my-idea/
        --source-font "$OFL_FONT" --output "$PROJECT/device/NotoSansSC-Idea.otf"
      ```
 5. **启动器图标**：保留矢量源 `device/icon.svg` 与 `64×64` 8-bit RGBA 非交错 PNG `device/icon.png`；若按 Vibe 图标语言绘制，使用 `mosaico-idea-icons` Skill 并执行 `render_icon.py idea.json --out ./out --sizes 64,108`，把 `<id>-64.png` 复制为 `device/icon.png`（`#202326` 底板、`#F0F2F1` 主体、橙/冰蓝/砂金单强调色）。
+6. **演示视频规范（PC 模拟器动态录制，提交 IDEA 时提示用户）**：
+   - **何时提示**：新建 IDEA 或发布重大 UI/功能更新（且尚无最新演示视频）时，提交前**必须提示用户通过 PC 模拟器录制动态演示视频**；仅固件小补丁或用户明确拒绝/确认旧视频仍准确时跳过。
+   - **默认语言**：默认**纯英文**（应用切到英文 + 纯英文标题/副标题/事件胶囊），方便 `mosaico.ai` 国际用户理解；仅当用户明确要求中文或应用确认仅支持中文时使用纯中文，**禁止单帧内中英混排**（英文视频中允许用 1–2 秒短暂演示 `EN ↔ 简体中文` 实时切换）。
+   - **必须体现真实动态与核心卖点（禁止静态截屏幻灯片）**：规划 4–8 个单焦点章节（典型时长 **20–50 秒**，1.0× 实时速率，等待路由与动画稳定后再触发下一步），展示真实交互动效与应用优势（如 3D 变形、滚动、实时曲线、相机前后翻折镜像、移动/色块识别、模块热插拔、低功耗切换等）；注意事件顺序（例如先做 RGB 色块识别再开补光，避免过曝洗淡蓝色）。优先用 **PC 模拟器**运行真实生产代码（`sim_bridge` RPC 或宿主 `.dylib` 定步长 `step_rgb24`，通过 mock/事件钩子注入翻折、色块、热插拔、IMU、按键等），避免实拍反光与人物意外入镜隐私风险。
+   - **画幅与编码**：`1280×720`（16:9，匹配 `mosaico.ai` 播放器比例，避免黑边）@ `30 fps`，左/主区嵌 1:1 `480×480` 圆角边框画面（可配触控涟漪、实体键发光、硬件事件胶囊、分段进度条与 WCAG ≥ 4.5:1 纯单语文案）；**MP4（H.264 `libx264`，`-pix_fmt yuv420p`，`-crf 20`–`21`，`-movflags +faststart`）**，默认**无音轨**（若加配乐须确保原创/CC0/规范署名 CC-BY 或经确认的 AI 生成/授权音频）。
+   - **平台限制与上传通道（严禁进 Git 或 ZIP）**：实测 `mosaico.ai` **客户端直接拒绝 `.gif`**（仅支持 `JPG / PNG / WebP` 图片与 `MP4 / WebM / MOV` 视频），且 CLI ZIP 的 `website.covers` 仅允许单帧静态图；MP4 体积通常比 GIF 小 4–5 倍且更清晰。成品保存在 `.gitignore` 覆盖的 `dist/<slug>-v<version>-demo.mp4`（或 `build/`），通过网页端编辑页「**图片**」图库（**添加图片/视频**）上传并拖至 **2 号位**（**1 号位保留静态封面**），保存草稿并刷新 Preview 核验 `16:9` 播放、时长、HTTP 206 拖动与 `.irisfw` 附件完好；**未经授权不得勾选合规声明或提交审核**。
+   - **上传前关键帧视觉 QA**：导出抽帧拼图（如每章 3 帧或全片 24–32 帧），核对零超时/错点、无静止卡死章节、无裁切/缺字/低对比度、文案与画面像素事实一致、无隐私泄露。完整录制命令与流程见 `skills/mosaico-ideas-release/references/demo-video-guide.md`。
 
 ---
 
@@ -268,8 +279,9 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 
 ### 8.4 `audit-repo` 阻断级别速查
 
-- **ERROR（退出码 2，必须修复）**：缺 `README.md` / `LICENSE`；`README.md` 含多余中文或复用中文封面；`README`/`README_CN` 含 `🌐`；中文 `website/README.md` 含英文切换；`project.title` 或中文 H1–H3 标题中英混排；中文正文冗余英文括号 ≥3 处；组件缺 `CMakeLists.txt`；公共 `.h`（含 `include/` 子目录）有函数声明缺 `__cplusplus`；`CMakeLists.txt` 与 `sdkconfig.defaults` 版本不一致；相对链接或 `#anchor` 断链（已自动跳过代码块）；个人路径/内网域名/私钥泄露；Git 含 `.exe/.dmg/.pkg/.irisfw/.p12`；商用/受限字体；`GPL`/`AGPL`/`CC-BY-NC`/`CC-BY-ND`；第三方商标命中；图标缺失、超 64 KiB、非 `64×64` 8-bit RGBA 非交错 PNG 或为 APNG 动图；`--check-urls` 外链不可达。
-- **WARNING（建议修复）**：缺 `README_CN.md` 或双向互链；`README.md` 前 15 行缺 `Supported Targets` 表；`README_CN.md` 链英文子文档标 `（英文）`；中文正文冗余英文括号 1–2 处；核心文档含装饰性 Emoji；组件缺 `idf_component.yml` 必填字段或 `README.md`；自有 `.c/.h` 缺 `SPDX-License-Identifier`；`ui_apps` 未注册 `esptool_py_flash_to_partition`；字体许可不明 / RFN `'Source'` / 缺完整 OFL 文本；音频缺来源声明；静态 `libusb-1.0.a` 缺 `THIRD_PARTY_LICENSES.md`。
+- **ERROR（退出码 2，必须修复）**：缺 `README.md` / `LICENSE`；`README.md` 含多余中文或复用中文封面；`README`/`README_CN` 含 `🌐`；中文 `website/README.md` 含英文切换；`project.title` 或中文 H1–H3 标题中英混排；中文正文冗余英文括号 ≥3 处；`device.presentations.en` 含中文字符；`website.covers` 引用视频文件；组件缺 `CMakeLists.txt`；公共 `.h`（含 `include/` 子目录）有函数声明缺 `__cplusplus`；`CMakeLists.txt` 与 `sdkconfig.defaults` 版本不一致；相对链接或 `#anchor` 断链（已自动跳过代码块）；个人路径/内网域名/私钥泄露；Git 含 `.exe/.dmg/.pkg/.irisfw/.p12` 或 `.mp4/.mov/.webm/.mkv/.avi/.m4v`；商用/受限字体；`GPL`/`AGPL`/`CC-BY-NC`/`CC-BY-ND`；第三方商标命中；图标缺失、超 64 KiB、非 `64×64` 8-bit RGBA 非交错 PNG 或为 APNG 动图；`--check-urls` 外链不可达。
+- **WARNING（建议修复）**：缺 `README_CN.md` 或双向互链；`README.md` 前 15 行缺 `Supported Targets` 表；`README_CN.md` 链英文子文档标 `（英文）`；中文正文冗余英文括号 1–2 处；核心文档含装饰性 Emoji；**应用 UI 仅中文且无双语切换信号**（`ui_i18n.status == "chinese_only"`，需提示用户考虑补充英文）；组件缺 `idf_component.yml` 必填字段或 `README.md`；自有 `.c/.h` 缺 `SPDX-License-Identifier`；`ui_apps` 未注册 `esptool_py_flash_to_partition`；字体许可不明 / RFN `'Source'` / 缺完整 OFL 文本；音频缺来源声明；静态 `libusb-1.0.a` 缺 `THIRD_PARTY_LICENSES.md`。
+- **REMINDER（JSON `reminders` 字段，不阻断）**：当项目含 `mosaico-ideas.json` 或执行 `package` / `upload` 时，输出提醒 Agent 提示用户用 PC 模拟器录制动态 MP4 演示视频并通过网页端图库 2 号位上传。
 
 ---
 
@@ -282,7 +294,8 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 - [ ] 如接管 USB-C OTG，三份 README 顶部均有「返回 Vibe Mode」说明
 - [ ] `mosaico-ideas.json` 填入了目标站真实 `category_id`、无旧版 `categories`/`license`、中英双语 `name`/`font` 齐全
 - [ ] 所有封面与图标通过视觉 QA（WCAG ≥ 4.5:1、无截断/豆腐块、图文数据与像素一致、图标 `64×64` 8-bit RGBA 非交错 PNG ≤64 KiB）
-- [ ] `ideas_release_tool.py audit-repo --check-urls` 零 `errors`（字体/音频/许可/商标/链接/泄露全部通过）
+- [ ] `ideas_release_tool.py audit-repo --check-urls` 零 `errors`（字体/音频/许可/商标/链接/泄露全部通过）；若提示应用 UI 仅中文，已向用户确认是否补充英文界面
+- [ ] 新建 IDEA 或重大 UI/功能更新时，已提示用户通过 PC 模拟器录制动态 MP4 演示视频（默认纯英文、`1280×720@30fps` H.264 `yuv420p` + `faststart`、已过关键帧 QA、未进 Git/ZIP，并通过网页端「图片」图库上传至 2 号位，1 号位保留静态封面）
 - [ ] `ideas_release_tool.py inspect-fw` 通过（ESP32-S31、无签名、无遗漏已构建数据分区）
 - [ ] `ideas_release_tool.py package --expect-sha256 ...` 输出 `status: valid`
 - [ ] `account-status` 核对 `user_id` 正确；上传后仅在明确授权下提交审核

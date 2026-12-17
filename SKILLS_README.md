@@ -30,8 +30,8 @@
     │   ├── README_CN.template.md              # 根目录纯简中 README_CN.md 骨架
     │   └── website-README.template.md         # mosaico.ai 中文展示页 website/README.md 骨架
     └── reference/
-        ├── ideas-file-release-protocol.md     # 官方文件发布与设备下载协议快照（见备注）
-        └── vibe-AGENTS.md                     # esp-mosaico-vibe 仓库规则快照（commit 1fbf0f7）
+        ├── ideas-file-release-protocol.md     # 官方文件发布与设备下载协议快照（esp-mosaico-utils 683d7951，见备注）
+        └── vibe-AGENTS.md                     # esp-mosaico-vibe 仓库规则快照（commit 9c647e2）
 ```
 
 > 备注：`docs/reference/ideas-file-release-protocol.md` 内部含少量指向同级辅助文件（如 `testing.md`、`api.openapi.yaml`）的相对链接，完整目录见 `esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/`；`vibe-AGENTS.md` 为只读快照，实际以 clone 后仓库为准。
@@ -79,8 +79,9 @@
 git clone https://github.com/esp-mosaico/esp-mosaico-vibe
 cd esp-mosaico-vibe
 git submodule update --init submodule/esp-mosaico-utils
-# 如需外设示例或 Raylib Lite 游戏：
-git submodule update --init submodule/esp-mosaico-bsp submodule/raylib-lite-engine
+# 如需外设示例：
+git submodule update --init submodule/esp-mosaico-bsp
+# Raylib Lite Engine 已改为 IDF Component Registry 依赖，版本见 submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json
 ```
 
 ### 3. 基础工具环境要求
@@ -91,7 +92,7 @@ git submodule update --init submodule/esp-mosaico-bsp submodule/raylib-lite-engi
   git -C "$IDF_PATH" rev-parse HEAD
   ```
 - **Python / Git**：`Python >= 3.10`、`Git >= 2.28`
-- **发布工具依赖**：`uv`（`ideas_release_tool.py` 自动通过 `uv` 使用 Python 3.12 拉取 `Pillow`、`freetype-py`、`jsonschema`、`markdown-it-py`、`fonttools`、`cryptography`）。macOS 如缺文本排版库，安装 `brew install libraqm`。
+- **发布工具依赖**：`uv`（`ideas_release_tool.py` 自动通过 `uv` 使用 Python 3.12 拉取 `Pillow`、`freetype-py`、`jsonschema`、`markdown-it-py`、`fonttools`、`cryptography`）。macOS 如缺文本排版库，安装 `brew install libraqm`。如需通过 PC 模拟器录制 MP4 演示视频，另需安装 `ffmpeg` / `ffprobe`（可选）。
 
 ---
 
@@ -110,7 +111,7 @@ git submodule update --init submodule/esp-mosaico-bsp submodule/raylib-lite-engi
 
 | Skill | 核心用途 | 内含关键资源 |
 | --- | --- | --- |
-| `mosaico-ideas-release` | **mosaico.ai IDEA 发布全流程**：校验 `.irisfw` 二进制分区表、ESP-IDF 开源规范与语言纯度审计、字体/音频/版权/商标取证、字体子集化、打包改名、草稿上传与已发布编辑 | `scripts/ideas_release_tool.py`、4 份 `references/`、`agents/openai.yaml` |
+| `mosaico-ideas-release` | **mosaico.ai IDEA 发布全流程**：校验 `.irisfw` 二进制分区表、ESP-IDF 开源规范与语言纯度审计、中文单语 UI 提示、字体/音频/版权/商标取证、PC 模拟器演示视频规范、字体子集化、打包改名、草稿上传与已发布编辑 | `scripts/ideas_release_tool.py`、5 份 `references/`、`agents/openai.yaml` |
 | `mosaico-demo-port` | **Demo 移植与工程化**（已瘦身并对齐 0.2）：Vibe 集成顺序、多屏 wall 组件、5 大常见破损、IDF/`sdkconfig` 陷阱、Host 探针、480×480 原生模拟器、板级踩坑、独立仓库切版与 CI | 7 份专题 `references/`（`device-bringup.md` 已重写对齐 0.2 `mosaico.py iris`） |
 | `mosaico-frame-perf` | **像素无损性能优化**（已瘦身并对齐 0.2）：ESP32-S31 FPU/缓存/PSRAM/CO5300 实测事实、28 个优化杠杆、脏矩形、双核 Producer、SRAM 归因、PIE SIMD、同 boot A/B 验证 | 7 份 `references/`、`scripts/perf_windows.py`（支持纯文本与 JSON）、5 个 MIT 协议 C/PIE 汇编模板 |
 
@@ -151,3 +152,6 @@ git submodule update --init submodule/esp-mosaico-bsp submodule/raylib-lite-engi
 5. **跨应用持久化与发布前基线门禁**：
    - `mosaico-demo-port`（`SKILL.md` 与 `references/storage-and-camera.md`）：补充 `sysmeta`（80 KB，`mosaico_shared_get()` 读 `shared`、`NVS_READONLY` 读 `vibe_prefs` `u32`、严禁擦除及极小量写入前 `nvs_get_stats()` 护栏）/ 默认 `nvs`（`0x200000` 独立命名空间）/ SPI NAND（`/nand/<app>/`）三层持久化契约与 C 示例；同步修正 `mosaico-tools/cmake/mosaico_idf_project.cmake` 与 `mosaico-tools/components/esp_mosaico_app_recovery` 路径。
    - `mosaico-ideas-release` 与 `docs/RELEASE_SPEC.md`：新增 `ideas_release_tool.py check-vibe` 只读子命令与发布前门禁——提交后、Release 前检查 `esp-mosaico-vibe` 及子模块（含 `esp-mosaico-bsp`、`esp-mosaico-utils`）与 `AGENTS.md` 固定 `ESP-IDF` SHA 是否最新，落后则更新并重新编译验收，禁止复用更新前的旧 `.irisfw`。
+6. **中文单语 UI 提示与 PC 模拟器演示视频规范**：
+   - `ideas_release_tool.py audit-repo`：新增应用 UI 字符串语言检测（跳过注释与 `ESP_LOG*`，独立于 `device.presentations.en`），当界面仅含中文且无双语切换信号时输出 **WARNING** 提示用户补充英文界面；同步将 `device.presentations.en` 含中文、`website.covers` 引用视频、以及 Git 中提交 `.mp4`/`.mov`/`.webm` 等视频文件纳入 **ERROR**；在 `audit-repo`（含 `mosaico-ideas.json` 时）、`package`、`upload` 输出中附带 `reminders` 提醒录制演示视频。
+   - 新增 `skills/mosaico-ideas-release/references/demo-video-guide.md` 并同步 `SKILL.md`、`docs-and-assets-checklist.md`、`release-workflow.md`、`docs/RELEASE_SPEC.md`：沉淀提交 `mosaico.ai` 时的 PC 模拟器动态演示视频要求（默认纯英文、展示真实动态与核心卖点而非静态幻灯片、`1280×720@30fps` H.264 `yuv420p` + `faststart`、20–50 秒、默认无音轨、关键帧拼图 QA、平台拒收 `.gif` 且 CLI ZIP 禁用视频、放 gitignored `dist/`/`build/` 并经网页端图库 2 号位上传）。

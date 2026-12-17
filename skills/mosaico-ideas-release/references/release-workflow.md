@@ -15,6 +15,8 @@ python3 "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE"
 
 python3 "$TOOL" detect-cli --project "$PROJECT" --workspace "$VIBE"
 python3 "$TOOL" audit-repo --project "$PROJECT" --check-urls
+# Note: if `ui_i18n.status` is "chinese_only", prompt the user to consider adding English UI support
+# (mosaico-demo-port/references/i18n.md + sysmeta/vibe_prefs 'lang') before proceeding as Chinese-only.
 python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
 python3 "$TOOL" categories --server https://mosaico.ai --group software
 python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server https://mosaico.ai
@@ -52,10 +54,12 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 
 Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.
 
+**Optional demo video (prompt user before submitting):** Because the CLI ZIP only supports single-frame static covers, prompt the user to record a dynamic PC-simulator MP4 (default pure English, `1280×720@30fps` H.264 `yuv420p` + `faststart`) for any new IDEA or major UI/feature update, then attach it in the draft's web editor **Images** gallery (slot 2 behind the static cover) and save the draft. See [demo-video-guide.md](demo-video-guide.md).
+
 ## Edit an already published IDEA
 
 1. Open the exact public project page and verify its owner. In the authorized account's **My projects** list, open **Edit** for that item.
-2. For a firmware update, attach the checksum-verified `.irisfw` to the edit. Confirm the new filename is visible and remove the superseded attachment from the pending edit. Preserve unrelated files. For a source link, fill **GitHub project link** with the official repository.
+2. For a firmware update, attach the checksum-verified `.irisfw` to the edit. Confirm the new filename is visible and remove the superseded attachment from the pending edit. Preserve unrelated files. For a source link, fill **GitHub project link** with the official repository. For a major UI/feature update without an up-to-date demo video, prompt the user to record a PC-simulator MP4 (see [demo-video-guide.md](demo-video-guide.md)), upload it in **Images** (keep the static cover in slot 1, move MP4 to slot 2), and remove any superseded old video.
 3. Save the draft and re-open it to verify the attachment and link. Follow the user's authorization and the host's confirmation process for the site's content rules. Use **Submit for review** only when the requested scope and required consent cover it. Retain existing comment and community settings.
 4. Confirm the editor shows the accepted outcome. Mosaico Ideas may display **更新审核中** on the editor while the project still says **Published** in the account list. In this state the public page and device download still serve the previous release.
 

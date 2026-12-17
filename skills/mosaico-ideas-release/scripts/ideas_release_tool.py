@@ -589,6 +589,7 @@ def cmd_package(args: argparse.Namespace) -> None:
         "cli_used": cli_info["selected_cli"],
         "project_pinned_outdated": cli_info["project_pinned_outdated"],
         "unbundled_app_data_partitions": fw_info["unbundled_app_data_partitions"],
+        "reminders": [_DEMO_VIDEO_REMINDER],
     }, ensure_ascii=False, indent=2))
 
 
@@ -627,12 +628,22 @@ def _is_loopback_url(url: str) -> bool:
     return host in {"127.0.0.1", "localhost", "::1", "0.0.0.0"}
 
 
+_DEMO_VIDEO_REMINDER = (
+    "Before submitting this IDEA on mosaico.ai (new listing or major UI/feature update), "
+    "prompt the user to record a dynamic demo video via the PC simulator (default pure English, "
+    "1280x720@30fps H.264 yuv420p +faststart MP4, ~20-50s, showing real motion/key highlights; "
+    "keep in gitignored dist/build and upload to the web editor Images gallery slot 2 behind the "
+    "static cover — CLI ZIP website.covers forbids video and mosaico.ai rejects .gif). "
+    "See references/demo-video-guide.md."
+)
+
 # Common technical acronyms/proper nouns allowed inside Chinese titles/prose without triggering
 # mixed-language title/parenthetical flags.
 _TECH_TOKEN_RE = re.compile(
     r"^(?:ESP(?:32(?:-[A-Z0-9]+)?)?|Mosaico|ESP-Mosaico|ESP-IDF|ESP-GSP|ESP-Iris|"
     r"USB(?:-[AC])?|OTG|HID|XInput|MIDI|UVC|UAC[12]?|MSC|NCM|CDC|DFU|HCD|CTD|ISO|DMA|"
-    r"MJPEG|YUY2|RGB\d+|JPEG|PNG|GIF|WebP|SVG|PPA|OLED|LCD|QSPI|SPI|I2C|I2S|UART\d*|GPIO\d*|"
+    r"MJPEG|YUY2|RGB\d+|JPEG|PNG|GIF|WebP|SVG|MP4|WebM|MOV|H\.264|yuv420p|faststart|fps|"
+    r"PPA|OLED|LCD|QSPI|SPI|I2C|I2S|UART\d*|GPIO\d*|"
     r"FAT(?:16|32)?|exFAT|LittleFS|NAND|PSRAM|NVS|OTA|ABI|SHA-?256|CRC(?:32)?|UTF-8|ASCII|"
     r"Ogg|Opus|MP3|WAV|PCM\d*|YIN|FFT|APLL|MCLK|ES8311|CO5300|Wi-Fi|SNTP|mDNS|TCP|UDP|HTTP[S]?|"
     r"VID:?PID|Vibe|Mode|ROM|Download|Boot|AI|AI\s*键|Boot\s*键|Hub|GitHub|Apache(?:-?2\.0)?|"
@@ -802,6 +813,14 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
 
     # Check README.md does not embed Chinese website covers when separate EN/ZH READMEs exist
     web_covers = cfg_data.get("website", {}).get("covers", []) if isinstance(cfg_data.get("website"), dict) else []
+    video_exts = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"}
+    video_covers = [c for c in web_covers if isinstance(c, str) and Path(c).suffix.lower() in video_exts]
+    if video_covers:
+        errors.append(
+            f"mosaico-ideas.json website.covers contains video file(s) {video_covers[:5]}; "
+            "CLI release ZIP only accepts single-frame static images. Upload demo MP4 via the "
+            "mosaico.ai web editor Images gallery instead."
+        )
     if readme_en.is_file() and readme_cn.is_file() and default_locale == "zh-CN" and web_covers:
         en_txt = readme_en.read_text(encoding="utf-8", errors="replace")
         cn_txt = readme_cn.read_text(encoding="utf-8", errors="replace")
@@ -821,6 +840,112 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
                     f"{core_md.relative_to(proj)} contains {len(em)} decorative emoji(s) ({''.join(em[:5])}); "
                     "prefer clean ESP-IDF technical formatting."
                 )
+
+    # 1c. Check app UI source files for Chinese-only UI (distinct from device.presentations.en)
+    cjk_re = re.compile(r"[\u4e00-\u9fff]")
+    c_comment_or_str_re = re.compile(
+        r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
+    )
+    def _strip_code_comments(src_text: str) -> str:
+        return c_comment_or_str_re.sub(
+            lambda m: m.group(0) if m.group(0)[0] in ('"', "'") else "",
+            src_text,
+        )
+
+    dbl_str_re = re.compile(r'"(?:\\.|[^"\\])*"')
+    js_str_re = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+    log_line_re = re.compile(
+        r"^\s*(?:ESP_(?:EARLY_|DRAM_)?LOG[EWDIV]|printf|fprintf|puts|assert|static_assert|#)"
+    )
+    ui_skip_dirs = ignored_dirs | {"tests", "test", "third_party", "host", "node_modules"}
+    ui_skip_names = {"package.json", "package-lock.json", "tsconfig.json", "dependencies.lock", "checks.json"}
+    ui_cjk_files: list[str] = []
+    ui_i18n_signals: set[str] = set()
+    en_lang_lit_re = re.compile(r'"[^"]*\bEnglish\b[^"]*"|\'[^\']*\bEnglish\b[^\']*\'')
+    zh_lang_lit_re = re.compile(r'"[^"]*(?:简体中文|中文)[^"]*"|\'[^\']*(?:简体中文|中文)[^\']*\'')
+    zh_en_pair_lit_re = re.compile(r'"[^"]*(?:中文\s*/\s*EN|EN\s*/\s*中文)[^"]*"|\'[^\']*(?:中文\s*/\s*EN|EN\s*/\s*中文)[^\']*\'')
+
+    for sub_name in ("ui", "main", "components", "native", "firmware", "app", "design"):
+        sub_root = proj / sub_name
+        if not sub_root.is_dir():
+            continue
+        for dp, dns, fns in os.walk(sub_root):
+            dns[:] = sorted(
+                d for d in dns
+                if d not in ui_skip_dirs and not d.startswith(("build", "."))
+            )
+            for fn in sorted(fns):
+                ext = os.path.splitext(fn)[1].lower()
+                if ext not in {".c", ".h", ".cpp", ".hpp", ".json", ".js", ".mjs", ".ts"}:
+                    continue
+                if fn in ui_skip_names or fn.startswith(("test_", "sdkconfig")) or fn.endswith((".min.js",)):
+                    continue
+                stem = os.path.splitext(fn)[0]
+                if stem.endswith(("_test", "_audit")):
+                    continue
+                fp = Path(dp) / fn
+                if fp.is_symlink():
+                    continue
+                try:
+                    if fp.stat().st_size > 2_000_000:
+                        continue
+                    raw_txt = fp.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                rel_ui = str(fp.relative_to(proj))
+                code_txt = _strip_code_comments(raw_txt) if ext != ".json" else raw_txt
+
+                if re.search(r"(?:^|[_-])(i18n|l10n|locale)(?:[_.-]|$)", fn, re.I):
+                    ui_i18n_signals.add("i18n_file")
+                if re.search(r"\bTR\s*\(", code_txt):
+                    ui_i18n_signals.add("TR()")
+                if re.search(r"\bvibe_prefs\b", code_txt) and re.search(r'"lang"|\bNVS_KEY_LANG\b|\blang\b', code_txt):
+                    ui_i18n_signals.add("vibe_prefs_lang")
+                if re.search(r"\b(?:[A-Z0-9_]*LANG(?:UAGE)?_EN|LOCALE_EN|kLangEn|en_US|en-US)\b", code_txt):
+                    ui_i18n_signals.add("LANG_EN")
+                if re.search(
+                    r"\b(?:[a-z0-9_]*set_language|[a-z0-9_]*get_language|[a-z0-9_]*_language(?=\s*\()|"
+                    r"is_en|is_english|use_en|ui_lang|cur_lang|current_lang|app_lang|"
+                    r"lang_is_en|lang_en|language_id|set_lang|get_lang)\b",
+                    code_txt,
+                ):
+                    ui_i18n_signals.add("lang_api")
+                if re.search(r'"zh(?:-CN)?"\s*:', code_txt) and re.search(r'"en"\s*:', code_txt):
+                    ui_i18n_signals.add("json_en_zh")
+                if zh_en_pair_lit_re.search(code_txt) or (
+                    en_lang_lit_re.search(code_txt) and zh_lang_lit_re.search(code_txt)
+                ):
+                    ui_i18n_signals.add("en_zh_picker_literal")
+
+                if ext in {".c", ".h", ".cpp", ".hpp"}:
+                    has_cjk_lit = False
+                    for line in code_txt.splitlines():
+                        if log_line_re.match(line):
+                            continue
+                        if any(cjk_re.search(m.group(0)) for m in dbl_str_re.finditer(line)):
+                            has_cjk_lit = True
+                            break
+                    if has_cjk_lit:
+                        ui_cjk_files.append(rel_ui)
+                elif ext == ".json":
+                    if cjk_re.search(code_txt):
+                        ui_cjk_files.append(rel_ui)
+                else:
+                    if any(cjk_re.search(m.group(0)) for m in js_str_re.finditer(code_txt)):
+                        ui_cjk_files.append(rel_ui)
+
+    if ui_cjk_files and not ui_i18n_signals:
+        ui_i18n_status = "chinese_only"
+        warnings.append(
+            f"App UI appears to be Chinese-only ({len(ui_cjk_files)} file(s), e.g. "
+            f"{', '.join(ui_cjk_files[:4])}) with no bilingual/English UI switching signal detected. "
+            "Prompt the user to consider adding English UI support (see mosaico-demo-port/references/i18n.md "
+            "and read sysmeta/vibe_prefs 'lang'); proceed as Chinese-only only if the user confirms."
+        )
+    elif ui_cjk_files:
+        ui_i18n_status = "bilingual_or_i18n"
+    else:
+        ui_i18n_status = "no_cjk_ui"
 
     # 2. ESP-IDF component completeness (CMakeLists.txt, idf_component.yml, README.md, C++ guards, SPDX)
     comp_root = proj / "components"
@@ -952,7 +1077,7 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
 
     # 5. Open-source hygiene: no personal paths, private keys, internal *.cn hosts, or binary installers
     leak_re = re.compile(r"/Users/|/home/|C:\\Users\\|[a-z0-9.-]+\.espressif\.cn|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY")
-    binary_release_exts = {".exe", ".dmg", ".pkg", ".irisfw", ".p12"}
+    binary_release_exts = {".exe", ".dmg", ".pkg", ".irisfw", ".p12"} | video_exts
     tracked_or_visible: list[Path] = []
     if (proj / ".git").exists():
         ls = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=proj, capture_output=True, text=True)
@@ -966,7 +1091,10 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
 
     leaks: list[str] = []
     forbidden_bins: list[str] = []
-    skip_text_exts = {".png", ".jpg", ".jpeg", ".webp", ".otf", ".ttf", ".ttc", ".bin", ".ico", ".pdf", ".wav", ".a", ".o"}
+    skip_text_exts = {
+        ".png", ".jpg", ".jpeg", ".webp", ".gif", ".otf", ".ttf", ".ttc",
+        ".bin", ".ico", ".pdf", ".wav", ".mp3", ".ogg", ".a", ".o",
+    } | video_exts
     for p in tracked_or_visible:
         if not p.is_file() or p.is_symlink():
             continue
@@ -987,7 +1115,8 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
         errors.append(f"Potential personal/internal leaks ({len(leaks)}): " + "; ".join(leaks[:10]))
     if forbidden_bins:
         errors.append(
-            "Binary installer/archive files should live in GitHub Releases, not Git source tree: "
+            "Binary installer/archive/video files must not be committed to Git (use GitHub Releases for "
+            "installers, or keep demo videos under gitignored dist/build and upload via mosaico.ai web editor): "
             + ", ".join(forbidden_bins[:10])
         )
 
@@ -1161,7 +1290,17 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
             if isinstance(link, dict) and isinstance(link.get("url"), str) and not _is_loopback_url(link["url"]):
                 urls_to_check.add(link["url"])
         for loc, item in cfg.get("device", {}).get("presentations", {}).items():
-            icon_rel = item.get("icon") if isinstance(item, dict) else None
+            if not isinstance(item, dict):
+                continue
+            if loc.lower() == "en" or loc.lower().startswith("en-"):
+                en_name = str(item.get("name") or "")
+                en_desc = str(item.get("description") or "")
+                if cjk_re.search(en_name) or cjk_re.search(en_desc):
+                    errors.append(
+                        f"device.presentations.{loc} contains CJK characters (name={en_name!r}); "
+                        "relabeling Chinese as English violates the release protocol. Provide genuine English copy."
+                    )
+            icon_rel = item.get("icon")
             if icon_rel:
                 icon_p = (proj / icon_rel).resolve()
                 if not icon_p.is_file():
@@ -1200,9 +1339,16 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
         "components": component_summary,
         "fonts_checked": len(font_files),
         "audio_files_found": len(audio_files),
+        "ui_i18n": {
+            "status": ui_i18n_status,
+            "cjk_ui_files_count": len(ui_cjk_files),
+            "cjk_ui_files_sample": ui_cjk_files[:10],
+            "i18n_signals": sorted(ui_i18n_signals),
+        },
         "urls_checked": len(url_results),
         "errors": errors,
         "warnings": warnings,
+        "reminders": [_DEMO_VIDEO_REMINDER] if cfg_path.is_file() else [],
     }
     if args.check_urls:
         result["url_results"] = url_results
@@ -1245,6 +1391,7 @@ def cmd_upload(args: argparse.Namespace) -> None:
 
     res = run_mosaico(cli_info, proj, up_args)
     res["firmware_entry"] = fw_entry
+    res["reminders"] = [_DEMO_VIDEO_REMINDER]
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 

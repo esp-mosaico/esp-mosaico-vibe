@@ -48,7 +48,7 @@ python3 mosaico.py project init <name>
   - Use `override_path: ${ESP_MOSAICO_VIBE}/submodule/...` in `main/idf_component.yml`. Do **not** commit `dependencies.lock` when it embeds relative `override_path` escapes across machines — pin registry deps with `==` instead (if a standalone repo pins only registry deps, keep `dependencies.lock` tracked and diff it on every update).
   - Keep `build*/`, `managed_components/`, `.codex-runs/` out of package manifests.
   - If a shared `vibe` checkout is dirty, build against a `git archive` export of the pinned commit and refresh `dependencies.lock`.
-- **ESP-GSP version:** Workspace pins `esp-gsp` (1.5.1 in current `vibe`). A stale `pc/` build dir caches the old `GSPC_EXECUTABLE` (`incompatible GSPC GMD minor`); reconfigure or pass the matching `gspc` after upgrading.
+- **ESP-GSP version:** Workspace pins `esp-gsp` (read exact pinned versions from `$MOSAICO_UTILS_ROOT/mosaico-tools/gsp-toolchain.json` and `.gspc_version`). A stale `pc/` build dir caches the old `GSPC_EXECUTABLE` (`incompatible GSPC GMD minor`); reconfigure or pass the matching `gspc` after upgrading.
 - **Multi-screen / magnetic-wall apps:** Take `mosaico_wall_link` (+ `mosaico_wall_layout`, `mosaico_wall_touch`, `mosaico_peer_link`, `mosaico_network`) from **one** `esp-mosaico-bsp` checkout (`ESP_MOSAICO_BSP` resolved before `project()`). Mixing two BSP checkouts triggers duplicate-component errors. Call `wall_sensor_bus_init()` first in `app_main`, include `mosaico_wall_link/cmake/i2c_bus_recovery.cmake` and `native_i2c_recovery.cmake` after `project()`, enable `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, choose a service ID whose low byte is not `'Q'`/`'L'` and register it in `mosaico_wall_link/PROTOCOL.md`, and customize via `wall_link_config_t` hooks rather than patching component sources. Delete `dependencies.lock` after repointing `ESP_MOSAICO_BSP`.
 
 ## §2 Five Recurring Package Breakages (Check First)
@@ -114,6 +114,7 @@ Harmless warning: `WARNING: 1/2 app partitions are too small` when apps exceed 1
 - **Rebuild the simulator native library after every C edit** (`cmake --build <dir>` or fresh dir); wrappers that only build when missing silently test stale code.
 - **Loopback console (for custom Canvas apps):** Expose `/input`, `/orientation`, `/gesture`, `/imu`, `/state`, and a 480×480 frame endpoint only as additive diagnostics (never in product UI). Keep socket I/O non-blocking so a 460 KB frame send never stalls the bridge thread and cancels active touches. Confirm what was actually grabbed in `/state` before measuring a gesture.
 - **Check for lingering listeners** after stopping a preview (`lsof -nP -iTCP:<port> -sTCP:LISTEN`) and stop only your own process.
+- **Bilingual UI & release demo video:** Release `audit-repo` flags Chinese-only app UIs (wire `sysmeta/vibe_prefs` `lang` and `references/i18n.md` early when targeting bilingual releases). For `mosaico.ai` submissions, reuse this simulator to record a dynamic 16:9 MP4 showcase (see `mosaico-ideas-release/references/demo-video-guide.md`).
 
 ## §6 Installing & Verifying on the Board (0.2 Flow)
 

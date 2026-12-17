@@ -6,7 +6,7 @@ Upload **one ZIP** containing a complete immutable file collection described by 
 
 **This draft records agreed initial rules; CLI, device implementation and a local test server are available.** File validation, capacities/fields, compatible-release selection, APIs, author inputs and language behavior define implementation/acceptance. Timeouts use configurable defaults below. Production integration, capacity extremes and hardware endurance require separate acceptance; the test server is not evidence of production deployment.
 
-See [test server and acceptance](testing.md) for runnable steps and [hardware records](acceptance.md) for completed end-to-end results.
+See [local integration testing](testing.md) for runnable end-to-end steps.
 
 ## Agreed scope and implementation boundaries
 
@@ -278,7 +278,7 @@ Independent tool responsibilities:
 | `project validate <zip>` | Offline validation with paths/specific errors, without archive changes |
 | `project upload <zip>` | Upload prevalidated finished ZIP and return a draft synchronously; method/path distinguish create/replace |
 
-Upload never regenerates resources. Explicit retry reads the same ZIP and rechecks size/hash; changed bytes require revalidation. [CLI usage](../../README.md#publish-a-mosaico-ideas-file-collection) defines configuration/options without changing mode exclusivity, preflight or freezing responsibilities.
+Upload never regenerates resources. Explicit retry reads the same ZIP and rechecks size/hash; changed bytes require revalidation. [CLI publishing guide](publishing.md) defines configuration/options without changing mode exclusivity, preflight or freezing responsibilities.
 
 ## Single-ZIP Agent upload API
 
@@ -547,13 +547,12 @@ production acceptance work. Automated rejection/fault/recovery tests cannot repl
 | Offline boot-app selection | Read firmware/manifest.json and fully verify; download is not installation |
 | Unsupported schema/corrupt new format | Reject without conversion/fallback or bypassing ABI/protected-region checks |
 
-Schemas validate structure, enums and some lengths, not ZIP parsing, UTF-8 bytes, global paths, cross-file references, hashes, binaries, permissions or transactions. Public integration runs mosaico-tools/tests; Iris-parser changes add its Python tests and retain Python 3.8. Device builds require validated ESP-IDF 6.2+/ESP32-S31 plus resource/hardware tests. Device operations use consuming-workspace mosaico.py only; never erase identities, credentials or partitions without explicit authorization.
+Schemas validate structure, enums and some lengths, not ZIP parsing, UTF-8 bytes, global paths, cross-file references, hashes, binaries, permissions or transactions. Public integration runs mosaico-tools/tests; Iris-parser changes add its Python tests and target Python 3.10+. Device builds require validated ESP-IDF 6.2+/ESP32-S31 plus resource/hardware tests. Device operations use consuming-workspace mosaico.py only; never erase identities, credentials or partitions without explicit authorization.
 
 ## Implementation references and deliverables
 
 - [ZIP upload schema](upload-manifest.schema.json), [upload example](upload-manifest.example.json).
 - [Direct outer manifest schema](download-manifest.schema.json), [device root example](download-descriptor.example.json), [matching firmware manifest](firmware-manifest.example.json).
-- [Current download/1 example](download-descriptor.current.example.json): comparison with flat implementation only, not supported new input.
 - [Upload tools](../../tools/mosaico_cli/platform_upload.py), [author configuration/packager](../../tools/mosaico_cli/ideas_archive.py).
 - [Product layout contract](../../../mosaico-tools/product_contract.json).
 - [Iris installation schema](../../../ESP-Iris/components/esp_iris/protocol/system_update_manifest.schema.json), [host firmware validator](../../../ESP-Iris/components/esp_iris/tools/iris_gateway/system_update.py).

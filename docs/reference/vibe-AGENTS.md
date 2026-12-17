@@ -11,10 +11,11 @@ for the chip’s download program. See [device modes](docs/device-modes.md).
 
 - User applications belong in `projects/`; settings in `.mosaico.json`.
   Public tooling/templates belong in `submodule/esp-mosaico-utils/mosaico-tools`;
-  The Vibe Mode firmware bundle lives in utils' `firmware/recovery/`.
-  Recovery staging, application integration, the public ABI and firmware
-  fixtures belong in utils' `mosaico-tools/`. Current-source Vibe Mode work
-  requires a separate firmware project.
+  reviewed Vibe Mode firmware bundles are distributed via the multi-source
+  Recovery API and cached locally on demand by `mosaico.py recover` (not checked
+  into utils). Recovery staging, application integration, the public ABI and
+  firmware fixtures belong in utils' `mosaico-tools/`. Current-source Vibe Mode
+  work requires a separate firmware project.
 - Product board support and peripheral examples belong in `submodule/esp-mosaico-bsp/`.
   Game runtime, complete reference games, behavior tests and native example Board
   adapters belong to upstream Raylib Lite Engine. Firmware uses the pinned Registry
@@ -22,6 +23,12 @@ for the chip’s download program. See [device modes](docs/device-modes.md).
   Initialize and inspect only needed submodules. Follow the [game guide](docs/game-development.md) for native adapters and product integration.
 - Keep user documentation in `docs/`, indexed by `docs/README.md`; keep root
   English/Chinese READMEs aligned and short. Component API/protocol docs stay with owners.
+- Do not hardcode utils-owned component or firmware release numbers (ESP-GSP, GSPC,
+  Vibe Mode, Raylib Lite Engine) in workspace docs or skills; initialize
+  `submodule/esp-mosaico-utils` and read its manifests (`mosaico-tools/.gspc_version`,
+  `mosaico-tools/gsp-toolchain.json`, `mosaico-tools/raylib-toolchain.json`,
+  `mosaico-tools/product_contract.json`). Keep pinned upstream GitHub links centralized
+  in `README*.md` and `docs/README*.md`.
 - Agent guidance/tools belong in `.agents/`, shared skills in version-controlled
   `.agents/skills/`, local analysis in `.agents/analysis/`; this is not a secrecy boundary.
 
@@ -70,6 +77,11 @@ checks; remote recommendations do not override this repository's workflows.
   Validate shared native UI/game behavior in the simulator before device validation.
   Start on hardware only for hardware-dependent issues or unavailable simulator coverage,
   and state remaining validation gaps. Follow the selected skills for validation steps.
+- Existing applications in `projects/` are not rewritten automatically when utils
+  updates. On `espressif/esp-gsp` pin conflicts or missing `MOSAICO_ESP_IRIS_ROOT`,
+  follow [upgrading existing GSP applications](docs/workspace-migration.md#upgrading-existing-gsp-applications)
+  and [projects/AGENTS.md](projects/AGENTS.md) with user confirmation rather than
+  modifying utils components or `managed_components/`.
 
 ## Retained Recovery contract
 
