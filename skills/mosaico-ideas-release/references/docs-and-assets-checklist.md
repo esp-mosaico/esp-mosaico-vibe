@@ -51,7 +51,7 @@ For an incremental release, explain the user-visible changes and supported migra
 ## Demo video (PC simulator MP4)
 
 - **Prompt before submission:** For a new IDEA or major UI/feature release without an up-to-date video, prompt the user to record a dynamic demo video from the **PC simulator** (not a static screenshot slideshow).
-- **Language & purity (English whenever supported):** **If the IDEA has an English UI, switch the app UI to English and make the submitted video (both screen UI and overlay titles/captions) pure English whenever possible** — even if the `mosaico.ai` listing `default_locale` is `zh-CN` and `website/covers/` are Chinese. Record in pure Chinese only when the app has no English UI (after confirming with the user) or the user explicitly requests Chinese. Never mix CN+EN captions on the same frame.
+- **Default language & purity:** Use **pure English** by default (English UI when supported + pure-English overlay titles/captions); use pure Chinese only if explicitly requested or the app is strictly Chinese-only after confirmation. Never mix CN+EN captions on the same frame.
 - **Format & channel:** `1280×720` (16:9) @ `30 fps`, H.264 `yuv420p`, `-movflags +faststart`, typically ~20–50 s, silent by default (verified rights required if adding audio). `mosaico.ai` rejects `.gif` client-side and the CLI release ZIP only accepts single-frame static images in `website.covers` — save the MP4 under gitignored `dist/` or `build/` and upload it via the web editor **Images** gallery (**slot 2**, keeping the static hero cover in **slot 1**).
 - **Full workflow & keyframe QA:** See [demo-video-guide.md](demo-video-guide.md).
 

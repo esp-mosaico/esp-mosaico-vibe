@@ -8,6 +8,8 @@ description: >
 
 # Release an ESP-Mosaico IDEA
 
+For a full workflow starting from an existing Idea that needs acceptance review, repairs, bilingual UI, an independent repository, and an offline listing package, use `../mosaico-idea-review-release/SKILL.md`. In that workflow bilingual UI is required, so the Chinese-only warning below does not permit skipping the repair.
+
 Identify the target project, the exact build to release, and the requested stopping point. Treat offline packaging, saving a draft, submitting for review, and public availability as distinct outcomes. The project build and any device writes follow that project's own instructions and the user's authorization.
 
 ## Choose the release path
@@ -20,15 +22,15 @@ Identify the target project, the exact build to release, and the requested stopp
 
 Use the ID from the existing project page or an authenticated listing. The project's public ID and the device's six-digit IDEA code serve different purposes. Reuse the existing listing for an update.
 
-## Check `esp-mosaico-vibe` freshness (after commit, before release)
+## Lock once and verify locally
 
-- After committing application changes and **before** packaging or releasing, run `check-vibe` from [ideas_release_tool.py](scripts/ideas_release_tool.py) to confirm `esp-mosaico-vibe` matches upstream and its initialized submodules (including `esp-mosaico-bsp` and `esp-mosaico-utils`) are clean and synced.
-- If `esp-mosaico-vibe` is behind or a submodule drifted, **update first and rebuild**: fast-forward `esp-mosaico-vibe` (use a separate `git worktree`/clone if a shared checkout is dirty or busy; bump & commit `deps/esp-mosaico-vibe` if pinned as a submodule), sync/update submodules (`git submodule sync --recursive && git submodule update --recursive`), align `IDF_PATH` if `vibe/AGENTS.md` updated its pinned ESP-IDF SHA, back up and refresh `dependencies.lock` if needed, delete `build/sdkconfig` (not `fullclean`), **rebuild firmware and `.irisfw`**, and re-run verification (`inspect-fw`, `audit-repo`, affected host/sim/hardware checks). Never reuse a pre-update `.irisfw` after updating `vibe`.
-- Record the exact `esp-mosaico-vibe`, `esp-mosaico-bsp`, `esp-mosaico-utils`, and `ESP-IDF` SHAs in the release notes/handoff. Skip updating only if the user explicitly waives it to ship an already-frozen historical build, and state that waiver in the report.
+From this skill directory run `python ../mosaico-idea-review-release/scripts/refresh_references.py --lock-file "$LOCK"` once at task start. Set LOCK to an absolute versions.lock.json beside the delivered repo. Reuse the task lock when resuming or entering from review. Use a new filename for a new task. Use ~/Desktop/esp-mosaico-vibe-official as VIBE. If online sync fails, do not claim current versions.
+
+After building and before packaging run `python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"` locally with the release tool. For Raylib use PyYAML and pass --engine-root pointing to the actual engine cache. Stop on missing evidence or drift and restore the locked inputs. Never fetch, relock or rebuild because upstream moved. Use audit-repo without external URL checks for offline delivery.
 
 ## Verify the firmware
 
-- For a release on the latest `esp-mosaico-vibe`, use the freshly rebuilt `.irisfw` (or the already tested `.irisfw` when the user explicitly requests a frozen build). Record its SHA-256, version, and compiled partition-table hash.
+- For a release on the locked `esp-mosaico-vibe`, use the freshly rebuilt `.irisfw` (or the already tested `.irisfw` when the user explicitly requests a frozen build). Record its SHA-256, version, and compiled partition-table hash.
 - Run `inspect-fw` from [ideas_release_tool.py](scripts/ideas_release_tool.py). Check that the bundle targets ESP32-S31, is unsigned, and contains required built data images. Compare the compiled layout with the tested or supported layout when compatibility matters. Runtime-initialized data partitions may have no image.
 - Use an Agent API-compatible `mosaico.py` for platform packaging. Keep the project's pinned build dependencies. Pass the Vibe checkout as `--workspace` for a standalone application. Pass `--cli` if the compatible utilities checkout is separate.
 - Use `package` to generate and validate the ZIP with a firmware filename such as `firmware/my-idea-v1.2.3.irisfw`. Use `--expect-sha256` for an already tested build. The helper verifies that the packaged firmware matches the inspected bytes.
@@ -48,7 +50,7 @@ Before pushing a public GitHub repository or uploading an IDEA that links to it,
 
 Use the live category and preserve the existing title, description, assets, attachments, and preferences outside the requested changes. Put the official GitHub repository (and any Releases/driver download link) in `project.external_links`. For apps that take over the board's USB-C OTG port (USB Device / USB Host), place a prominent **Returning to Vibe Mode** callout near the top of the docs. For a new release or changes to covers, text, fonts, or icons, use the [listing and assets checklist](references/docs-and-assets-checklist.md) and run visual QA on generated images. Reuse accepted assets for a firmware-only update.
 
-- **Dynamic demo video (prompt when submitting to `mosaico.ai`)**: For a new IDEA or major UI/feature release without an up-to-date video, **prompt the user** to record a dynamic demo video from the **PC simulator**. **If the IDEA has an English UI, switch it to English before recording and make the submitted video (both on-screen UI and overlay captions) English whenever possible** — even when `default_locale` is `zh-CN` (only record in Chinese if the app has no English UI or the user explicitly requests Chinese). Show real motion and key differentiators — not a static screenshot slideshow (`1280×720 @ 30 fps` H.264 `yuv420p` + `faststart` MP4, ~20–50 s, verified with a keyframe contact sheet). Because `mosaico.ai` rejects `.gif` and the CLI ZIP only allows static images in `website.covers`, keep the MP4 in gitignored `dist/` or `build/` (never commit to Git or `mosaico-ideas.json`) and upload it through the web editor's **Images** gallery (slot 2 behind the static cover). See the [demo video guide](references/demo-video-guide.md).
+- **Dynamic demo video (prompt when submitting to `mosaico.ai`)**: For a new IDEA or major UI/feature release without an up-to-date video, **prompt the user** to record a dynamic demo video from the **PC simulator** (default **pure English**, real motion and key differentiators — not a static screenshot slideshow, `1280×720 @ 30 fps` H.264 `yuv420p` + `faststart` MP4, ~20–50 s, verified with a keyframe contact sheet). Because `mosaico.ai` rejects `.gif` and the CLI ZIP only allows static images in `website.covers`, keep the MP4 in gitignored `dist/` or `build/` (never commit to Git or `mosaico-ideas.json`) and upload it through the web editor's **Images** gallery (slot 2 behind the static cover). See the [demo video guide](references/demo-video-guide.md).
 
 ## Transfer and verify
 

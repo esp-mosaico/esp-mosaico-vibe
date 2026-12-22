@@ -7,6 +7,7 @@ MASTER_DIR="${HOME}/.agents/skills"
 LINK_TARGETS=("${HOME}/.gemini/config/skills" "${HOME}/.claude/skills")
 
 CORE_SKILLS=(
+  "mosaico-idea-review-release"
   "mosaico-ideas-release"
   "mosaico-demo-port"
   "mosaico-frame-perf"
@@ -26,8 +27,8 @@ usage() {
 Usage: ./install_skills.sh [options]
 
 Options:
-  --core-only     Install only the 3 core Vibe skills (release, demo-port, frame-perf)
-  --vibe-only     Install the 4 Vibe Idea skills (core 3 + mosaico-idea-icons)
+  --core-only     Install the 4 core Vibe skills (review-release, ideas-release, demo-port, frame-perf)
+  --vibe-only     Install the 5 Vibe Idea skills (core 4 + mosaico-idea-icons)
   --copy          Copy into client skill directories instead of symlinking from ~/.agents/skills
   --codex-legacy  Also link/copy into ~/.codex/skills (for older Codex builds that ignore ~/.agents/skills)
   --force         Overwrite existing skill entries of the same name
