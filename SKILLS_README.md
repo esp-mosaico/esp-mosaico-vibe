@@ -23,9 +23,7 @@
 │   ├── mosaico-demo-port/                 # [核心] Demo 移植与板级适配
 │   ├── mosaico-frame-perf/                # [核心] 绘制性能与内存分析
 │   ├── mosaico-idea-icons/                # [按需] 启动器图标
-│   ├── README.md                          # 项目索引与还原说明
-│   ├── projects.json                      # 原提交、源码树和子模块版本
-│   ├── export_idea.py                     # 导出并核对独立仓库
+├── deliverables/                          # 首次处理 Idea 时自动创建，Git 忽略
 └── docs/
     ├── RELEASE_SPEC.md                    # 发布要求
     ├── schemas/                           # 项目配置和发布清单的 JSON Schema
@@ -88,7 +86,7 @@ bash install_skills.sh --vibe-only
 
 在 Codex 中可按下面的方式调用。将方括号内的内容替换为实际绝对路径。
 
-> 使用 `$mosaico-idea-review-release` 处理 [原项目目录]，保留原项目，核对中英文界面和外设输入输出，将独立仓库、固件、验收报告和离线发布包放到 [交付根目录]。
+> 使用 `$mosaico-idea-review-release` 处理 [原项目目录]，保留原项目，核对中英文界面和外设输入输出，生成独立仓库、固件、验收报告和离线发布包。
 
 **默认在本地完成验收和打包。** 上传、刷机和运行界面模拟器需另行指定。需要单独处理某一环节时，可直接使用下方的专项 Skill。
 
@@ -107,7 +105,14 @@ bash install_skills.sh --vibe-only
 
 ### 1. 核对本地成果
 
-验收流程默认在桌面合并包 `esp-mosaico-coding-skills-merged/deliverables/` 下按项目存放成果。使用其他路径时，在任务中明确指定交付根目录，并在校验时传入同一路径。
+
+| 运行方式 | 交付位置 |
+| --- | --- |
+| 直接使用仓库中的 Skill | 脚本所属仓库下的 `deliverables/`，仓库可改名或移动 |
+| 通过本版 `install_skills.sh` 安装 | 安装时记录的来源仓库下的 `deliverables/` |
+| 任务中指定交付根目录 | 直接在指定目录下创建项目子目录，优先于默认位置 |
+
+安装副本通过本机的 `.mosaico-source-root` 记录来源。旧版安装需要更新才能使用新规则。移动仓库后可直接使用新位置的脚本，或从新位置重新安装。手工复制、找不到来源时，可在 Skill 仓库中运行或明确指定交付根目录。详见[准备交付目录](skills/mosaico-idea-review-release/references/automation.md#准备交付目录)。
 
 ```text
 <交付根目录>/<项目标识>/
@@ -132,13 +137,16 @@ bash install_skills.sh --vibe-only
 
 ### 3. 运行校验
 
-在本仓库根目录运行以下命令。`--root` 后填写项目子目录的上一级路径，`--slug` 后填写项目子目录名。
+在本仓库根目录运行以下命令。默认交付与自定义位置选用对应的校验命令。`--root` 后填写项目子目录的上一级路径。
 
 ```bash
-# 检查指定项目的交付文件、Git 状态和验收收据
+# 默认检查本仓库 deliverables/ 下的项目
+python -B skills/mosaico-idea-review-release/scripts/verify_deliverables.py --slug "<项目标识>" --strict
+
+# 仅在指定了其他交付根目录时使用 --root
 python -B skills/mosaico-idea-review-release/scripts/verify_deliverables.py --root "<交付根目录>" --slug "<项目标识>" --strict
 
-# 维护 Skill 时运行外设规则单元测试，无需连接设备
+# 维护 Skill 时运行路径及外设规则测试，无需连接设备
 python -B -m unittest discover -s skills/mosaico-idea-review-release/tests -v
 ```
 

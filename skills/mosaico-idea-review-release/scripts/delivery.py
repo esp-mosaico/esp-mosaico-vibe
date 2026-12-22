@@ -13,6 +13,7 @@ from fnmatch import fnmatchcase
 
 from preflight import release, sha
 from verify_deliverables import verify_archive
+from delivery_paths import delivery_path, linked
 
 
 def require(ok, message):
@@ -23,10 +24,6 @@ def require(ok, message):
 def git(repo, *args):
     return subprocess.check_output(["git", "--no-optional-locks", "-C", str(repo), *args],
                                    encoding="utf-8").rstrip("\n")
-
-
-def linked(p):
-    return p.is_symlink() or bool(getattr(p.lstat(), "st_file_attributes", 0) & 1024)
 
 
 def safe(root, rel):
@@ -62,10 +59,15 @@ def excluded(name, directory=False):
             or n.endswith((".pyc", ".pyo", ".irisfw", ".pem", ".key", ".pfx", ".p12")))
 
 
-def initialize(args, root, repo):
-    source = args.source.resolve(strict=True)
+def check_source(path, root):
+    source = path.resolve(strict=True)
     require(source.is_dir() and not root.is_relative_to(source) and not source.is_relative_to(root),
             "Keep source and delivery separate")
+    return source
+
+
+def initialize(args, root, repo):
+    source = check_source(args.source, root)
     record = safe(root, "evidence/inputs.json")
     require(not repo.exists() and not record.exists(), "New delivery only. Resume without init.")
     files = {}
@@ -323,8 +325,13 @@ def inventory(root, repo, apply=False):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--delivery", type=Path, required=True, help="Directory containing repo and release.zip")
+    dest = p.add_mutually_exclusive_group(required=True)
+    dest.add_argument("--delivery", type=Path, help="Exact directory containing repo and release.zip")
+    dest.add_argument("--slug", help="Project directory under the selected deliverables root")
+    p.add_argument("--root", type=Path, help="Override the skills repository's deliverables directory")
     sub = p.add_subparsers(dest="action", required=True)
+    prepare = sub.add_parser("prepare", help="Create the output directory and return absolute paths")
+    prepare.add_argument("--source", type=Path, help="Original Idea to keep separate from output")
     init = sub.add_parser("init")
     init.add_argument("--source", type=Path, required=True)
     init.add_argument("--include", type=Path, required=True)
@@ -337,8 +344,20 @@ def main():
     scan.add_argument("--apply", action="store_true")
     scan.add_argument("--record-only", action="store_true", help="Document a reviewed inventory without moving files")
     args = p.parse_args()
-    require(not args.delivery.exists() or not linked(args.delivery), "Linked delivery root")
-    root = args.delivery.resolve()
+    if args.delivery is not None:
+        require(args.root is None, "Use --root with --slug, not --delivery")
+        require(not linked(args.delivery), "Linked delivery root")
+        root = args.delivery.resolve()
+    else:
+        root = delivery_path(args.slug, args.root)
+    if args.action == "prepare":
+        if args.source is not None:
+            check_source(args.source, root)
+        lock = safe(root, "versions.lock.json")
+        evidence = safe(root, "evidence")
+        root.mkdir(parents=True, exist_ok=True)
+        return {"root": str(root.parent), "delivery": str(root),
+                "lock": str(lock), "evidence": str(evidence)}
     repo = safe(root, "repo")
     if args.action == "init":
         return initialize(args, root, repo)

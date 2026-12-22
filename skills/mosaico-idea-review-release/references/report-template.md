@@ -6,7 +6,7 @@
 # <Idea 名称> 验收与发布包
 
 - 原目录：<路径；保持未改>
-- 成果目录：<合并包 deliverables/<idea-slug>/>
+- 成果目录：<本轮实际的项目交付目录绝对路径>
 - 独立交付仓库：<路径；本地提交与干净克隆检查结果>
 - 仓库结构与清单：<mosaico-ideas.json、main/components、website/device/docs 的适用情况；schema 与资源引用检查>
 - 开工锁文件、同步时间、Vibe/utils/BSP/IDF SHA、Raylib 版本及源码提交、交付前本地核对结果与差异。

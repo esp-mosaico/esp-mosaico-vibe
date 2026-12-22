@@ -1,6 +1,22 @@
 # 交付命令
 
-在本 Skill 目录运行，Python 3.10+，使用 UTF-8。下列变量均由当前任务提供。`D` 是单次交付的绝对路径，`E` 为 `$D/evidence`，`LOCK` 为 `$D/versions.lock.json`，`PROJECT` 是独立构建克隆，`VIBE` 是官方参考仓库。所有辅助文件留在 repo 和 ZIP 外。路径含空格时保留引号。
+在本 Skill 目录运行，Python 3.10+，使用 UTF-8。`PROJECT` 是独立构建克隆，`VIBE` 是官方参考仓库。所有辅助文件留在 repo 和 ZIP 外。路径含空格时保留引号。
+
+## 准备交付目录
+
+新任务在生成版本锁前执行。设 `SOURCE` 为原 Idea 绝对路径，`SLUG` 为单层项目标识。下面两种用法选一条。
+
+```sh
+# 默认自动创建 <Skill 仓库根目录>/deliverables/<项目标识>/
+python -B scripts/delivery.py --slug "$SLUG" prepare --source "$SOURCE"
+
+# 用户指定交付根目录时，直接在该目录下创建项目子目录
+python -B scripts/delivery.py --root "$DELIVERABLES" --slug "$SLUG" prepare --source "$SOURCE"
+```
+
+检查退出码。读取输出的 JSON，将 `root`、`delivery`、`lock`、`evidence` 分别赋给 `DELIVERABLES`、`D`、`LOCK`、`E`。下文所有命令复用这些绝对路径。`prepare` 只创建缺失的目录，不会覆盖已存在的锁、源码或固件。使用 `--delivery "$D"` 时传入完整项目目录，不能再叠加 `--root` 或 `--slug`。
+
+仓库内运行时自动定位脚本所属的 Skill 仓库。安装副本读取安装时写入的 `.mosaico-source-root`。记录缺失或失效时，从当前目录向上查找包含该 Skill 和安装脚本或 Git 元数据的仓库。找不到时从正确的仓库运行、重新安装或明确传入 `--root`。不得将原 Idea 仓库误作输出根目录。
 
 ## 1. 环境
 

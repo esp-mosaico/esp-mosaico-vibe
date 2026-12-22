@@ -1,9 +1,9 @@
 # 独立 Idea 仓库与离线发布包
 
-本文件只说明目录和三份清单。克隆、`check-vibe`、构建和打包的次数以 [SKILL.md](../SKILL.md) 为准。最终 Idea 仓库按同包 [Release 规范第 2 节](release-docs/RELEASE_SPEC.md) 的推荐结构整理，并由 [schema](release-docs/schemas/mosaico-ideas.schema.json) 与 `mosaico-ideas-release` 的打包命令判定具体字段。下图是位置关系；`deliverables/` 只是桌面合并包的成果容器，不属于 Idea 仓库，也不会作为顶层目录放进 `release.zip`。
+本文件只说明目录和三份清单。克隆、`check-vibe`、构建和打包的次数以 [SKILL.md](../SKILL.md) 为准。最终 Idea 仓库按同包 [Release 规范第 2 节](release-docs/RELEASE_SPEC.md) 的推荐结构整理，并由 [schema](release-docs/schemas/mosaico-ideas.schema.json) 与 `mosaico-ideas-release` 的打包命令判定具体字段。下图展示默认位置。指定交付根目录后，用该路径替换 `<Skill 仓库根目录>/deliverables/`。交付根目录不进入 Idea 仓库或发布包。
 
 ```text
-esp-mosaico-coding-skills-merged/
+<Skill 仓库根目录>/
 └── deliverables/<idea-slug>/
     ├── repo/                         # 可独立克隆、构建的 Idea 仓库
     │   ├── LICENSE

@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import check_peripherals
+from delivery_paths import delivery_path
 
 PERIPHERALS = "evidence/peripherals.json"
 LEGACY_FILES = ("release.zip", "review-report.md", "versions.lock.json", "evidence/package.json",
@@ -87,11 +88,10 @@ def main():
     parser.add_argument("--strict", action="store_true", help="Require a report receipt and clean Git checkout")
     args = parser.parse_args()
 
-    default_root = Path(__file__).resolve().parents[3] / "deliverables"
-    root = (args.root or default_root).resolve()
-    target = (root / args.slug).resolve()
-    if target.parent != root or target.name != args.slug or args.slug in {"", ".", ".."}:
-        parser.error("slug must be one directory name directly below the deliverables root")
+    try:
+        target = delivery_path(args.slug, args.root)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
     repo = target / "repo"
     report = target / "review-report.md"

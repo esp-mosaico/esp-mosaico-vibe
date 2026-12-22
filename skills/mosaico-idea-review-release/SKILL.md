@@ -23,13 +23,14 @@ description: 验收并修复已有 ESP-Mosaico Idea，保留原有视觉与交�
 
 ## 成果目录
 
-在桌面合并包 `esp-mosaico-coding-skills-merged/deliverables/<idea-slug>/` 下放置独立仓库、验收报告、固件副本和 `release.zip`。构建中间文件留在成果目录外的独立构建克隆，`repo/` 只保留可维护仓库。成果不写进原 Idea，也不写进 `skills/`。skill 若是安装副本，先定位桌面合并包目录。用户指定了其他成果目录时照用户的路径。
+默认在**当前 Skill 仓库根目录**下自动创建 `deliverables/<idea-slug>/`。直接运行仓库中的脚本时，以脚本所属仓库为准。通过安装脚本安装的副本使用安装时记录的来源仓库。用户指定的交付根目录优先。不要根据仓库名称、桌面路径或原 Idea 位置猜测输出位置。
 
-开工前把最终成果目录解析成绝对路径，并在验收记录中写明。运行环境的默认 `outputs/`、临时目录或当前工作目录只是中间位置，不能代替这里确定的成果目录。完成后按第 7 步执行 `python scripts/verify_deliverables.py --slug <idea-slug> --strict`。用户指定了别的成果根目录时加 `--root <绝对路径>`。检查未通过就先把独立仓库、`review-report.md`、固件副本和 `release.zip` 放到正确目录并重新检查，不报告交付完成。
+新任务在本 Skill 目录先执行 `python -B scripts/delivery.py --slug "$SLUG" prepare --source "$SOURCE"`。按[路径准备说明](references/automation.md#准备交付目录)读取返回的绝对路径，全程复用，写入验收记录。用户指定根目录时在 `prepare` 前加 `--root "$DELIVERABLES"`。指定已有交付原位复验时直接沿用该目录。保留历史成果，禁止静默覆盖。
+
 
 ## 1. 开工快照
 
-LOCK 为成果目录内的绝对路径 `deliverables/<idea-slug>/versions.lock.json`，放在 repo 和发布包之外。续做同一任务直接复用，另开任务用新的文件名并保留旧记录。同步失败不得声称已锁定最新版。在本 skill 目录执行 `python scripts/refresh_references.py --lock-file "$LOCK"`。以任务锁为准，共享 UPSTREAM.md 不代替任务锁。
+LOCK 使用路径准备结果中的 `lock`，即项目交付目录下的 `versions.lock.json`。续做同一任务直接复用，另开任务先保留旧记录。同步失败不得声称已锁定最新版。在本 Skill 目录执行 `python scripts/refresh_references.py --lock-file "$LOCK"`。以任务锁为准，共享 UPSTREAM.md 不代替任务锁。
 
 记录源项目实际依赖，与开工锁定的 Vibe、utils、BSP、Raylib 和 ESP-IDF 对照，按官方 AGENTS.md 准备 IDF_PATH 和工具链。只对照项目用到的接口与资源编码。
 

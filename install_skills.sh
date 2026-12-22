@@ -70,6 +70,23 @@ run() {
   fi
 }
 
+record_source() {
+  local source_root="$SCRIPT_DIR"
+  # Windows Python needs a native path when the installer runs under Git Bash.
+  if command -v cygpath >/dev/null 2>&1; then
+    source_root="$(cygpath -m "$source_root")"
+  fi
+  printf '%s\n' "$source_root" > "$1/.mosaico-source-root"
+}
+
+copy_skill() {
+  local name="$1" dst="$2"
+  run cp -R "$SRC_DIR/$name" "$dst"
+  if [[ "$name" == "mosaico-idea-review-release" ]]; then
+    run record_source "$dst"
+  fi
+}
+
 install_master() {
   local name="$1"
   local src="$SRC_DIR/$name"
@@ -86,7 +103,7 @@ install_master() {
     fi
     run rm -rf "$dst"
   fi
-  run cp -R "$src" "$dst"
+  copy_skill "$name" "$dst"
   echo "OK master: $dst"
 }
 
@@ -104,7 +121,7 @@ attach_target() {
     run rm -rf "$dst"
   fi
   if [[ $USE_COPY -eq 1 ]]; then
-    run cp -R "$SRC_DIR/$name" "$dst"
+    copy_skill "$name" "$dst"
     echo "OK copy: $dst"
   else
     run ln -s "$master" "$dst"
