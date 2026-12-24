@@ -817,12 +817,49 @@ def cmd_upload(args: argparse.Namespace) -> None:
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
+def built_dependencies(project: Path, build: Path, idf: Path) -> dict[str, Path]:
+    """Resolve the checkouts actually selected by ESP-IDF, independent of app layout."""
+    if not (project / "CMakeLists.txt").is_file():
+        raise ValueError(f"Missing application CMakeLists.txt in {project}")
+    description = build / "project_description.json"
+    if not description.is_file():
+        raise ValueError(f"Missing {description}. Build the target or supply --build-dir.")
+    data = json.loads(description.read_bytes())
+    if data.get("target") != "esp32s31":
+        raise ValueError("Expected an esp32s31 build")
+    for key, expected in (("project_path", project), ("build_dir", build), ("idf_path", idf)):
+        path = Path(data[key])
+        if not path.is_absolute() or path.resolve() != expected:
+            raise ValueError(f"Build {key} mismatch: {path} vs {expected}")
+    components = {
+        "esp_mosaico_app_recovery": ("utils", Path("mosaico-tools/components/esp_mosaico_app_recovery")),
+        "esp-mosaico-bsp": ("bsp", Path("components/esp-mosaico-bsp")),
+    }
+    roots = {}
+    for name in data["build_component_paths"]:
+        path = Path(name)
+        if path.name not in components:
+            continue
+        key, suffix = components[path.name]
+        if not path.is_absolute() or not path.is_dir():
+            raise ValueError(f"Missing {key} build component: {path}")
+        path = path.resolve()
+        root = path.parents[len(suffix.parts) - 1]
+        if root / suffix != path or key in roots and roots[key] != root:
+            raise ValueError(f"Ambiguous or unexpected {key} component: {path}")
+        roots[key] = root
+    if "utils" not in roots:
+        raise ValueError("No esp_mosaico_app_recovery component in the build")
+    return roots
+
+
 def cmd_check_vibe(args: argparse.Namespace) -> None:
     """Compare only local inputs against the task's immutable startup record."""
     env = dict(os.environ, GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
     issues = []
     commit = None
     dependency_mode = None
+    build_roots = {}
 
     def git(root, *command):
         if not (root / ".git").exists():
@@ -878,17 +915,24 @@ def cmd_check_vibe(args: argparse.Namespace) -> None:
         else:
             dependency_mode = "standalone-external-vibe"
 
+        build = Path(args.build_dir).expanduser().resolve() if args.build_dir else project / "build"
+        build_roots = built_dependencies(project, build.resolve(), idf)
         for key in ("utils", "bsp"):
             rel = "submodule/esp-mosaico-" + key
-            if git(project, "ls-tree", "HEAD", rel) or (project / rel).exists():
+            embedded = project / rel
+            selected = build_roots.get(key)
+            override = getattr(args, f"{key}_root") or os.environ.get(f"MOSAICO_{key.upper()}_ROOT")
+            if git(project, "ls-tree", "HEAD", rel) or embedded.exists():
                 compare(key + " pin", git(project, "rev-parse", "HEAD:" + rel), lock[key])
-                compare(key + " checkout", git(project / rel, "rev-parse", "HEAD"), lock[key])
-            else:
-                # External dependency root override (e.g. Hello Mosaico via MOSAICO_UTILS_ROOT / MOSAICO_BSP_ROOT).
-                ext_override = getattr(args, f"{key}_root", None) or os.environ.get(f"MOSAICO_{key.upper()}_ROOT")
-                if ext_override:
-                    ext_path = Path(ext_override).expanduser().resolve()
-                    compare(f"external {key} checkout", git(ext_path, "rev-parse", "HEAD"), lock[key])
+                compare(key + " checkout", git(embedded, "rev-parse", "HEAD"), lock[key])
+                if selected:
+                    compare(key + " build root", selected, embedded.resolve())
+            if override:
+                compare(key + " override", selected, Path(override).expanduser().resolve())
+            if selected:
+                compare(key + " build revision", git(selected, "rev-parse", "HEAD"), lock[key])
+                compare(key + " local changes", git(selected, "status", "--porcelain",
+                                                   "--untracked-files=no"), "")
         ray = lock["raylib"]
         deps = project / "dependencies.lock"
         manifest = project / "main/idf_component.yml"
@@ -905,6 +949,7 @@ def cmd_check_vibe(args: argparse.Namespace) -> None:
     except Exception as exc:
         issues.append(f"Local verification failed: {exc}")
     print(json.dumps({"command": "check-vibe", "mode": "local", "dependency_mode": dependency_mode,
+                      "build_roots": {k: str(v) for k, v in build_roots.items()},
                       "commit": commit, "lock": args.lock_file,
                       "ok": not issues, "issues": issues}, ensure_ascii=False, indent=2))
     if issues:
@@ -924,6 +969,7 @@ def main() -> None:
     p_vibe.add_argument("--project", default=".")
     p_vibe.add_argument("--lock-file", required=True)
     p_vibe.add_argument("--idf-path", required=True)
+    p_vibe.add_argument("--build-dir", help="ESP-IDF build directory (default: PROJECT/build)")
     p_vibe.add_argument("--utils-root", help="Optional external esp-mosaico-utils checkout to verify against lock")
     p_vibe.add_argument("--bsp-root", help="Optional external esp-mosaico-bsp checkout to verify against lock")
     p_vibe.add_argument("--engine-root", help="Raylib cache directory with .mosaico-toolchain.json")

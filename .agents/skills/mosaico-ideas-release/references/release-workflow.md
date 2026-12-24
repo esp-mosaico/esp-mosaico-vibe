@@ -8,6 +8,7 @@ Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill
 # Start once from the release skill directory. Skip this step if the task already has a lock.
 # Set LOCK to an absolute, task-specific path beside the repo.
 python scripts/refresh_references.py --workspace "$VIBE" --lock-file "$LOCK"
+# Keep the original ESP-IDF build tree. For a custom build path add --build-dir "$BUILD".
 # After building, verify locally. For Raylib append --engine-root "$RAYLIB_LITE_ENGINE_ROOT".
 python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"
 # Stop on mismatch. Do not update.
@@ -18,6 +19,13 @@ python3 "$TOOL" audit-repo --workspace "$VIBE" --project "$PROJECT"
 # (the project localization policy + sysmeta/vibe_prefs 'lang') before proceeding as Chinese-only.
 python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
 ```
+
+The local check reads `project_description.json` from that build, verifies the
+target, application and IDF paths and compares the actual Utils and any linked
+BSP checkout with the task lock. Supply `--utils-root` or `--bsp-root` to check
+an expected external path. A missing checkout or a moved build needs fresh
+build evidence. Record local SDK patches separately. Matching revisions cannot
+establish that a particular binary was built from the current source.
 
 The helper also accepts `ESP_MOSAICO_VIBE` for the workspace and `MOSAICO_TOOLS_CLI` for the utilities entry point. It checks actual CLI support for Agent API uploads and reports the selected path. When a project's pinned CLI is older, choose a compatible utilities checkout for the release work.
 

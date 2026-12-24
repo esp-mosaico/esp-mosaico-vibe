@@ -176,8 +176,25 @@ def test_local_version_lock_and_custom_projects(tmp_path):
         revision = init(path)
         git(root, "update-index", "--add", "--cacheinfo", f"160000,{revision},{path.relative_to(root)}")
     git(root, "commit", "-qm", "pin dependencies")
+    def app_fixture(path):
+        path.mkdir(parents=True)
+        (path / "CMakeLists.txt").write_text("project(demo)")
+        (path / ".gitignore").write_text("/build/\n")
+        revision = init(path)
+        build = path / "build"
+        build.mkdir()
+        components = [root / "submodule/esp-mosaico-utils/mosaico-tools/components/esp_mosaico_app_recovery",
+                      root / "submodule/esp-mosaico-bsp/components/esp-mosaico-bsp"]
+        for component in components:
+            component.mkdir(exist_ok=True, parents=True)
+        (build / "project_description.json").write_text(json.dumps({
+            "target": "esp32s31", "project_path": str(path), "build_dir": str(build),
+            "idf_path": str(idf), "build_component_paths": list(map(str, components)),
+        }))
+        return revision
+
     app = root / "apps/demo"
-    expected = init(app)
+    expected = app_fixture(app)
     lock = tmp_path / "versions.lock.json"
     common = ["--workspace", str(root), "--lock-file", str(lock)]
     record = [sys.executable, "-B", RELEASE / "refresh_references.py", *common]
@@ -190,7 +207,7 @@ def test_local_version_lock_and_custom_projects(tmp_path):
 
     # Standalone project consuming external locked Vibe workspace (e.g. Hello Mosaico) passes check-vibe.
     standalone = tmp_path / "mosaico-idea-hello"
-    standalone_rev = init(standalone)
+    standalone_rev = app_fixture(standalone)
     out_standalone = json.loads(subprocess.check_output([
         sys.executable, "-B", RELEASE / "ideas_release_tool.py", "check-vibe",
         "--project", standalone, "--idf-path", idf, *common,
@@ -198,6 +215,14 @@ def test_local_version_lock_and_custom_projects(tmp_path):
     assert out_standalone["ok"] is True
     assert out_standalone["commit"] == standalone_rev
     assert out_standalone["dependency_mode"] == "standalone-external-vibe"
+
+    assert out_standalone["build_roots"]["utils"] == str(root / "submodule/esp-mosaico-utils")
+    # An empty repository or a different app's build cannot prove the selected dependencies.
+    empty = tmp_path / "empty-app"
+    init(empty)
+    for target, extra in [(empty, []), (standalone, ["--build-dir", app / "build"])]:
+        invalid = subprocess.run([*check, "--project", target, *extra], capture_output=True, text=True)
+        assert invalid.returncode and not json.loads(invalid.stdout)["ok"]
 
     # Drifted external --utils-root override is rejected.
     bad_utils = tmp_path / "drifted-utils"
@@ -207,6 +232,18 @@ def test_local_version_lock_and_custom_projects(tmp_path):
         "--project", standalone, "--idf-path", idf, "--utils-root", bad_utils, *common,
     ], capture_output=True, text=True)
     assert bad_ext.returncode and not json.loads(bad_ext.stdout)["ok"]
+
+    # The built path must be verified even when the caller has not supplied an override.
+    description = standalone / "build/project_description.json"
+    original = description.read_text()
+    changed = json.loads(original)
+    wrong = bad_utils / "mosaico-tools/components/esp_mosaico_app_recovery"
+    wrong.mkdir(parents=True)
+    changed["build_component_paths"][0] = str(wrong)
+    description.write_text(json.dumps(changed))
+    drift = subprocess.run([*check, "--project", standalone], capture_output=True, text=True)
+    assert drift.returncode and "utils build revision" in drift.stdout
+    description.write_text(original)
 
     # Metadata-only IDF checkout (missing tools/idf.py / CMakeLists.txt) is rejected even if HEAD matches.
     empty_idf = tmp_path / "empty-idf"
@@ -221,7 +258,7 @@ def test_local_version_lock_and_custom_projects(tmp_path):
     (root / ".mosaico.json").write_text("{}")
     git(root, "commit", "-qam", "omit projects_dir")
     default_app = root / "projects/demo_default"
-    default_rev = init(default_app)
+    default_rev = app_fixture(default_app)
     lock_default = tmp_path / "versions-default.lock.json"
     subprocess.run([sys.executable, "-B", RELEASE / "refresh_references.py",
                     "--workspace", str(root), "--lock-file", str(lock_default)], check=True)
