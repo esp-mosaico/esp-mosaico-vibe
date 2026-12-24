@@ -34,7 +34,7 @@ python3 mosaico.py iris logs --project <project-dir> --snapshot \
   | PHASES=base,cand BASE=base python3 <skill>/scripts/perf_windows.py ab
 ```
 
-Set `TAG_PREFIX=<prefix>` (or `--prefix <prefix>`) if your profiler logs use a prefix other than `fy`.
+Set `TAG_PREFIX=<prefix>` (or `--prefix <prefix>`) if your profiler logs use a prefix other than `app`.
 
 ## 2. Offline Bundle Build (Without Flashing)
 

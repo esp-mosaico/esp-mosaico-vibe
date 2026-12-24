@@ -1,7 +1,7 @@
 # Sound effects and vibration feedback
 
-Learned on signal_lab 0.3.0 (2026-09-22): ten motor patterns plus 18 recorded sound cues, host-tested,
-flashed and pushed. Use it when a port asks for "音效", "震动反馈", "换成真实录音" or a specific
+Distilled from ESP32-S31 ports with motor patterns and recorded sound cues (ADPCM and Opus), host-tested
+and verified on hardware. Use it when a port asks for "音效", "震动反馈", "换成真实录音" or a specific
 franchise sound.
 
 ## Sourcing sounds: licence first, and the user approves each download
@@ -28,10 +28,10 @@ franchise sound.
 - Per cue: mix to mono, resample to the pack's rate (48 kHz), trim to the on-screen stage length with a
   ~120 ms fade, normalise to a per-cue peak (clicks −9 dBFS, fanfares −2), encode. A pitch step for a
   counter ("ball n") is a resample from `rate * 2**(semitones/12)` — still the recording, not synthesis.
-- Reuse the project's encoder and pack writer instead of a second format: signal_lab split
-  `write_pack()` out of `tools/bake_audio.py` (and moved its Playwright import into `main()` so the module
-  imports without a browser); `tools/bake_recorded_audio.py` holds the cue table
-  `(cue, name, file, peak_db, max_s, semitones)` and records recording/licence per clip in
+- Reuse the project's encoder and pack writer instead of a second format: split
+  `write_pack()` out of `tools/bake_audio.py` (and move any Playwright import into `main()` so the module
+  imports without a browser); keep a cue table in `tools/bake_recorded_audio.py`
+  `(cue, name, file, peak_db, max_s, semitones)` and record recording/licence per clip in
   `audio_manifest.json`.
 - A developer-owned clip: `--clip CUE=FILE`, files in `assets/sfx/local/` (git-ignored), manifest says
   "supplied by the developer". The default bake must stay byte-identical when no override is given.
@@ -39,8 +39,8 @@ franchise sound.
   pre-encode PCM. 4-bit IMA ADPCM held 19–60 dB on most clips, but 10–20 ms clicks got 7–9 dB (the step
   size cannot adapt to a transient that short) and a square-wave chiptune 15 dB. Write the decoded clips
   as WAV previews so the user can `afplay` exactly what the board will play before a flash.
-- A pack header limit is part of the contract: signal_lab's loader accepts ≤ 32 clips, ≤ 10 s each, and a
-  CRC per clip; a new cue id (20 = "set complete") needs no loader change, only an emitter.
+- A pack header limit is part of the contract: e.g. a loader accepting ≤ 32 clips, ≤ 10 s each, and a
+  CRC per clip allows adding a new cue id without changing the loader, only the emitter.
 
 ## Vibration on the Mosaico board
 
@@ -61,8 +61,8 @@ franchise sound.
 
 ## Host side and tests
 
-- Every platform backend must accept the new request kind: signal_lab's PC `request()` answers unknown
-  kinds with `EV_JOB_END` status −1, which would turn every tap into a job error. Ignore it explicitly.
+- Every platform backend must accept the new request kind: a PC backend whose `request()` answers unknown
+  kinds with `EV_JOB_END` status −1 would turn every tap into a job error. Ignore it explicitly.
 - Count requests in the host API (`haptics`, `last_haptic`, `last_audio` — sound cues only, not stop
   `0` or volume `1000+v`) so tests can assert "the seventh ball plays cue 20 and the completion pattern".
 - The app starts muted: a sound assertion needs the scenario unmuted first, and that changes the speaker
@@ -75,7 +75,7 @@ franchise sound.
   subsetter's source scan to the app's own directories — a recursive `*.c` scan reached
   `managed_components/espressif__freetype/builds/amiga/…/ftsystem.c`, which is not UTF-8, and crashed.
 
-## Opus instead of ADPCM (Cloudling, 2026-09-22)
+## Opus instead of ADPCM
 
 - When the user asks for Opus: encode on the host with Homebrew's **libopus** from a tiny C tool (`opus_encoder_create`
   48 kHz mono, `OPUS_APPLICATION_AUDIO`, complexity 10, 20 ms frames, raw packets as `[u16 len][packet]`), and decode
@@ -91,7 +91,7 @@ franchise sound.
 - A recorded pluck pitched per string (resampling the recording) replaces a synthesised tone; the user rejected the
   synthesised one as "垃圾". Keep each pack's `License.txt` next to the chosen `.ogg` files and a NOTICE.md.
 
-## Choosing sounds the user will accept: research, then an audition page (Cloudling, 2026-09-22)
+## Choosing sounds the user will accept: research, then an audition page
 
 - Two palettes picked by me were rejected ("合成的太垃圾", then recorded Kenney UI clicks "太怪了，没有一个合适").
   What worked: research what good products do for *this character and these events*, then let the user choose by ear.
@@ -103,7 +103,7 @@ franchise sound.
   attribution, but no redistribution of unaltered files → keep the originals git-ignored, add a `--fetch`) and
   OpenGameArt CC0 (read the author from the page's "Author:" field for NOTICE). freesound and Pixabay need a login or
   block scripts. Ask once with the list, sizes and licences; then download.
-- Audition page: render each candidate through the *same* renderer and codec round trip as the bake (Cloudling
+- Audition page: render each candidate through the *same* renderer and codec round trip as the bake (e.g.
   `tools/sfx_render.py` + `tools/sfx_audition.py`), 3–5 candidates per event with the reference and licence, a
   "no sound here" option, and a button that copies `event=choice` lines. Tune by the strongest partial onto the exact
   labelled note (folding to the nearest octave put "G5→C6" at G4→C5), and verify the tuning numerically.

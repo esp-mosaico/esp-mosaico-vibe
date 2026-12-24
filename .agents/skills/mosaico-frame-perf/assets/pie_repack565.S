@@ -27,10 +27,10 @@
 .option push
 .option norvc
 
-/* void fy_repack565_pie(const uint8_t *src, uint16_t *dst, unsigned blocks); */
-.global fy_repack565_pie
-.type fy_repack565_pie, @function
-fy_repack565_pie:
+/* void app_repack565_pie(const uint8_t *src, uint16_t *dst, unsigned blocks); */
+.global app_repack565_pie
+.type app_repack565_pie, @function
+app_repack565_pie:
     beqz a2, .Rdone
     esp.movx.r.sar t4
     esp.movx.r.cfg t5
@@ -109,7 +109,7 @@ fy_repack565_pie:
     esp.movx.w.cfg t5
 .Rdone:
     ret
-.size fy_repack565_pie, .-fy_repack565_pie
+.size app_repack565_pie, .-app_repack565_pie
 
 .option pop
 .section .rodata

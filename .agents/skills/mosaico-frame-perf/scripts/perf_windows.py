@@ -8,13 +8,13 @@ Reads stdin from either:
      (keeps only events matching the newest `boot_id`)
 
 Usage:
-  perf_windows.py [--prefix fy] [list]       one line per window: fps, pipeline split, phases, state
-  perf_windows.py [--prefix fy] count        number of complete windows (min per phase if PHASES set)
-  perf_windows.py [--prefix fy] ab           A/B summary: mean fps per (mode, phase); drops first window
+  perf_windows.py [--prefix app] [list]      one line per window: fps, pipeline split, phases, state
+  perf_windows.py [--prefix app] count       number of complete windows (min per phase if PHASES set)
+  perf_windows.py [--prefix app] ab          A/B summary: mean fps per (mode, phase); drops first window
                                              after each switch. Env: PHASES=a,b  BASE=a
-  perf_windows.py [--prefix fy] lines TAG    print matching lines from the newest boot
+  perf_windows.py [--prefix app] lines TAG   print matching lines from the newest boot
 
-Line formats (see references/measurement-and-gates.md; prefix defaults to TAG_PREFIX or "fy"):
+Line formats (see references/measurement-and-gates.md; prefix defaults to TAG_PREFIX or "app"):
   <p>_perf: <fps> fps | build avg <us> us max <us> | wait avg <us> max <us> | commit avg <us> max <us> | step avg <us> | interval max <us> | ...
   <p>_perf: <fps> fps | tick avg <us> us max <us> us | ...
   <p>_gap: between ticks avg <us> ...
@@ -185,7 +185,7 @@ def fmt(r: dict, columns: list[tuple[str, str]]) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--prefix", default=os.environ.get("TAG_PREFIX", "fy"), help="Log tag prefix (default: TAG_PREFIX or fy)")
+    ap.add_argument("--prefix", default=os.environ.get("TAG_PREFIX", "app"), help="Log tag prefix (default: TAG_PREFIX or app)")
     ap.add_argument("cmd", nargs="?", default="list", choices=["list", "count", "ab", "lines"])
     ap.add_argument("tag", nargs="?", help="Substring filter for 'lines'")
     args = ap.parse_args()

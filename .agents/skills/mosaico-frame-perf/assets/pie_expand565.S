@@ -31,10 +31,10 @@
 .option push
 .option norvc
 
-/* void fy_expand565_pie(const uint16_t *src, uint8_t *dst, unsigned blocks); */
-.global fy_expand565_pie
-.type fy_expand565_pie, @function
-fy_expand565_pie:
+/* void app_expand565_pie(const uint16_t *src, uint8_t *dst, unsigned blocks); */
+.global app_expand565_pie
+.type app_expand565_pie, @function
+app_expand565_pie:
     beqz a2, .Ldone
     esp.movx.r.sar t4
     esp.movx.r.cfg t5
@@ -109,7 +109,7 @@ fy_expand565_pie:
     esp.movx.w.cfg t5
 .Ldone:
     ret
-.size fy_expand565_pie, .-fy_expand565_pie
+.size app_expand565_pie, .-app_expand565_pie
 
 .option pop
 .section .rodata

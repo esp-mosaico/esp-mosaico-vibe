@@ -133,6 +133,9 @@ def test_local_version_lock_and_custom_projects(tmp_path):
         return git(path, "rev-parse", "HEAD")
 
     idf = tmp_path / "idf"
+    (idf / "tools").mkdir(parents=True)
+    (idf / "tools/idf.py").write_text("# idf stub\n")
+    (idf / "CMakeLists.txt").write_text("# idf root\n")
     version = init(idf)
     root = tmp_path / "workspace"
     root.mkdir()
@@ -158,7 +161,221 @@ def test_local_version_lock_and_custom_projects(tmp_path):
              "--project", app, "--idf-path", idf, *common]
     subprocess.run(record, check=True)
     assert subprocess.run(record, capture_output=True).returncode != 0
-    assert json.loads(subprocess.check_output(check))["commit"] == expected
+    res_ws = json.loads(subprocess.check_output(check))
+    assert res_ws["commit"] == expected and res_ws["dependency_mode"] == "workspace"
+
+    # Standalone project consuming external locked Vibe workspace (e.g. Hello Mosaico) passes check-vibe.
+    standalone = tmp_path / "mosaico-idea-hello"
+    standalone_rev = init(standalone)
+    out_standalone = json.loads(subprocess.check_output([
+        sys.executable, "-B", RELEASE / "ideas_release_tool.py", "check-vibe",
+        "--project", standalone, "--idf-path", idf, *common,
+    ]))
+    assert out_standalone["ok"] is True
+    assert out_standalone["commit"] == standalone_rev
+    assert out_standalone["dependency_mode"] == "standalone-external-vibe"
+
+    # Drifted external --utils-root override is rejected.
+    bad_utils = tmp_path / "drifted-utils"
+    init(bad_utils)
+    bad_ext = subprocess.run([
+        sys.executable, "-B", RELEASE / "ideas_release_tool.py", "check-vibe",
+        "--project", standalone, "--idf-path", idf, "--utils-root", bad_utils, *common,
+    ], capture_output=True, text=True)
+    assert bad_ext.returncode and not json.loads(bad_ext.stdout)["ok"]
+
+    # Metadata-only IDF checkout (missing tools/idf.py / CMakeLists.txt) is rejected even if HEAD matches.
+    empty_idf = tmp_path / "empty-idf"
+    subprocess.run(["git", "clone", "-q", "--no-checkout", str(idf), str(empty_idf)], check=True)
+    bad_idf = subprocess.run([
+        sys.executable, "-B", RELEASE / "ideas_release_tool.py", "check-vibe",
+        "--project", standalone, "--idf-path", empty_idf, *common,
+    ], capture_output=True, text=True)
+    assert bad_idf.returncode and not json.loads(bad_idf.stdout)["ok"]
+
+    # Default projects_dir fallback when .mosaico.json omits workspace.projects_dir.
+    (root / ".mosaico.json").write_text("{}")
+    git(root, "commit", "-qam", "omit projects_dir")
+    default_app = root / "projects/demo_default"
+    default_rev = init(default_app)
+    lock_default = tmp_path / "versions-default.lock.json"
+    subprocess.run([sys.executable, "-B", RELEASE / "refresh_references.py",
+                    "--workspace", str(root), "--lock-file", str(lock_default)], check=True)
+    out_default = subprocess.check_output([
+        sys.executable, "-B", RELEASE / "ideas_release_tool.py", "check-vibe",
+        "--project", default_app, "--idf-path", idf,
+        "--workspace", str(root), "--lock-file", str(lock_default),
+    ])
+    assert json.loads(out_default)["commit"] == default_rev
     git(idf, "commit", "--allow-empty", "-qm", "drift")
-    bad = subprocess.run(check, capture_output=True, text=True)
+    bad = subprocess.run([
+        sys.executable, "-B", RELEASE / "ideas_release_tool.py", "check-vibe",
+        "--project", default_app, "--idf-path", idf,
+        "--workspace", str(root), "--lock-file", str(lock_default),
+    ], capture_output=True, text=True)
     assert bad.returncode and not json.loads(bad.stdout)["ok"]
+
+
+def test_inspect_fw_rejects_missing_partition_table(tmp_path):
+    import zipfile
+
+    bundle = tmp_path / "broken.irisfw"
+    manifest = {
+        "schema": 1,
+        "release": "0.1.0",
+        "chip_id": 32,
+        "flash_size": 16 * 1024 * 1024,
+        "components": [
+            {"kind": "partition_table", "file": "partition-table.bin", "target_offset": 0x8000, "size": 4096},
+            {"kind": "application", "file": "app.bin", "target_offset": 0x210000, "size": 16},
+        ],
+    }
+    with zipfile.ZipFile(bundle, "w") as zf:
+        zf.writestr("manifest.json", json.dumps(manifest))
+        zf.writestr("app.bin", b"\x00" * 16)
+    proc = subprocess.run(
+        [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "inspect-fw",
+         "--project", tmp_path, "--bundle", bundle, "--workspace", ROOT],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert not proc.stdout.strip() or json.loads(proc.stdout).get("ok") is not True
+
+
+def test_upload_accepts_official_app_irisfw_zip(tmp_path):
+    import zipfile
+
+    # Build a minimal mock Agent-API mosaico.py (offline, no network).
+    tools = tmp_path / "mock_tools"
+    (tools / "tools/mosaico_cli").mkdir(parents=True)
+    (tools / "mosaico-ideas.schema.json").write_text('{"properties": {"category_id": {}}}')
+    (tools / "tools/mosaico_cli/platform_upload.py").write_text('ENDPOINT = "/agent/projects"\n')
+    mock_cli = tools / "mosaico.py"
+    mock_cli.write_text(
+        "import json, sys\n"
+        "args = sys.argv[1:]\n"
+        "if args[:1] == ['--workspace']:\n"
+        "    args = args[2:]\n"
+        "if args[:2] == ['project', 'validate']:\n"
+        "    print(json.dumps({'status': 'valid', 'version': '0.1.0', 'sha256': '0'*64, 'files': 2}))\n"
+        "elif args[:2] == ['project', 'upload']:\n"
+        "    print(json.dumps({'ok': True, 'draft_id': 'mock-123', 'status': 'draft'}))\n"
+        "else:\n"
+        "    sys.exit(2)\n"
+    )
+    pkg = tmp_path / "official.zip"
+    with zipfile.ZipFile(pkg, "w") as zf:
+        zf.writestr("manifest.json", json.dumps({"firmware": {"path": "firmware/app.irisfw"}}))
+        zf.writestr("firmware/app.irisfw", b"dummy")
+    env = dict(os.environ, MOSAICO_RELEASE_PYTHON=sys.executable)
+    proc = subprocess.run(
+        [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "upload",
+         "--project", tmp_path, "--package", pkg, "--create", "--yes", "--cli", mock_cli],
+        env=env, capture_output=True, text=True, check=True,
+    )
+    out = json.loads(proc.stdout)
+    assert out["ok"] is True and out["firmware_entry"] == "firmware/app.irisfw"
+
+
+def test_audit_repo_ignores_submodules(tmp_path):
+    proj = tmp_path / "app"
+    proj.mkdir()
+    subprocess.run(["git", "-C", str(proj), "init", "-q"], check=True)
+    (proj / "README.md").write_text(
+        "| Supported Targets | ESP32-S31 |\n| --- | --- |\n\n* [中文版](./README_CN.md)\n\n# Demo App\n"
+    )
+    (proj / "README_CN.md").write_text(
+        "| 支持的芯片 | ESP32-S31 |\n| --- | --- |\n\n* [English Version](./README.md)\n\n# 示例应用\n"
+    )
+    (proj / "LICENSE").write_text("Apache License 2.0\n")
+    # Simulate an initialized upstream submodule containing a broken Markdown link.
+    sub = proj / "submodule/esp-mosaico-utils"
+    sub.mkdir(parents=True)
+    subprocess.run(["git", "-C", str(sub), "init", "-q"], check=True)
+    (sub / "broken.md").write_text("# Upstream\n\nSee [missing](./does-not-exist.md).\n")
+    proc = subprocess.run(
+        [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "audit-repo",
+         "--project", proj, "--workspace", ROOT],
+        capture_output=True, text=True,
+    )
+    out = json.loads(proc.stdout)
+    assert proc.returncode == 0, out
+    assert out["markdown_files_checked"] == 2
+
+
+def test_preflight_requirement_without_packaging():
+    script = (
+        "import sys; sys.modules['packaging'] = None; "
+        "sys.path.insert(0, sys.argv[1]); "
+        "import preflight, ideas_release_tool as rel; "
+        "pkgs = {'Pillow': '11.2.1', 'freetype-py': '2.5.1', 'jsonschema': '4.23.0', "
+        "'markdown-it-py': '3.0.0', 'fonttools': '4.56.0', 'cryptography': '44.0.0'}; "
+        "assert all(preflight.requirement_satisfied(d, pkgs)[2] for d in rel.UV_DEPS); "
+        "assert not preflight.requirement_satisfied('Pillow>=10.4,<12', {'Pillow': '12.0.0'})[2]; "
+        "assert not preflight.requirement_satisfied('Pillow>=10.4,<12', {'Pillow': '10.3.9'})[2]"
+    )
+    subprocess.run([sys.executable, "-B", "-c", script, str(RELEASE)], check=True)
+
+
+def test_installed_detect_cli_and_upgrade_lifecycle(tmp_path):
+    env = dict(os.environ, HOME=str(tmp_path))
+    env.pop("ESP_MOSAICO_VIBE", None)
+    env.pop("MOSAICO_TOOLS_CLI", None)
+
+    # Simulate a legacy installation without manifests + deprecated split skill directory.
+    legacy_master = tmp_path / ".agents/skills"
+    legacy_master.mkdir(parents=True)
+    for name in PACK | {"mosaico-idea-icons"}:
+        (legacy_master / name).mkdir()
+        (legacy_master / name / "SKILL.md").write_text("# legacy old version\n")
+    (legacy_master / "mosaico-idea-review-release").mkdir()
+    (legacy_master / "mosaico-idea-review-release/SKILL.md").write_text("# deprecated\n")
+
+    chk = subprocess.run(["bash", ROOT / "install_skills.sh", "--check"], cwd=tmp_path, env=env,
+                         capture_output=True, text=True)
+    assert chk.returncode != 0
+    assert "legacy" in chk.stdout and "LEGACY:" in chk.stdout
+
+    # Default run without --update reports OUTDATED rather than silently succeeding.
+    plain = subprocess.run(["bash", ROOT / "install_skills.sh"], cwd=tmp_path, env=env,
+                           capture_output=True, text=True, check=True)
+    assert "OUTDATED" in plain.stdout
+
+    # --update upgrades legacy entries and records .mosaico-install.json.
+    upd = subprocess.run(["bash", ROOT / "install_skills.sh", "--update"], cwd=tmp_path, env=env,
+                         capture_output=True, text=True, check=True)
+    assert "updated from legacy" in upd.stdout
+    assert (legacy_master / "mosaico-ideas-release/.mosaico-install.json").is_file()
+
+    # Installed copy outside workspace locates official CLI via .mosaico-source-root without --workspace.
+    isolated_proj = tmp_path / "external_app"
+    isolated_proj.mkdir()
+    installed_tool = legacy_master / "mosaico-ideas-release/scripts/ideas_release_tool.py"
+    det = json.loads(subprocess.check_output(
+        [sys.executable, "-B", installed_tool, "detect-cli", "--project", isolated_proj],
+        cwd=isolated_proj, env=env, text=True,
+    ))
+    assert det["ok"] is True and Path(det["workspace"]).resolve() == ROOT.resolve()
+
+    # Local user edits are preserved by --update and only overwritten with --force.
+    edited = legacy_master / "mosaico-demo-port/SKILL.md"
+    edited.write_text(edited.read_text() + "\n<!-- user local edit -->\n")
+    upd2 = subprocess.run(["bash", ROOT / "install_skills.sh", "--update"], cwd=tmp_path, env=env,
+                          capture_output=True, text=True, check=True)
+    assert "MODIFIED" in upd2.stdout and "user local edit" in edited.read_text()
+    subprocess.run(["bash", ROOT / "install_skills.sh", "--force"], cwd=tmp_path, env=env, check=True)
+    assert "user local edit" not in edited.read_text()
+
+
+def test_public_skills_hygiene_and_file_size():
+    banned = re.compile(
+        r"\b(?:fangya|cloudling|signal_lab|cloudpet)\b|maker_spark|\b(?:fy|FY)_[A-Za-z0-9_]+|v0\.3\.0\+",
+        re.I,
+    )
+    for path in SKILLS.rglob("*"):
+        if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        assert not banned.search(text), f"Internal codename or legacy marker in {path.relative_to(ROOT)}"
+        if path.suffix in {".py", ".c", ".h", ".S", ".sh"}:
+            assert len(text.splitlines()) <= 1500, f"Source file exceeds 1500 lines: {path.relative_to(ROOT)}"

@@ -17,13 +17,12 @@ microbenchmark); memory-bound loops don't (a 128-bit copy was *slower* than the 
 core 1 has the unit, so a kernel speeds up only the work that runs there — pair it with an adaptive
 work split or the gain stays on one core.
 
-fangya calibration: exact bilinear body sampling ~1 ms/frame (runs broken every ~13 px by texel-row
+Reference calibration: exact bilinear body sampling ~1 ms/frame (runs broken every ~13 px by texel-row
 changes); band expand RGB565→RGBA +0.5 fps; band repack +0.4 fps.
 
 ## 2. ISA facts measured on the board
 
-- **Core 1 only.** A core-0 task that executes a PIE instruction is force-migrated (overriding its
-  pinning); in an ISR or critical section it panics. Guard calls with `esp_cpu_get_core_id()==1`.
+- **Core 1 only (multi-core build required).** Guard both at compile time (`!defined(CONFIG_FREERTOS_UNICORE)`) and runtime (`esp_cpu_get_core_id()==1`, outside ISRs and critical sections). A core-0 task executing a PIE instruction is force-migrated (overriding its pinning); unicore builds cannot rely on migration, and an ISR or critical section panics. Always keep and test the scalar fallback.
 - **PIE-capable scalar registers:** a0–a5, s0–s1, s8–s11, t3–t6. Post-increment immediates are
   multiples of 16 (−128..112). Save and restore SAR and CFG in every kernel (`esp.movx.r/w.sar`,
   `esp.movx.r/w.cfg`) — other kernels depend on them.
@@ -70,31 +69,31 @@ Make the kernel exact by construction and write the proof in the file header.
    the state to 0 (off for good) and the block is rewritten by the scalar path. State −1 = checking,
    1 = verified, 0 = off. A wrong kernel can then cost speed, never pixels.
 6. **Counters** exported to the status line (blocks run, mismatches). A kernel that "works" with 0 blocks
-   is not running (fangya: a plane 8 bytes off alignment).
-7. **Verify build** (`-DFY_PIE_VERIFY=1`): re-check every block in scalar for a few minutes of real use
-   (fangya: 72.8 M pixels per kernel, 0 mismatches), then build without it.
+   is not running (e.g. a plane 8 bytes off alignment).
+7. **Verify build** (`-DAPP_PIE_VERIFY=1`): re-check every block in scalar for a few minutes of real use
+   (e.g. 72.8 M pixels per kernel, 0 mismatches), then build without it.
 8. **Same-boot A/B** or a before/after on the same scene; keep only if it pays.
 
 ## 5. Caller pattern
 
 ```c
-#if defined(ESP_PLATFORM)&&defined(CONFIG_IDF_TARGET_ESP32S31)
-void fy_expand565_pie(const uint16_t*src,uint8_t*dst,unsigned blocks);
+#if defined(ESP_PLATFORM) && defined(CONFIG_IDF_TARGET_ESP32S31) && !defined(CONFIG_FREERTOS_UNICORE)
+void app_expand565_pie(const uint16_t*src,uint8_t*dst,unsigned blocks);
 static int pie_state=-1;                       /* -1 checking, 1 verified, 0 off */
 unsigned long pie_blocks,pie_bad;              /* printed by the status line */
 #endif
 ...
  int ix=x,end=x+width;
-#if defined(ESP_PLATFORM)&&defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(ESP_PLATFORM) && defined(CONFIG_IDF_TARGET_ESP32S31) && !defined(CONFIG_FREERTOS_UNICORE)
  if(pie_state&&esp_cpu_get_core_id()==1){
   int s0=ix;                                    /* first column where both pointers are 16-aligned */
   while(s0<end&&((((uintptr_t)(srow+s0))|((uintptr_t)(drow+s0*4)))&15u))s0++;
   int blocks=(end-s0)/16;
   if(blocks>0){
    if(pie_state<0){ uint8_t chk[64]; scalar16(srow+s0,chk);
-     fy_expand565_pie(srow+s0,drow+s0*4,blocks);
+     app_expand565_pie(srow+s0,drow+s0*4,blocks);
      if(memcmp(chk,drow+s0*4,64)){pie_state=0;pie_bad++;} else pie_state=1; }
-   else fy_expand565_pie(srow+s0,drow+s0*4,blocks);
+   else app_expand565_pie(srow+s0,drow+s0*4,blocks);
    if(pie_state>0){ pie_blocks+=blocks; scalar(ix..s0); ix=s0+blocks*16; }
   }
  }

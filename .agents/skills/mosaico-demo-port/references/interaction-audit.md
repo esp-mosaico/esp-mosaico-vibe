@@ -1,12 +1,12 @@
 # Interaction audit and scripted board tours
 
-Learnt on signal_lab's 480×480 CO5300 boards (2026-09-15 … 09-17).
+Distilled from multi-page 480×480 CO5300 board audits.
 
 ## Mis-tap audit for the 480×480 round panel
 
 Panel contract: 60 px round corners with nothing in them, controls ≥ 24 px from the edge, touch targets
 ≥ 44 px, labels ≥ 16 px and body text ≥ 24 px; 12.37 px/mm, so 52 px ≈ 4 mm. A user may trade the 24 px
-margin for screen ratio (signal_lab moved every page to 8 px from the straight edges); the corners stay strict.
+margin for screen ratio (for example, moving every page to 8 px from the straight edges); the corners stay strict.
 
 Hugging the edges without entering the corners. Test every element corner — inset by radius × 0.29 for rounded
 rects, no inset for text boxes — against the radius-59 circle of its panel corner:
@@ -19,12 +19,12 @@ rects, no inset for text boxes — against the radius-59 circle of its panel cor
 - give the freed pixels to the content (wider cards, taller rows and charts, bigger keys), and when a list's row pitch
   changes, change its scroll step with it.
 
-Method (signal_lab `tools/ui_audit.py`, `tools/touch_audit.py`): in every page state tap each hit rect
+Method (e.g. host `tools/ui_audit.py` + `tools/touch_audit.py`): in every page state tap each hit rect
 once and check corners, edges and sizes; scatter 400 taps per control at σ 12 px and σ 20 px and count
 taps that land on a *different* control; for every tap that changes the page, the selection or the
 control under the finger, replay a second tap 100 ms after the release. Measure, change, measure again.
-signal_lab went from 5.0% to 1.8% mean wrong-control taps at σ 20, from 29 to 0 controls above 10%, and
-from 69 to 0 double-tap hazards. The audit compares rectangles and states; it is not finger feel.
+In a reference multi-page audit this dropped mean wrong-control taps at σ 20 from 5.0% to 1.8%, controls above
+10% from 29 to 0, and double-tap hazards from 69 to 0. The audit compares rectangles and states; it is not finger feel.
 
 Rules that produced those numbers:
 - Ignore presses for 350 ms after a page change, a selection change, or a tap that swapped the control

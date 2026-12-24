@@ -21,7 +21,9 @@ Never point the public workspace at a local-only commit.
    matter. Describe triggers, exclusions, inputs, output and verification steps.
 2. Register the task in AGENTS.md and the catalog. Keep helpers independently
    usable and place task composition in AGENTS.md. Use the workspace CLI and
-   pinned manifests for shared operations.
+   pinned manifests for shared operations. Keep one primary language consistent
+   within a skill's `SKILL.md` and `references/` (English or Simplified Chinese)
+   rather than mixing languages unintentionally.
 3. Supply a short, sanitized example prompt with the expected outcome and one
    prompt that should skip the skill. Include observed test results and gaps.
    For example, “package this app” should stop after local validation. It must

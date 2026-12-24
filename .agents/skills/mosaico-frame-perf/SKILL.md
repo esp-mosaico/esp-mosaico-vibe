@@ -16,7 +16,7 @@ Optimize any C-rendered GSP Canvas app (draw callback + GSP timer tick) — pets
 - **Never cut features for speed** (AA, shadows, effects, animations, resolution) unless approved; keep old behavior default-on behind a switch for host gates.
 - **Worst frame matters as much as mean.** A 20 fps app with a 600 ms freeze drops active touches. Always report `interval max` (and `step_gap_ms` when adding frames) next to fps.
 - **One measurable change at a time**, validated with a same-boot A/B on the board. Keep a scalar/legacy fallback for every hardware-specific path.
-- **Keep the profiler opt-in** (e.g. `-DFY_STAGE_PROF=1`). Left enabled, it costs ~3%; remove probes/A-B hooks before tagging a release.
+- **Keep the profiler opt-in** (e.g. `-DAPP_STAGE_PROF=1`). Left enabled, it costs ~3%; remove probes/A-B hooks before tagging a release.
 - **Report measured numbers, and state what is unverified** (flicker, tearing, and physical panel dithering require eyes on hardware).
 
 ```text
@@ -37,8 +37,11 @@ Host timings never transfer; measure on the board.
   - Octal PSRAM is shared by CPU fills and DMA (display, PPA, JPEG). Two cores streaming PSRAM slow each other ~1.6×/core (bandwidth contention).
   - Internal SRAM is scarce (~130–160 KB free after an app; largest contiguous block often 30–80 KB).
   - With `CONFIG_SPIRAM_XIP_FROM_PSRAM=y` (default), **code, rodata, and embedded assets are copied into PSRAM at boot**.
-- **PIE SIMD exists only on core 1** (core-0 tasks executing PIE get migrated).
-- **Display path (CO5300 GRAM with TE):** `TE_SYNC` transfers the **full 460 KB** frame over QSPI (~23.5 ms vs 16.7 ms refresh) regardless of damage. Render blocks in present, so fps snaps to integer TE multiples (e.g. 60/3 = 20.0 fps).
+- **PIE SIMD exists only on core 1** (requires multi-core FreeRTOS; core-0 tasks executing PIE get migrated, and ISR/critical sections panic).
+- **Display path (CO5300 QSPI GRAM + TE):**
+  - **4-pixel partial-refresh alignment (hardware constraint):** CO5300 QSPI partial updates require both `x` start and `width` to be **4-pixel aligned**. The official `hello_world` `app_display` adapter configures `render_alignment = {.x_pixels = 4, .width_pixels = 4}`; if you customize the display/presenter path or submit dirty rectangles directly, preserve 4-pixel alignment on `x` and `width` (including right-edge/corner rects) to avoid panel corruption.
+  - **Full-frame bus math vs measured cadence:** A 480×480 RGB565 frame is 460,800 B (~23.0 ms raw wire time at 40 MHz 4-bit QSPI, ~43.4 fps theoretical bus ceiling). Under 60 Hz `TE_SYNC` full-frame transfers, one full transfer exceeds a single 16.7 ms TE period and render blocks in present, so fps snaps to integer TE multiples (e.g. 60/2 = 30 or 60/3 = 20 fps depending on TE policy, compose buffers, PSRAM/DMA path, partial refresh, and CPU clock — treat specific app fps numbers as measured baselines, not fixed platform ceilings).
+  - **DFS + DMA interaction:** When combining rendering optimization with DFS or Light Sleep, pair with `mosaico-power` (`references/dfs-display.md`) — verify PSRAM direct DMA vs SRAM staging, TE on/off, 4-pixel aligned partial updates, and full async-build + LCD DMA drain before sleep.
 - **GSP:** Tick and Canvas draw callback share one render task (prio 4, stack `CONFIG_ESP_GSP_RENDER_TASK_STACK_SIZE`). Its core is **not guaranteed** (pin one helper per core and dispatch to `xPortGetCoreID() ^ 1`). Draw callbacks must never block. GSP timers are quantized to the 100 Hz FreeRTOS tick (10 ms); semaphores wake immediately.
 - **Hardware engines:** JPEG codec is great for assets/photos (~14 ms decode, ~6.6 ms encode), not per-frame; PPA/2D-DMA is unsafe across soft resets; CORDIC is unusable here.
 
@@ -112,7 +115,7 @@ A frame exceeding the stall threshold (e.g. 500 ms) cancels active touches:
 
 ## Measuring & Proving Output Identity
 
-- **Profiler:** Per-core accumulating timers (`P0`/`P1`), printed once per 5 s window alongside heap (internal/PSRAM free & largest) and **app state** line. Parse newest boot only with `scripts/perf_windows.py` (accepts plain-text `mosaico.py iris logs --snapshot` or Gateway JSON; set `TAG_PREFIX` if not `fy`).
+- **Profiler:** Per-core accumulating timers (`P0`/`P1`), printed once per 5 s window alongside heap (internal/PSRAM free & largest) and **app state** line. Parse newest boot only with `scripts/perf_windows.py` (accepts plain-text `mosaico.py iris logs --snapshot` or Gateway JSON; set `TAG_PREFIX` if not `app`).
 - **Same-boot A/B:** Compile both variants, alternate every 20 s between frames, reset counters, drop the first window after each switch, and group by app state. Busy scenes can swing ±2 fps across boots.
 - **Host gates (`ctest --no-tests=error`, check build exit code first):** output hashes (idle + heavy), reference fuzz, sub-rect vs full, damage sufficiency, parallel == serial (fake clock), trajectory hashes, exhaustive checks on small domains (all 2³² floats for fast `floorf`/`fmaxf`).
 - **Negative control for every gate:** Break the change on purpose (drop a cache-key field, skip a dirty write) and confirm the gate fails.

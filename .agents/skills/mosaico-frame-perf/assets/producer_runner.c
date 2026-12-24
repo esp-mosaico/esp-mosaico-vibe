@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
- * TEMPLATE: the FreeRTOS side of "build frames off the GSP render task"
- * (from fangya integration/play/hello_ui.c). Pairs with gsp_producer_adapter.c.
+ * TEMPLATE: the FreeRTOS side of "build frames off the GSP render task".
+ * Pairs with gsp_producer_adapter.c.
  *
  * Why these choices:
  *  - Created lazily from the first start() call, which runs on the GSP render task,
@@ -24,7 +24,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef void (*job_fn)(void *);   /* = fy_gsp_job_fn in the adapter */
+typedef void (*job_fn)(void *);   /* = app_gsp_job_fn in the adapter */
 
 static struct {
     SemaphoreHandle_t go, done;
@@ -59,8 +59,8 @@ bool producer_start(void *user, job_fn fn, void *arg)
         const UBaseType_t prio = uxTaskPriorityGet(NULL);
         const BaseType_t pinned = xTaskGetCoreID(NULL);
         const BaseType_t core = pinned == tskNO_AFFINITY ? xPortGetCoreID() : pinned;
-        /* 12 KB internal stack: the build path (vector rasterizer, face, bands) used ~3 KB in
-         * fangya; keep the margin and watch the headroom log. */
+        /* 12 KB internal stack: keep comfortable margin for vector/band build paths and watch
+         * the headroom log. */
         if (xTaskCreatePinnedToCore(producer_task, "producer", 12288, NULL,
                                     prio > 1 ? prio - 1 : 1, &s_prod.task, core) != pdPASS) {
             s_prod.failed = true;
@@ -88,14 +88,14 @@ bool producer_finished(void *user, uint32_t ms)
  *   s_prod.go = xSemaphoreCreateBinary(); s_prod.done = xSemaphoreCreateBinary();
  *   if (s_prod.go && s_prod.done) {
  *       // poll every 8 ms, block up to 40 ms for a build in flight; the app still
- *       // steps at most every period_ms (33 in fangya)
- *       const fy_gsp_producer_t prod = {producer_start, producer_finished, NULL, 8, 40};
- *       err = fy_gsp_app_start_producer(&view, ui, bind, app, stage, clock, NULL, 33, &prod);
+ *       // steps at most every period_ms (e.g. 33 ms)
+ *       const app_gsp_producer_t prod = {producer_start, producer_finished, NULL, 8, 40};
+ *       err = app_gsp_app_start_producer(&view, ui, bind, app, stage, clock, NULL, 33, &prod);
  *   } else {
- *       err = fy_gsp_app_start(&view, ui, bind, app, stage, clock, NULL, 33);
+ *       err = app_gsp_app_start(&view, ui, bind, app, stage, clock, NULL, 33);
  *   }
  *
  * And the band worker: if a dispatch function creates it lazily with the caller's priority
- * and "the other core", check which task calls it first (in fangya: app_main during the
- * initial full prepare, priority 1, so the worker ran at priority 1 on core 1).
+ * and "the other core", check which task calls it first (e.g. app_main during the
+ * initial full prepare at priority 1 runs the worker at priority 1 on core 1).
  */

@@ -17,7 +17,7 @@
 
 A typical GSP app renders in the timer callback (`tick`) on the render task, then GSP runs the Canvas
 draw callbacks (copy the app's frame into the compose buffer) and presents. Log two numbers first:
-**tick** (time inside the callback) and **gap** (end of one tick to the start of the next). In fangya:
+**tick** (time inside the callback) and **gap** (end of one tick to the start of the next). In a reference app:
 tick 75 ms + gap 24 ms = 99 ms → 10.0 fps. The gap was the present, not idle time:
 
 ```
@@ -55,22 +55,22 @@ draws run; build, commit and abort never overlap** (the handshake guarantees the
 fields are distinct memory locations, so per-field stats are fine; whole-struct copies of the stats
 (e.g. a `stats()` getter in a log line) must only happen while no build runs.
 
-API shape that kept every existing host gate valid (fangya `native/game/fy_stage.c`):
+API shape that keeps existing host gates valid:
 
 ```c
-typedef enum {FY_STAGE_BUILD_REJECTED,  /* view invalid: nothing changed            */
-              FY_STAGE_BUILD_FAILED,    /* working state unusable: caller aborts     */
-              FY_STAGE_BUILD_UNCHANGED, /* same generation: nothing to commit        */
-              FY_STAGE_BUILD_READY} fy_stage_build_t;
-bool fy_stage_view_valid(const view_t*);                 /* pure; callable before handing over */
-fy_stage_build_t fy_stage_build(stage_t*, const view_t*, bool full);
-void fy_stage_commit(stage_t*, const view_t*);           /* only after READY, same view */
-void fy_stage_abort(stage_t*);                           /* after FAILED: valid = false  */
-bool fy_stage_prepare(stage_t*s,const view_t*v,bool full){   /* the old entry point, unchanged */
-  switch(fy_stage_build(s,v,full)){
-   case FY_STAGE_BUILD_READY: fy_stage_commit(s,v); return true;
-   case FY_STAGE_BUILD_UNCHANGED: return true;
-   case FY_STAGE_BUILD_FAILED: s->valid=false; return false;
+typedef enum {STAGE_BUILD_REJECTED,  /* view invalid: nothing changed            */
+              STAGE_BUILD_FAILED,    /* working state unusable: caller aborts     */
+              STAGE_BUILD_UNCHANGED, /* same generation: nothing to commit        */
+              STAGE_BUILD_READY} stage_build_t;
+bool stage_view_valid(const view_t*);                 /* pure; callable before handing over */
+stage_build_t stage_build(stage_t*, const view_t*, bool full);
+void stage_commit(stage_t*, const view_t*);           /* only after READY, same view */
+void stage_abort(stage_t*);                           /* after FAILED: valid = false  */
+bool stage_prepare(stage_t*s,const view_t*v,bool full){   /* the old entry point, unchanged */
+  switch(stage_build(s,v,full)){
+   case STAGE_BUILD_READY: stage_commit(s,v); return true;
+   case STAGE_BUILD_UNCHANGED: return true;
+   case STAGE_BUILD_FAILED: s->valid=false; return false;
    default: return false; }
 }
 ```
@@ -80,12 +80,12 @@ either recomputed deterministically in the commit or stored in build-owned field
 build+commit so every host test still exercises the same code.
 
 **The view handed to the producer must be a copy with no pointers into mutable app memory.** Audit every
-pointer field (in fangya they were all string literals). The app itself stays on the render task: input
+pointer field (keep them to string literals or owned inline buffers). The app itself stays on the render task: input
 observers, command queues, `advance` and `view` all run there.
 
 ## 3. The producer-mode tick (adapter)
 
-Template: `assets/gsp_producer_adapter.c` (from fangya `esp_gsp/fy_gsp_app.c`). Interface:
+Template: `assets/gsp_producer_adapter.c`. Interface:
 
 ```c
 typedef void (*job_fn)(void*);
@@ -94,7 +94,7 @@ typedef struct {
   bool (*finished)(void*user, uint32_t timeout_ms);/* true once per started job                     */
   void*user;
   uint32_t poll_ms;   /* GSP timer period while producing (8..period_ms)                       */
-  uint32_t wait_ms;   /* how long a tick may block for the build in flight (40 in fangya)      */
+  uint32_t wait_ms;   /* how long a tick may block for the build in flight (e.g. 40 ms)        */
 } producer_t;
 ```
 
@@ -108,7 +108,7 @@ Tick order:
    has passed since the last step — otherwise an unchanging app steps at 100 Hz.
 4. Step the app exactly as the synchronous tick did (clock, consume queued commands/IMU, advance, view).
 5. Validate the view synchronously (`view_valid`), publish whatever the synchronous path published after
-   a successful prepare (fangya's sleep-ready serial — withdrawn again in collect if the build fails),
+   a successful prepare (e.g. a sleep-ready serial — withdrawn again in collect if the build fails),
    poll effects.
 6. Copy the view into the adapter, `start()` the build; if start refuses, build and collect inline.
 
@@ -128,15 +128,15 @@ Template: `assets/producer_runner.c`. Points that mattered:
   render task's pinned core and priority (`xTaskGetCoreID(NULL)`, `uxTaskPriorityGet(NULL)`).
 - **Where to pin it changed as the frame changed.** First version: the render task's core at priority − 1, so a
   finished frame's draws and present always run first and the build fills the time the render task is blocked
-  (+20 % over the synchronous tick). Final fangya shape (rounds 49–50): the producer on **core 1**, one band worker
+  (+20 % over the synchronous tick). Final tuned shape on a two-core canvas app: the producer on **core 1**, one band worker
   per core with dispatch to the worker on the other core, and the producer's build job committing the previous
   frame as the first work of its side of the two-core face phase (+2 %, then +6.5 %). On the render task's core the
   producer's work waited under the render task's ~5 ms of draws after every commit. Re-measure with a frame
   timeline whenever the frame's shape changes; the right core is a measurement, not a rule.
-- Stack 12 KB internal (log high-water every ~600 frames; fangya used ~3 KB). Don't put it in PSRAM
+- Stack 12 KB internal (log high-water every ~600 frames; a typical vector rasterizer used ~3 KB). Don't put it in PSRAM
   casually (cache-freeze rules).
 - Workers created by a dispatch function inherit the *creator's* priority and pick "the other core"
-  relative to the creator — check which task creates them first (in fangya it was `app_main` at prio 1
+  relative to the creator — check which task creates them first (e.g. `app_main` at prio 1
   during the initial full prepare, not the render task).
 - `go`/`done` binary semaphores give the happens-before edges for the job arguments and results.
 
@@ -153,8 +153,8 @@ empty reads, so a fast poll can split a drag into taps. With the blocking tick t
 
 The opposite problem appears once frames are slow: GSP polls the panel about once per frame (~55 ms at 18 fps),
 so two confirm polls (~110 ms) swallow the short lift between two quick taps and a double knock becomes one long
-press. That is a frame-rate cost to input, so it belongs in the report of any slow page. fangya (round F11) set the
-GSP option `CONFIG_ESP_GSP_TOUCH_RELEASE_CONFIRM_POLLS=1` and bridged a false single-read lift inside a drag in the
+press. That is a frame-rate cost to input, so it belongs in the report of any slow page. A tested workaround sets the
+GSP option `CONFIG_ESP_GSP_TOUCH_RELEASE_CONFIRM_POLLS=1` and bridges a false single-read lift inside a drag in the
 app (a touch-down within 80 ms and 30 px continues the drag); touch itself stays the framework's (vibe BSP/GSP), so
 raise cadence problems there rather than patching a driver in the project. Test with the panel's real event shape
 (repeated DOWN reports), not begin/end taps.
@@ -181,10 +181,10 @@ raise cadence problems there rather than patching a driver in the project. Test 
 else to do). = 2: the next frame composes while the previous is on the wire, but the presenter copies the
 previous frame's damage into the new buffer every frame and holds another 460 KB. 3 only adds copies.
 Rule: **decide by which side is longer, measured.** Log the render task's time from the tick's hand-off to the
-next tick (`render_side`) next to the build. If the build is the longer side (fangya once a producer built the
+next tick (`render_side`) next to the build. If the build is the longer side (typical once a producer builds heavy
 frames), one buffer is as fast and frees 460 KB (12.17 vs 12.03 fps, PSRAM free 606 KB → 1.07 MB). If
 `render_side` is ~3 TE periods while the build is shorter, composition is waiting for the 23.5 ms transfer and
-missing the next TE edge: two buffers (Cloudling: +19 %).
+missing the next TE edge: two buffers (+19 % on a region-drawn app).
 
 ## 8. Cross-frame pipelining (measured, not kept)
 
@@ -192,17 +192,17 @@ Preparing frame N+1 under frame N's bands needs everything the renders read that
 double-buffered (a frame slot with an explicit flip), the reuse/unchanged decision taken against the frame really
 before it, and one build of extra input latency. Prove it with a pipelined contract test (committed frames ==
 synchronous prepare; the skin the bands read `mprotect`ed during the dispatch; controls: prepare into the read slot
-→ SIGBUS, no flip → pixel mismatch). On the S31 both cores then stream PSRAM at once: fangya's face raster went
-21 → 33 ms and its bands 28+28 → 54+54 ms, so 25 ms of overlap bought 1.4 ms (+1.5 %, not kept).
+→ SIGBUS, no flip → pixel mismatch). On the S31 both cores then stream PSRAM at once: face raster went
+21 → 33 ms and bands 28+28 → 54+54 ms, so 25 ms of overlap bought 1.4 ms (+1.5 %, not kept).
 
 ## 9. Spreading a periodic rebuild across frames
 
 A layer rebuilt on a clock edge (a sky each minute, a weather change) is a hitch even when the mean fps is fine.
-fangya's sky (`fy_stage_set_sky_spread`, `sky_begin34`/`sky_rows34`):
+Pattern (e.g. `stage_set_sky_spread`, `sky_begin`/`sky_rows`):
 - Make the rebuild exact-faster first (hoisting, divide-free `/255`, fast paths, bounding boxes), so fewer frames
   carry it.
 - Split it into a begin (inputs captured once: the minute, the scene weights) and a rows(y0,y1) step. Each build
-  does N rows (24 in fangya: ≤ 12 ms per frame) into a **second plane**; the finished plane is swapped in whole
+  does N rows (e.g. 24 rows, ≤ 12 ms per frame) into a **second plane**; the finished plane is swapped in whole
   and damages the screen once. The displayed sky is never half old, half new.
 - A new edge arriving mid-rebuild is queued (one slot, the latest wins) and started right after the current
   rebuild swaps in; restarting instead would starve the rebuild during a fast transition. The old plane keeps
@@ -210,7 +210,7 @@ fangya's sky (`fy_stage_set_sky_spread`, `sky_begin34`/`sky_rows34`):
 - Memory: a second 460 KB plane. Pay for it by an asset cut if PSRAM is tight (assets-and-rgb565.md).
 - Gate ("lags only"): run the one-shot and the spread stage side by side through a day of minutes and
   transitions; every sky the spread stage shows must be one the one-shot stage showed at the same or an earlier
-  frame, and it must catch up within a bound (fangya: 45 builds). Negative control: swap after half the rows →
+  frame, and it must catch up within a bound (e.g. 45 builds). Negative control: swap after half the rows →
   thousands of invented frames.
 - Frozen comparisons and fidelity tests keep the one-frame rebuild (the switch defaults off on the host).
 - Look change to report: a transition that used to cross-fade over several frames may now appear as one step
@@ -219,9 +219,9 @@ fangya's sky (`fy_stage_set_sky_spread`, `sky_begin34`/`sky_rows34`):
 ## 10. Results from worker tasks
 
 Slow device work (a JPEG encode, a file write, a NAND format) runs on its own task, but the app state has one
-owner. If the device→app queue has a single producer (fangya's board task), a worker must not post into it:
+owner. If the device→app queue has a single producer (the board task), a worker must not post into it:
 it stores its result (a status and a serial) and the owning task polls it once per loop
-(`fy_photo_poll_result`) and posts the UX feedback from there. Never show a success message the device did not
+(`app_photo_poll_result`) and posts the UX feedback from there. Never show a success message the device did not
 produce: the "saved" toast comes from the write's result, not from the button press.
 
 ## 11. Pitfalls checklist
@@ -230,14 +230,14 @@ produce: the "saved" toast comes from the write's result, not from the button pr
 - Frame cap with a fast poll timer (see §3.3) — or the app steps at 100 Hz when nothing changes.
 - Accumulated time: step with the real elapsed time since the last *step*, keep the old >250 ms
   resynchronisation behaviour (it cancels a held touch).
-- Anything the sleep/power path reads (fangya's sleep-ready serial) must keep its old meaning; decide
+- Anything the sleep/power path reads (e.g. a sleep-ready serial) must keep its old meaning; decide
   whether it becomes valid at hand-over or at commit, and withdraw it on failure.
 - Profiler arrays and stats getters: read and reset only while no build is running.
-- Symbol renames in tests that compile a second copy of the stage (`#define fy_stage_build fy_test_...`)
+- Symbol renames in tests that compile a second copy of the stage (`#define stage_build test_stage_build`)
   must include every new public function, or the link fails with duplicate symbols.
 - A draw/commit exclusion between the render task and a lower-priority producer: only the higher-priority side may
   back off (nap a tick after N polls, and only when the other side runs on its own core — GSP creates the render task
   without core affinity, so a pure spin there can hang on a shared core). The lower-priority side must keep a pure
-  spin: it is preempted anyway, and a nap there cost fangya 9% (build 47 → 52 ms, 2026-09-24, round R) because the
+  spin: it is preempted anyway, and a nap there cost 9% (build 47 → 52 ms) because the
   unpinned render task moves between cores and the producer napped behind draws. Measure any "harmless" wait
   change with a fixed-condition board A/B before keeping it.

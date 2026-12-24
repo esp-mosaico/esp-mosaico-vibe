@@ -1,63 +1,70 @@
 /* SPDX-License-Identifier: MIT
- * TEMPLATE: the GSP-adapter side of "build frames off the render task"
- * (condensed from fangya esp_gsp/fy_gsp_app.c; names kept so the original can be diffed).
+ * TEMPLATE: the GSP-adapter side of "build frames off the render task".
  * Everything here runs on the GSP render task except build_job(), which runs on the
  * producer task (producer_runner.c). Adapt the app_* / stage_* calls to your app.
  *
  * Contract with the stage (see references/pipeline.md §2):
- *   fy_stage_build()  touches nothing fy_stage_render_region() (the draw callback) reads;
- *   fy_stage_commit() rewrites exactly that, so it runs here, between draws;
+ *   app_stage_build()  touches nothing app_stage_render_region() (the draw callback) reads;
+ *   app_stage_commit() rewrites exactly that, so it runs here, between draws;
  *   build / commit / abort never overlap (build_busy + the producer's semaphores).
+ *
+ * Sleep / power-management contract (pair with mosaico-power):
+ *   valid_sleep_serial is published ONLY after the frame has been committed and queued for
+ *   present (never before an async build finishes). Before entering Light Sleep, the power
+ *   owner must still verify: app allows sleep + !build_busy + last frame presented +
+ *   LCD DMA drained + peripherals ready for sleep.
  */
 #include "esp_gsp.h"
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef void (*fy_gsp_job_fn)(void *);
+typedef void (*app_gsp_job_fn)(void *);
 typedef struct {
-    bool (*start)(void *user, fy_gsp_job_fn fn, void *arg);  /* false = build inline      */
+    bool (*start)(void *user, app_gsp_job_fn fn, void *arg);  /* false = build inline      */
     bool (*finished)(void *user, uint32_t timeout_ms);       /* true once per started job */
     void *user;
     uint32_t poll_ms;  /* GSP timer period while producing, 8..period_ms              */
     uint32_t wait_ms;  /* a tick blocks this long for the build in flight (40)        */
-} fy_gsp_producer_t;
+} app_gsp_producer_t;
 
-/* Fields added to the adapter struct (fy_gsp_app_t):
- *   fy_gsp_producer_t producer; app_view_t building; int build_result; bool build_busy;
+/* Fields added to the adapter struct (app_gsp_app_t):
+ *   app_gsp_producer_t producer; app_view_t building; int build_result; bool build_busy;
  *   uint64_t step_us; uint32_t frames;
  */
 
 static void build_job(void *arg)                         /* producer task */
 {
-    fy_gsp_app_t *v = arg;
-    v->build_result = (int)fy_stage_build(v->stage, &v->building, false);
+    app_gsp_app_t *v = arg;
+    v->build_result = (int)app_stage_build(v->stage, &v->building, false);
 }
 
 /* Render task, once the build of v->building has returned. */
-static void collect(fy_gsp_app_t *v)
+static void collect(app_gsp_app_t *v)
 {
-    const fy_stage_build_t r = (fy_stage_build_t)v->build_result;
-    if (r == FY_STAGE_BUILD_READY) {
-        fy_stage_commit(v->stage, &v->building);
-    } else if (r != FY_STAGE_BUILD_UNCHANGED) {
+    const app_stage_build_t r = (app_stage_build_t)v->build_result;
+    if (r == APP_STAGE_BUILD_READY) {
+        app_stage_commit(v->stage, &v->building);
+    } else if (r != APP_STAGE_BUILD_UNCHANGED) {
         /* Like a failed synchronous prepare: invalidate nothing until a later frame is
          * valid, and withdraw what was published with this view (e.g. sleep-ready). */
-        if (r == FY_STAGE_BUILD_FAILED) fy_stage_abort(v->stage);
+        if (r == APP_STAGE_BUILD_FAILED) app_stage_abort(v->stage);
         atomic_store(&v->valid_sleep_serial, 0);
         v->errors++;
-        fy_damage_all(&v->pending);
+        app_damage_all(&v->pending);
         return;
     }
     v->frames++;
-    fy_damage_merge(&v->pending, fy_stage_damage(v->stage));
+    app_damage_merge(&v->pending, app_stage_damage(v->stage));
     retry(v);                                            /* esp_gsp_canvas_invalidate_dirty per rect */
+    /* Publish sleep-ready only after commit + invalidation succeeded (caller still drains DMA). */
+    atomic_store(&v->valid_sleep_serial, v->building.device.ready_serial);
 }
 
 static void tick(esp_gsp_handle_t ui, void *ctx)
 {
     (void)ui;
-    fy_gsp_app_t *v = ctx;
+    app_gsp_app_t *v = ctx;
     if (!v || atomic_load(&v->stopping)) return;
     if (v->producer.start) {
         if (v->build_busy) {
@@ -83,12 +90,12 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
     consume_commands(v);                                  /* queued commands, IMU, device events */
     app_view_t state;
     if (!app_advance(v->app, (uint32_t)us) || !app_view(v->app, &state)) {
-        v->errors++; fy_damage_all(&v->pending); return;
+        v->errors++; app_damage_all(&v->pending); return;
     }
 
     if (v->producer.start) {
-        if (!fy_stage_view_valid(&state)) { v->errors++; fy_damage_all(&v->pending); publish_effects(v); return; }
-        atomic_store(&v->valid_sleep_serial, state.device.ready_serial);
+        if (!app_stage_view_valid(&state)) { v->errors++; app_damage_all(&v->pending); publish_effects(v); return; }
+        /* Do NOT publish valid_sleep_serial before the async frame finishes and commits in collect(). */
         publish_effects(v);
         v->ticks++;
         v->building = state;                              /* a COPY: no pointers into app memory */
@@ -98,17 +105,17 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
     }
 
     /* ---- synchronous path, unchanged (host tests and the fallback use it) ---- */
-    if (!fy_stage_prepare(v->stage, &state, false)) { v->errors++; fy_damage_all(&v->pending); publish_effects(v); return; }
-    atomic_store(&v->valid_sleep_serial, state.device.ready_serial);
-    fy_damage_merge(&v->pending, fy_stage_damage(v->stage));
+    if (!app_stage_prepare(v->stage, &state, false)) { v->errors++; app_damage_all(&v->pending); publish_effects(v); return; }
+    app_damage_merge(&v->pending, app_stage_damage(v->stage));
     retry(v);
+    atomic_store(&v->valid_sleep_serial, state.device.ready_serial);
     publish_effects(v);
     v->ticks++;
 }
 
-esp_gsp_err_t fy_gsp_app_start_producer(fy_gsp_app_t *v, esp_gsp_handle_t ui, uint16_t bind, app_t *app,
+esp_gsp_err_t app_gsp_app_start_producer(app_gsp_app_t *v, esp_gsp_handle_t ui, uint16_t bind, app_t *app,
                                         stage_t *stage, clock_fn clock, void *clock_ctx,
-                                        uint32_t period_ms, const fy_gsp_producer_t *producer)
+                                        uint32_t period_ms, const app_gsp_producer_t *producer)
 {
     if (producer && (!producer->start || !producer->finished || producer->poll_ms < 8 ||
                      producer->poll_ms > period_ms || producer->wait_ms > 1000))
@@ -125,7 +132,7 @@ esp_gsp_err_t fy_gsp_app_start_producer(fy_gsp_app_t *v, esp_gsp_handle_t ui, ui
     return ESP_GSP_OK;
 }
 
-esp_gsp_err_t fy_gsp_app_stop(fy_gsp_app_t *v, uint32_t ms)
+esp_gsp_err_t app_gsp_app_stop(app_gsp_app_t *v, uint32_t ms)
 {
     /* stopping -> timer delete -> observers -> canvas stop -> flush (retires the timer) */
     /* ... original steps; each returns its error for the caller to retry ... */

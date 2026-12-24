@@ -1,28 +1,39 @@
 ---
 name: mosaico-demo-port
 description: >
-  Port a standalone or web demo package onto ESP-Mosaico (ESP32-S31 / esp-mosaico-vibe) —
-  project layout, IDF build traps, host probes, native 480x480 simulator parity, IMU orientation,
-  board-only runtime pitfalls (SRAM/PSRAM, stack, fonts, touch, audio/haptics, NAND, radios), and
-  cutting a clean standalone release repo. Use workspace `docs/project-gateway.md` for flashing.
+  Port an existing web demo, desktop C/C++ prototype, or standalone app onto ESP-Mosaico
+  (ESP32-S31 / esp-mosaico-vibe) — source analysis, platform mapping, IDF integration traps,
+  native 480x480 simulator parity, and board-only runtime pitfalls. Not for greenfield UI
+  (use mosaico-ui) or greenfield games (use mosaico-game-development).
 ---
 
-# Porting a Demo Package onto ESP-Mosaico
+# Porting an Existing App or Web Demo onto ESP-Mosaico
 
-Move a self-contained app or web demo onto the `esp-mosaico-vibe` workspace (read-only), verify on host and in the PC simulator first, then bring it up on ESP32-S31 and cut a standalone repo.
+Port an existing web prototype, desktop app, or third-party board demo into an ESP-Mosaico project under `projects/<name>`, verify behavior in the PC simulator first, and then validate on ESP32-S31 hardware.
 
 ```text
-project layout -> device build -> host tests & probes -> PC simulator -> board verify -> standalone release
-     §1               §2–§3              §4                   §5              §6–§7             §8
+source analysis & layout -> device build -> simulator / host parity -> board verify -> (optional) standalone export
+           §1                  §2–§3                 §4–§5                  §6–§7                  §8
 ```
+
+## Scope & Delegation
+
+- **Use this skill when** migrating an existing app (HTML/Canvas/JS, LVGL, desktop C/C++, or another ESP32 board) onto ESP-Mosaico and preserving feature/visual parity.
+- **Delegate specialized steps to the owning workspace skills** instead of duplicating them:
+  - Greenfield UI design/pages: `mosaico-ui` + `gsp-sim`
+  - Greenfield games: `mosaico-game-development`
+  - Build diagnostics: `idf-low-noise-build`
+  - Device ownership, flashing, logs, recovery: `mosaico-device-operations` (and `docs/project-gateway.md`)
+  - Frame rate / stutter / SRAM tuning: `mosaico-frame-perf` (and `mosaico-power` when DFS/sleep is involved)
+  - Standalone Idea packaging & mosaico.ai upload (only when requested): `mosaico-ideas-release`
 
 > **Toolchain precedence:** If any command here differs from the target `esp-mosaico-vibe` checkout's `AGENTS.md` or `docs/mosaico-cli.md`, follow the workspace. Legacy 0.1 flows (`mosaico.py install`, shared `127.0.0.1:8443`, `/v1/*` HTTP APIs, `gsp_hello`, `fetch_gspc.py`) are retired.
 
 ## §0 Ground Rules
 
 - **Never `idf.py fullclean`** — it wipes `managed_components/*` and forces a network refetch.
-- **Keep `esp-mosaico-vibe` read-only.** Never hand-edit framework files or submodules. Keep the canonical app package as source of truth. If a tool requires a generated work copy under `vibe/projects/<name>`, track both paths, never edit only the work copy, never copy build outputs back, and run a SHA-256/`diff -rq` parity check before every long build or install.
-- **Copy without stale mtimes.** `shutil.copytree` / `copy2` preserve mtimes, so Ninja keeps stale `.o` files (silent struct-layout crashes). Use `copy_function=shutil.copy`, and delete `build/esp-idf/<component>` whenever a mismatch is suspected.
+- **Develop directly in `projects/<name>` by default.** Create the app with `python3 mosaico.py project init <name>` (or `game create` for games) and never hand-edit workspace framework files or submodules. Only if the user explicitly keeps a separate external upstream repository as the canonical source and syncs a temporary work copy under `projects/<name>` should you maintain dual-path parity (never edit only the work copy, never copy build outputs back, and run `diff -rq` before long builds/installs).
+- **Copy without stale mtimes.** When syncing files from an external source tree, `shutil.copytree` / `copy2` preserve mtimes, so Ninja keeps stale `.o` files (silent struct-layout crashes). Use `copy_function=shutil.copy`, and delete `build/esp-idf/<component>` whenever a mismatch is suspected.
 - **Never clean or commit unrelated untracked projects** in a shared `vibe` checkout. Stage only your own path and check `git diff --cached --name-only` (prefer a separate repo or `git worktree`).
 - **One board per session, identified by `device_id` (not USB port).** Cables and port indices shift. Never kill another session's Gateway or open USB/serial while Gateway owns the device; coordinate through `mosaico.py iris` (see workspace `docs/project-gateway.md`).
 - **Sim-first, native 480×480 frames only.** Walk every UI/interaction change through the PC simulator before flashing. Measure pixels and hit rectangles only on the simulator's native 480×480 PNG/RGB565 output — never on a scaled browser-pane screenshot.
@@ -71,16 +82,18 @@ For partition-size warnings, check the actual image against the generated applic
   ```bash
   riscv32-esp-elf-gcc -O3 -Wall -Wextra -Wformat=2 -Werror -I... -c <file> -o /dev/null
   ```
-- **Custom font env vars** (e.g. `SL_FONT_FILE`): export for *every* `idf.py` call including `update-dependencies`. When subsetting a `.ttc`, select the face by its name table (face 0 is often JP Thin; Noto Sans CJK SC Regular is typically index 27). Rerun subsetting and glyph-warm generators after adding UI strings.
+- **Custom font env vars** (e.g. `APP_FONT_FILE`): export for *every* `idf.py` call including `update-dependencies`. When subsetting a `.ttc`, select the face by its name table (face 0 is often JP Thin; Noto Sans CJK SC Regular is typically index 27). Rerun subsetting and glyph-warm generators after adding UI strings.
 - **zsh tips:** quote globs (`'--include=*.h'`), use arrays (`SRC=(a.c b.c)`), and use `grep -F` for literal filenames (`grep -q "foo.h"` treats `.` as wildcard).
 
-## §4 Host Tests, Probes & Baked Assets
+## §4 Verification, Host Probes & Baked Assets
 
-- **Run the host suite (`ctest --no-tests=error`) on every change** before building firmware.
-- **UI parity is a contract:** Compare native 480×480 simulator frames page by page against approved design (glyph spacing, icon silhouette, panel bounds, edge padding, round corners). See `references/ui-parity-and-orientation.md`.
+- **Match verification depth to the app:**
+  - If the project already has a host test suite, run `ctest --no-tests=error` on every change before building firmware.
+  - For standard UI ports without an existing CTest harness, start with the official PC simulator (§5) and add targeted host tests only for complex portable business logic (do not invent a heavy test framework for a simple utility port).
+- **Feature & UI parity checklist:** Extract a concise source-to-target feature table (screens, transitions, touch/button mapping, persistence, sensors, unsupported desktop-only features) and compare native 480×480 simulator frames page by page against the source/approved design (glyph spacing, icon silhouette, panel bounds, edge padding, round corners). See `references/ui-parity-and-orientation.md`.
 - **Exercise the real input path:** Drive taps, drags, long presses, double taps, and back routes through pointer/console observers — never a test-only state setter. Keep a scripted matrix with pass counts.
-- **Orientation as a state machine:** Map all four buckets (0°/90°/180°/270°) in one table, debounce noisy IMU transitions, verify auto-start/resume without resetting running timers, and test boundary angles + return to Home on both simulator and real IMU.
-- **Quantify "误触 / 交互乱":** Scatter 400 noisy taps per control (σ = 12 and 20 px on this 12.37 px/mm panel) plus 100 ms second-tap replay after state transitions. See `references/interaction-audit.md`.
+- **Orientation as a state machine:** When the app rotates with gravity, map all four buckets (0°/90°/180°/270°) in one table, debounce noisy IMU transitions, verify auto-start/resume without resetting running timers, and test boundary angles + return to Home on both simulator and real IMU.
+- **Optional stress audit for dense/mis-tap-prone UIs:** When investigating "误触 / 交互乱" on crowded screens, you can run a noisy-tap Monte Carlo probe (e.g. 400 taps/control at σ = 12 and 20 px on this 12.37 px/mm panel + 100 ms second-tap replay after state transitions); see `references/interaction-audit.md` (not required for simple apps).
 - **Make feel-tunables `#ifndef` macros** in one header (write `18.0f`, not `18f`). Compile fast host probes with `-D...` to sweep curves before flashing.
 - **Measure real gestures and real crowd density:** Log actual finger speed/direction on device before picking thresholds, isolate the subject first (park/disable distractors), then re-test at production scene density.
 - **Diverging from a frozen reference:** Put overrides behind a single integer `#if` build flag in one tuning header (defaulting to the exact reference) so frozen host replays remain bit-exact without re-blessing captures.
@@ -151,21 +164,21 @@ Follow `docs/mosaico-cli.md` and `docs/project-gateway.md`. Use only `python3 mo
 - **No RTC battery & persistent storage across app switches:** Time survives soft reset, not power-off (provide `settimeofday` + NVS). Reuse Vibe Mode Wi-Fi/shared keys via `mosaico_shared_get()` (`sysmeta/shared`) and system prefs (`brightness`/`lang`/`timeout`/`haptics`) as **`u32`** read-only from `sysmeta/vibe_prefs`. Store small app-owned KV in the default **`nvs` partition (`0x200000`, 64 KB)** under a unique namespace (`≤ 15` chars) and keep `0x200000`/`0x10000` unchanged so data survives reboots and switching Ideas; put large saves/files on **SPI NAND (`/nand/<app>/`)**. **Never erase/format `sysmeta`** (it holds boot intent and ESP-Iris pairing). Also remember NVS survives every install — inspect saved state before debugging odd behavior. Full rules & C example: `references/storage-and-camera.md`.
 - **Noisy radios & dual-radio DMA:** Real Wi-Fi scans arrive 1.5–2.5 s apart (use ~10 s "lost" hysteresis and ~2 dB sort hysteresis). Wi-Fi + NimBLE simultaneously exhausts internal DMA — run only the active page's radio, start GSP before radios, place queues in PSRAM, and profile driver NVS costs before changing configuration.
 - **Shared I2C bus:** Short timeouts (20 ms) + 20 Hz polling beside touch can wedge I2C (`clear bus failed`); use BSP blocking transfers and avoid tight polling.
-- **CO5300 panel caps full-frame QSPI at ~25 fps** (460,800 B @ 40 MHz ≈ 23.5 ms > 16.7 ms TE). Raise `CONFIG_ESP_GSP_DIRTY_RECT_CAPACITY` (up to 32) *only* when measurements show the cap triggers full-frame fallback; otherwise more tiny rects can slow `draw_us`.
+- **CO5300 QSPI display constraints:** A 480×480 RGB565 full frame is 460,800 B (~23.0 ms raw wire time at 40 MHz 4-bit QSPI, ~43.4 fps theoretical bus ceiling; under 60 Hz `TE_SYNC` full-frame transfers, actual fps depends on TE pacing, compose buffers, DMA path, partial refresh, and CPU clock — typical full-frame apps measure ~20–30 fps, not a fixed ~25 fps hardware cap). Partial QSPI updates require `x` and `width` to be **4-pixel aligned** (handled by the official `app_display` `render_alignment = {.x_pixels = 4, .width_pixels = 4}`; preserve this if customizing the display path). Raise `CONFIG_ESP_GSP_DIRTY_RECT_CAPACITY` (up to 32) *only* when measurements show the cap triggers full-frame fallback; otherwise more tiny rects can slow `draw_us`.
 - **Lazy drivers log on first use, not boot** — search full capture. Log at least the first error on `(void)driver_call()`.
 
-## §8 Landing in a Standalone Repo & Cutting a Version
+## §8 Optional: Exporting a Standalone Repo & Cutting a Release
+
+Only run this section when the user asks to publish, open-source, or cut a standalone release repository (a local port running in `projects/<name>` does not require exporting a separate repo, CI, or tagging). For `mosaico.ai` packaging/upload, hand off to `mosaico-ideas-release`.
 
 1. **Export cleanly:** Use `git archive <ref> <path> | tar -x` (or `rsync -a --exclude 'build*/' --exclude 'managed_components/'` if untracked; snapshot to a tarball first). Carry over a `.gitignore` covering `build*/`, `managed_components/`, `sdkconfig`, `.gateway/`, `.codex-runs/`.
 2. **Prove self-containment outside the workspace:** Host builds do not run IDF. Copy the tree outside the workspace without `build/` and `managed_components/` (hide `~/.cache/esp-mosaico` via `HOME`/`XDG_CACHE_HOME` if testing tool resolvers), run a real device build, and compare `build/config/sdkconfig.h` and `build_components` in `project_description.json`. Explain any image-size delta.
-3. **Cut a version (`x.y.z`):**
-   - Record workspace, Utils, BSP and SDK revisions before building. Recheck them before packaging. Keep the source and firmware tied to the same commit.
+3. **Cut a version (`x.y.z`) when authorized:**
+   - Record workspace, Utils, BSP and SDK revisions before building and recheck them before packaging. Keep source and firmware tied to the same commit.
    - Bump `CONFIG_APP_PROJECT_VER` in `sdkconfig.defaults`, `project(<name> VERSION x.y.z)` in `CMakeLists.txt`, and `README` together. Regenerate `build/sdkconfig`, rebuild, and confirm `strings build/<name>.bin | grep -x x.y.z`.
-   - Re-run host tests (`ctest --output-junit --no-tests=error`), audits, and target build with IDF exported. Diff changed reference screenshots.
-   - Update reports/notices. Only when authorized, commit, tag and push (never `--force` or move a pushed tag; push follow-up fixes instead).
-   - Fresh-clone the tag outside the workspace and build **before** announcing. Compare size, sorted `sdkconfig.h`, `ui_apps.bin`, and baked assets (two `.bin` builds normally differ in ~67 bytes: timestamp, ELF SHA, image digest).
-4. **CI:** Run host configure/build/test with `--no-tests=error` (do not assert a fixed test count across OSes). Leave firmware out of CI unless an ESP32-S31-capable IDF image exists, and document why in the CI file.
-5. **Ideas delivery:** Follow `docs/mosaico-cli.md`. Package and validate offline. Upload only when authorized, and distinguish a draft from public release.
+   - Re-run existing host tests (if present), audits, and target build with IDF exported. Diff changed reference screenshots.
+   - Commit, tag, and push only when authorized (never `--force` or move a pushed tag). Fresh-clone the tag outside the workspace and verify the build before announcing.
+4. **CI & Ideas delivery:** When adding CI, run existing host tests with `--no-tests=error` and leave firmware out unless an ESP32-S31-capable IDF image is configured. For Ideas packaging/upload, use `mosaico-ideas-release` and `docs/mosaico-cli.md`.
 
 
 ## References

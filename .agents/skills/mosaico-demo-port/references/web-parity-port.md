@@ -1,11 +1,11 @@
-# Porting an approved web reference pixel for pixel (Cloudling / Weather Spirit, 2026-09-17)
+# Porting an approved web reference pixel for pixel
 
-The user rejected a first port that "looked like" the design ("表情好呆、好丑…背景层纹明显…垃圾"). What worked:
+When a first port that merely "looks like" the design is rejected (stiff expression, visible background banding), treat the page as an exact specification:
 
 ## Treat the page as the spec, layer by layer
-- Find the FINAL definition of every function: these pages are one strict-mode IIFE with many monkey-patch
-  versions (V5.x … V6.33); later assignments wrap earlier ones. Read state through an injected accessor:
-  `window.__clProbe=(e)=>eval(e)` placed before the IIFE's closing `})();` (cloudling `tools/web_capture.py`).
+- Find the FINAL definition of every function: these pages are often one strict-mode IIFE with many monkey-patch
+  layers; later assignments wrap earlier ones. Read state through an injected accessor:
+  `window.__appProbe=(e)=>eval(e)` placed before the IIFE's closing `})();` (e.g. `tools/web_capture.py`).
 - If the page has a layer capture kit (PortKit.image(layers)), port and prove one Canvas layer at a time (sky,
   luminaries, body, face, props, particles, chrome) with a host probe that renders the page's own state, then
   integrate. Per-layer MAE targets that were reached: face ≤ .5, body/sky ≤ .5, whole scene .4–.7.
@@ -13,10 +13,10 @@ The user rejected a first port that "looked like" the design ("表情好呆、�
   edits to the integration files (they report integration steps instead).
 
 ## Goldens can be mid-transition
-- Check how the goldens were captured before gating on them. Cloudling's were taken 0.85 s after each scene switch
-  in one page run: pose, sky and night chrome were transitional, the menu golden showed a card that hides live, and
-  ack_hold caught a CSS transition half way. Compare the pet/sky with settled states (fresh page, reset + scene +
-  step 12 s) and use goldens only for static chrome geometry.
+- Check how the goldens were captured before gating on them. In one reference port, goldens taken 0.85 s after each
+  scene switch caught pose, sky and night chrome mid-transition, the menu golden showed a card that hides live, and
+  hold-state captures caught a CSS transition half way. Compare animated layers against settled states (fresh page,
+  reset + scene + step 12 s) and use goldens only for static chrome geometry.
 - DOM panels reached by real input (Playwright touch/mouse at screen coordinates) give rects and computed styles;
   local captures use macOS fonts, so compare geometry and colour, not glyph shapes.
 
@@ -44,33 +44,32 @@ The user rejected a first port that "looked like" the design ("表情好呆、�
 ## Comparing timed or random behaviour with the page
 - **Step the ported model with a double dt.** A `float` 1/60 differs from the page's `1/60` by 7e-9, which is
   invisible in a still frame but moves the comparisons a play or reaction makes against stored deadlines
-  (`t > phaseUntil`) by a whole frame. In Cloudling that drifted one hop 4 px (canvas MAE 2.22 vs 0.40) and ended a
+  (`t > phaseUntil`) by a whole frame. In practice that drifted one hop 4 px (canvas MAE 2.22 vs 0.40) and ended a
   settle phase a frame early — it reads exactly like a port bug in the module, and the module was exact. The
-  module's own replay check used `cl_life_step_d(1.0/60)` and passed, so trust a disagreement between a per-frame
+  module's own replay check used `app_life_step_d(1.0/60)` and passed, so trust a disagreement between a per-frame
   replay check and a whole-scene comparison to be in the integration, not the module.
 - **Start the host from the page's own state.** A freshly loaded page has already run a few frames (t ≈ 0.08) and
-  drawn from its generators before `freeze(true)`, and `CloudPet.reset()` does not reset them. Read the capture
+  drawn from its generators before `freeze(true)`, and a page `reset()` may not reset them. Read the capture
   harness's init values (t, every seed, face, blink and glance schedule) before the reset script, hand them to the
   host probe (`WORLD_PROBE_INIT`, `WORLD_PROBE_RESET=1`), and only real differences remain.
-- Force the behaviour instead of waiting for it: expose the page's own test hook (`beginNotice630(kind, true)`) in
+- Force the behaviour instead of waiting for it: expose the page's own test hook (e.g. `beginNotice(kind, true)`) in
   the port and in the simulator console, then compare every case in seconds. Keep the real-time run too — it is
   what shows the schedule (first play at 16 s, ritual at 57 s) matches.
 
 ## Interaction coverage
-- The page may advertise its own gesture list (`CloudPet.gestureMatrix65()`); dump it and treat it as the checklist
-  of what has to work — pet zones, sky, cloud sea, sun and moon, self-play. Score and discovery key lists
-  (`T_SCORES`, `DISC`) give the same for reactions and memories.
-- Interactions that a later layer switches off need no port, but prove it from the source: Cloudling's V6.7
-  "weather mode" overrides `updateNeeds65` and nulls `X.request`, so hunger, feeding and the request system are
-  unreachable in the shipped page.
+- The page may advertise its own gesture list (e.g. `App.gestureMatrix()`); dump it and treat it as the checklist
+  of what has to work — character zones, sky, background, sun and moon, self-play. Score and discovery key lists
+  give the same for reactions and memories.
+- Interactions that a later layer switches off need no port, but prove it from the source: a later mode override
+  that replaces the update handler and nulls the request queue makes those interactions unreachable in the shipped page.
 
 ## The integration is a separate oracle from the modules
 - **A per-frame module check can pass while the app is wrong.** Module checks feed the ported model the page's own
   per-frame inputs (celestial position, acknowledgement phase, timers) and step it directly, so they cannot see the
   wiring. Add a whole-app replay of the same captures that drives ONLY the app's public entry points (one step
-  function, one pointer function) and lets the app compute those inputs itself. On Cloudling that check was green for
-  the modules and immediately found two real bugs: a float dt that moved timed boundaries by a frame, and an
-  acknowledgement clock the autonomy read one frame late because the UI state was stepped after the pet. Rule of thumb:
+  function, one pointer function) and lets the app compute those inputs itself. In a reference port that check was
+  green for the modules and immediately found two real bugs: a float dt that moved timed boundaries by a frame, and an
+  acknowledgement clock the autonomy read one frame late because the UI state was stepped after the model. Rule of thumb:
   when a module replay and a whole-scene comparison disagree, the bug is in the integration.
 - Ordering inside a frame is part of the port. The page advances `t` once and then runs its layers in wrapper order, so
   a value written by an earlier layer is visible to a later one in the SAME frame. If the port steps the UI after the
@@ -84,8 +83,8 @@ The user rejected a first port that "looked like" the design ("表情好呆、�
 
 ## Touch routing is part of parity: use the browser as the oracle
 - Dump `document.elementFromPoint(x, y)` over a grid in each UI state and compare it with the port's press target at
-  the same points (a console probe that presses, reads the target and releases far away so nothing activates). On
-  Cloudling this found a behavioural bug no walk had: a tap that closed the edge menu also hit the guardian card under
+  the same points (a console probe that presses, reads the target and releases far away so nothing activates). In
+  practice this found a behavioural bug no manual walk had: a tap that closed the edge menu also hit the card under
   it (the port closed the menu first, then routed with the card visible again). A press keeps the target it had at
   pointerdown.
 - Chrome hit-tests rounded shapes, and a point counts as its 1x1 pixel square: it is inside when that square touches
@@ -106,7 +105,7 @@ The user rejected a first port that "looked like" the design ("表情好呆、�
   draw call: the old copy kept drawing, the halo was doubled, and it looked like a gradient bug.
 
 ## The board is not the page: frame steps, uptime, shared generators
-- **Read the page's own frame loop.** Cloudling's tick was `dt = Math.min(.04, elapsed)`: the page's model never takes a
+- **Read the page's own frame loop.** If the page's tick caps `dt = Math.min(.04, elapsed)`, the page's model never takes a
   step over 40 ms. Cap the port's step the same way, then compare page and port at the board's frame steps (update(dt)
   driven directly in the frozen page vs a host probe, one sample per second, 5–30 minutes per scene). Short 60 Hz
   captures cannot show a model that only matches at 60 Hz.
@@ -119,6 +118,7 @@ The user rejected a first port that "looked like" the design ("表情好呆、�
   (lightning timer and rain beads, flake spawn and blinks), the port must draw from the same state object in the same
   order, not from per-module copies. A replay check that "re-synchronises" a generator every frame is a sign this is
   broken, and hides it; compare the generator state instead.
-- **Mirror the page's own test hooks exactly.** `CloudPet.step(s)` ran ceil(s·60) frames of s/ceil(s·60) seconds, not
-  round(s·60) frames of 1/60; a probe that approximates it produces start-dependent differences (a flake one frame off)
-  that look like port bugs. And give every page run its own browser context: the page keeps localStorage between loads.
+- **Mirror the page's own test hooks exactly.** If a harness `step(s)` runs `ceil(s*60)` frames of `s/ceil(s*60)`
+  seconds, do not approximate with `round(s*60)` frames of `1/60`; approximations produce start-dependent differences
+  (a particle one frame off) that look like port bugs. And give every page run its own browser context: the page keeps
+  localStorage between loads.

@@ -1,9 +1,8 @@
-# Apps whose frame is drawn region by region (Cloudling: 1.8 → 27 fps, same pixels)
+# Apps whose frame is drawn region by region (1.8 → 27 fps, same pixels)
 
-Cloudling (`demo/weather/projects/cloudling`, records in its `docs/device-perf-*`) draws from a Canvas callback
-that GSP hands several regions per frame. Everything paid per *call* instead of per *frame* is paid once per
-region. The fangya levers in SKILL.md still apply; this file holds what was specific to that shape, in the order
-the passes found it.
+A region-drawn Canvas app draws from a callback that GSP hands several regions per frame. Everything paid
+per *call* instead of per *frame* is paid once per region. The general levers in SKILL.md still apply; this
+file holds what was specific to that shape, in the order optimization passes uncovered it.
 
 ## Contents
 1. Per-call work that belongs to the frame
@@ -16,9 +15,9 @@ the passes found it.
 
 ## 1. Per-call work that belongs to the frame (1.8 → 6.5 fps)
 
-- **Anything a layer rebuilds on every call belongs to the frame.** The cloud's 825-vertex warp mesh was rebuilt
+- **Anything a layer rebuilds on every call belongs to the frame.** An 825-vertex warp mesh was rebuilt
   by the measure pass and by each region: ~34 ms a time, ~7 times a frame. Built once in the step
-  (`cl_world_t.body_mesh`) and passed in: 1.8 → 3.3 fps on its own. Guard it with a revision counter the step
+  (`world.body_mesh`) and passed in: 1.8 → 3.3 fps on its own. Guard it with a revision counter the step
   bumps, and fall back to the full path when the boxes do not belong to the world being drawn.
 - **Cull layers by a box the measure pass produces.** Measuring each layer separately (`measure_begin`/`end` per
   layer) gives an exact box per layer; a region skips every layer it does not touch. Exactness comes free because
@@ -67,7 +66,7 @@ Also in that pass:
 - **Dirty tracking needs a zero-tolerance oracle through the same frame path**, with every overlay opened,
   animated and closed. Hand-written overlay rects miss shadows and the frame an animation ends on. Generic rule:
   union the layer's measured box (now and last frame) whenever a rule fires or the box changes.
-- **A total check beats a sampled one when the domain is small**: `cl_ffloor`/`cl_fceil` against libm over every
+- **A total check beats a sampled one when the domain is small**: compare inline `fast_floorf`/`fast_ceilf` against libm over every
   finite float below 2^23 (2.5 G values, ~1 min on the host).
 - **A cache's negative control must land on the frame the probe writes.** "Rebuild every other frame" passed every
   gate because the probe's last frame was a rebuilt one; the opposite parity failed loudly. If a deliberate break
@@ -82,7 +81,7 @@ Also in that pass:
   cache keyed on them repainted the full sky every frame for dozens of frames. Count repaints per field on the
   host to find the driver; throttle transitional repaints, and never patch the old cache with the new input. Look
   for near-invisible layers that cost most of a repaint (fog at < 1 % opacity was 2/3 of the sky).
-- **When the user allows a look change, make it one switch** (`cl_quality.lite`): on for the board, off for host
+- **When the user allows a look change, make it one switch** (e.g. `quality.lite`): on for the board, off for host
   references; show a full-vs-lite diff per state and run the zero-tolerance gates in both modes.
 - **Exactness should not cost area.** When the coordinate origin must cover the whole shape, rasterise only the
   rows the region needs: advance the edge along the same float path through the rows above.
@@ -107,7 +106,7 @@ skipped) to split "raster walk" from "shading" and get the ceiling.
 - **Check the cadence before optimising the build (+19 % in one line).** Log the render task's time from the
   tick's hand-off to the next tick (`render_side`) next to the producer's build. If `render_side` is ~3 TE periods
   (~50 ms) while the build is shorter, composition waits for the 23.5 ms GRAM transfer and misses the next TE
-  edge: `drawbuf.te_compose_buffers = 2`. Keep one buffer only when the build is the longer side (fangya).
+  edge: `drawbuf.te_compose_buffers = 2`. Keep one buffer only when the build is the longer side.
 - **Count the render task's own copies.** vibe's `iris_screen_mirror` memcpys every presented partition into a
   460 KB shadow on the render task in case a screenshot is asked for. With a producer that keeps the published
   RGB565 plane, serve captures from that plane (copy, retry if a publish happened during the copy) and free the
@@ -115,13 +114,13 @@ skipped) to split "raster walk" from "shading" and get the ceiling.
 - **Measure a layer's box by what can paint, not by its geometry** (dirty −14 %, +6 %): a textured mesh with
   transparent margins has a box ~40 % larger than its painted pixels. Prove directly (paint the layer alone, every
   painted pixel inside the box) as well as with the stale-pixel gate — the gate alone missed a box 3 px too small.
-- **Borrowing from fangya (8 → 16.5 fps on the home screen):** the ROM `__floatdisf/__fixsfdi` wrap (+15 %),
+- **Cross-cutting wins (8 → 16.5 fps on the home screen):** the ROM `__floatdisf/__fixsfdi` wrap (+15 %),
   blocking hand-off instead of polling at the tick (+14 %), re-checking every split after a big speed-up (a
   two-core mesh cost 7 ms of waiting after romfix because the worker shared a core with the render task), and
   `(x * 32897) >> 23` for an exact integer `/255` (x ≤ 65152) — a `/255` divide ate the whole gain of integer
   bilinear.
 
-## 7. Vector fills (Cloudling round 10)
+## 7. Vector fills
 
 A 20 k-pixel gradient umbrella cost ~26 ms/frame. Profile *inside* the fill (rasterise / paint / stroke-coverage
 slots) before changing anything — two guesses (lroundf, a PSRAM accumulator) moved nothing. What paid, exactly:

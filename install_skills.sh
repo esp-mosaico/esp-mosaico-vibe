@@ -15,23 +15,33 @@ CORE_SKILLS=(
 ICON_SKILLS=(
   "mosaico-idea-icons"
 )
+LEGACY_SKILLS=(
+  "mosaico-idea-review-release"
+)
 
-MODE="all"
+MODE="vibe"
 USE_COPY=0
 DRY_RUN=0
 FORCE=0
+UPDATE=0
+CHECK_ONLY=0
 CODEX_LEGACY=0
 
 usage() {
   cat <<'EOF'
 Usage: ./install_skills.sh [options]
 
+Install, check, or update the optional Vibe application skills for repositories
+opened outside the workspace (default: 5 skills including mosaico-idea-icons).
+
 Options:
-  --core-only     Install the 4 core Vibe skills (review, ideas-release, demo-port, frame-perf)
-  --vibe-only     Install the 5 Vibe Idea skills (core 4 + mosaico-idea-icons)
+  --core-only     Select the 4 core application skills (review, ideas-release, demo-port, frame-perf)
+  --vibe-only     Select all 5 optional application skills (same as default; kept for compatibility)
+  --check         Inspect installed skill status without modifying files (exit 1 if changes needed)
+  --update        Update outdated or legacy installations while preserving locally modified skills
   --copy          Copy into client skill directories instead of symlinking from ~/.agents/skills
   --codex-legacy  Also link/copy into ~/.codex/skills (for older Codex builds that ignore ~/.agents/skills)
-  --force         Overwrite existing skill entries of the same name
+  --force         Overwrite existing skill entries including locally modified ones
   --dry-run       Print planned actions without modifying files
   -h, --help      Show this help
 EOF
@@ -41,6 +51,8 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --core-only) MODE="core" ;;
     --vibe-only) MODE="vibe" ;;
+    --check) CHECK_ONLY=1 ;;
+    --update) UPDATE=1 ;;
     --copy) USE_COPY=1 ;;
     --codex-legacy) CODEX_LEGACY=1 ;;
     --force) FORCE=1 ;;
@@ -56,8 +68,20 @@ if [[ $CODEX_LEGACY -eq 1 ]]; then
 fi
 
 SELECTED=("${CORE_SKILLS[@]}")
-if [[ "$MODE" == "vibe" || "$MODE" == "all" ]]; then
+if [[ "$MODE" == "vibe" ]]; then
   SELECTED+=("${ICON_SKILLS[@]}")
+fi
+
+PYTHON_BIN=""
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN="python3"
+elif command -v python >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+fi
+
+SOURCE_COMMIT="unknown"
+if command -v git >/dev/null 2>&1 && [[ -e "$SCRIPT_DIR/.git" ]]; then
+  SOURCE_COMMIT="$(git -C "$SCRIPT_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 fi
 
 run() {
@@ -70,6 +94,75 @@ run() {
   fi
 }
 
+dir_hash() {
+  local target="$1"
+  if [[ -z "$PYTHON_BIN" ]]; then
+    echo ""
+    return
+  fi
+  "$PYTHON_BIN" - "$target" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+if not root.is_dir():
+    sys.exit(0)
+skip = {".mosaico-source-root", ".mosaico-install.json"}
+entries = []
+for p in sorted(root.rglob("*")):
+    if not p.is_file():
+        continue
+    rel = p.relative_to(root)
+    if "__pycache__" in rel.parts or p.suffix == ".pyc" or p.name in skip:
+        continue
+    entries.append((rel.as_posix(), hashlib.sha256(p.read_bytes()).hexdigest()))
+print(hashlib.sha256(json.dumps(entries, separators=(",", ":")).encode()).hexdigest())
+PY
+}
+
+recorded_hash() {
+  local manifest="$1/.mosaico-install.json"
+  if [[ -z "$PYTHON_BIN" || ! -f "$manifest" ]]; then
+    echo ""
+    return
+  fi
+  "$PYTHON_BIN" - "$manifest" <<'PY'
+import json, sys
+from pathlib import Path
+try:
+    data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    print(data.get("content_hash", ""))
+except Exception:
+    print("")
+PY
+}
+
+# Returns one of: not-installed | up-to-date | outdated | modified | legacy
+classify_installed() {
+  local src="$1" dst="$2"
+  if [[ ! -e "$dst" && ! -L "$dst" ]]; then
+    echo "not-installed"
+    return
+  fi
+  local src_h cur_h rec_h
+  src_h="$(dir_hash "$src")"
+  cur_h="$(dir_hash "$dst")"
+  if [[ -n "$src_h" && "$cur_h" == "$src_h" ]]; then
+    echo "up-to-date"
+    return
+  fi
+  rec_h="$(recorded_hash "$dst")"
+  if [[ -n "$rec_h" ]]; then
+    if [[ "$cur_h" == "$rec_h" ]]; then
+      echo "outdated"
+    else
+      echo "modified"
+    fi
+  else
+    echo "legacy"
+  fi
+}
+
 record_source() {
   local source_root="$SCRIPT_DIR"
   # Windows Python needs a native path when the installer runs under Git Bash.
@@ -79,13 +172,61 @@ record_source() {
   printf '%s\n' "$source_root" > "$1/.mosaico-source-root"
 }
 
-copy_skill() {
-  local name="$1" dst="$2"
-  run cp -R "$SRC_DIR/$name" "$dst"
-  if [[ "$name" == "mosaico-idea-review" || "$name" == "mosaico-ideas-release" ]]; then
-    run record_source "$dst"
+write_manifest() {
+  local name="$1" dst="$2" mode="$3" hash_val="$4"
+  if [[ $DRY_RUN -eq 1 ]]; then
+    printf '[dry-run] write manifest %q\n' "$dst/.mosaico-install.json"
+    return
+  fi
+  if [[ -n "$PYTHON_BIN" ]]; then
+    "$PYTHON_BIN" - "$dst/.mosaico-install.json" "$name" "$SOURCE_COMMIT" "$hash_val" "$mode" <<'PY'
+import json, sys
+from pathlib import Path
+Path(sys.argv[1]).write_text(
+    json.dumps(
+        {
+            "skill": sys.argv[2],
+            "source_commit": sys.argv[3],
+            "content_hash": sys.argv[4],
+            "install_mode": sys.argv[5],
+        },
+        indent=2,
+    ) + "\n",
+    encoding="utf-8",
+)
+PY
   fi
 }
+
+copy_skill() {
+  local name="$1" dst="$2" mode="$3"
+  local src_h
+  src_h="$(dir_hash "$SRC_DIR/$name")"
+  run cp -R "$SRC_DIR/$name" "$dst"
+  if [[ "$name" == "mosaico-ideas-release" ]]; then
+    run record_source "$dst"
+  fi
+  write_manifest "$name" "$dst" "$mode" "$src_h"
+}
+
+check_legacy_skills() {
+  local found=0
+  local root legacy path
+  for legacy in "${LEGACY_SKILLS[@]}"; do
+    for root in "$MASTER_DIR" "${LINK_TARGETS[@]}"; do
+      path="$root/$legacy"
+      if [[ -e "$path" || -L "$path" ]]; then
+        echo "LEGACY: deprecated skill present at $path (superseded by mosaico-idea-review + mosaico-ideas-release; remove it to avoid stale workflow conflicts)"
+        found=1
+      fi
+    done
+  done
+  return "$found"
+}
+
+UPDATED_COUNT=0
+SKIPPED_OUTDATED=0
+SKIPPED_MODIFIED=0
 
 install_master() {
   local name="$1"
@@ -95,33 +236,112 @@ install_master() {
     echo "ERROR: missing $src/SKILL.md" >&2
     exit 1
   fi
-  run mkdir -p "$MASTER_DIR"
-  if [[ -e "$dst" || -L "$dst" ]]; then
-    if [[ $FORCE -eq 0 ]]; then
-      echo "SKIP master (exists): $dst"
-      return
-    fi
-    run rm -rf "$dst"
+  local state
+  state="$(classify_installed "$src" "$dst")"
+  if [[ $CHECK_ONLY -eq 1 ]]; then
+    printf 'CHECK master %-24s %s (%s)\n' "$name" "$state" "$dst"
+    [[ "$state" == "up-to-date" ]] && return 0 || return 1
   fi
-  copy_skill "$name" "$dst"
-  echo "OK master: $dst"
+  run mkdir -p "$MASTER_DIR"
+  case "$state" in
+    not-installed)
+      copy_skill "$name" "$dst" "copy"
+      UPDATED_COUNT=$((UPDATED_COUNT + 1))
+      echo "OK master (installed): $dst"
+      ;;
+    up-to-date)
+      if [[ $FORCE -eq 1 ]]; then
+        run rm -rf "$dst"
+        copy_skill "$name" "$dst" "copy"
+        UPDATED_COUNT=$((UPDATED_COUNT + 1))
+        echo "OK master (reinstalled): $dst"
+      else
+        echo "UP-TO-DATE master: $dst"
+      fi
+      ;;
+    outdated|legacy)
+      if [[ $FORCE -eq 1 || $UPDATE -eq 1 ]]; then
+        run rm -rf "$dst"
+        copy_skill "$name" "$dst" "copy"
+        UPDATED_COUNT=$((UPDATED_COUNT + 1))
+        echo "OK master (updated from $state): $dst"
+      else
+        SKIPPED_OUTDATED=$((SKIPPED_OUTDATED + 1))
+        echo "OUTDATED master ($state): $dst (re-run with --update to upgrade)"
+      fi
+      ;;
+    modified)
+      if [[ $FORCE -eq 1 ]]; then
+        run rm -rf "$dst"
+        copy_skill "$name" "$dst" "copy"
+        UPDATED_COUNT=$((UPDATED_COUNT + 1))
+        echo "OK master (overwrote local edits): $dst"
+      else
+        SKIPPED_MODIFIED=$((SKIPPED_MODIFIED + 1))
+        echo "MODIFIED master (kept local edits): $dst (pass --force to overwrite)"
+      fi
+      ;;
+  esac
 }
 
 attach_target() {
   local target_root="$1"
   local name="$2"
+  local src="$SRC_DIR/$name"
   local master="$MASTER_DIR/$name"
   local dst="$target_root/$name"
+
+  if [[ $CHECK_ONLY -eq 1 ]]; then
+    if [[ $USE_COPY -eq 0 && -L "$dst" ]]; then
+      local link_target
+      link_target="$(readlink "$dst")"
+      if [[ "$link_target" == "$master" ]]; then
+        printf 'CHECK target %-24s up-to-date (%s -> %s)\n' "$name" "$dst" "$master"
+        return 0
+      fi
+      printf 'CHECK target %-24s outdated-link (%s -> %s)\n' "$name" "$dst" "$link_target"
+      return 1
+    fi
+    local state
+    state="$(classify_installed "$src" "$dst")"
+    printf 'CHECK target %-24s %s (%s)\n' "$name" "$state" "$dst"
+    [[ "$state" == "up-to-date" ]] && return 0 || return 1
+  fi
+
   run mkdir -p "$target_root"
   if [[ -e "$dst" || -L "$dst" ]]; then
-    if [[ $FORCE -eq 0 ]]; then
-      echo "SKIP target (exists): $dst"
+    if [[ $USE_COPY -eq 0 && -L "$dst" && "$(readlink "$dst")" == "$master" && $FORCE -eq 0 ]]; then
+      echo "UP-TO-DATE link: $dst -> $master"
       return
     fi
+    local state
+    state="$(classify_installed "$src" "$dst")"
+    case "$state" in
+      up-to-date)
+        if [[ $FORCE -eq 0 ]]; then
+          echo "UP-TO-DATE target: $dst"
+          return
+        fi
+        ;;
+      outdated|legacy)
+        if [[ $FORCE -eq 0 && $UPDATE -eq 0 ]]; then
+          SKIPPED_OUTDATED=$((SKIPPED_OUTDATED + 1))
+          echo "OUTDATED target ($state): $dst (re-run with --update to upgrade)"
+          return
+        fi
+        ;;
+      modified)
+        if [[ $FORCE -eq 0 ]]; then
+          SKIPPED_MODIFIED=$((SKIPPED_MODIFIED + 1))
+          echo "MODIFIED target (kept local edits): $dst (pass --force to overwrite)"
+          return
+        fi
+        ;;
+    esac
     run rm -rf "$dst"
   fi
   if [[ $USE_COPY -eq 1 ]]; then
-    copy_skill "$name" "$dst"
+    copy_skill "$name" "$dst" "copy"
     echo "OK copy: $dst"
   else
     run ln -s "$master" "$dst"
@@ -133,11 +353,30 @@ for name in "${SELECTED[@]}"; do
   [[ -f "$SRC_DIR/$name/SKILL.md" ]] || { echo "Missing Skill: $name" >&2; exit 1; }
 done
 
+CHECK_RC=0
 for name in "${SELECTED[@]}"; do
-  install_master "$name"
-  for target in "${LINK_TARGETS[@]}"; do
-    attach_target "$target" "$name"
-  done
+  if [[ $CHECK_ONLY -eq 1 ]]; then
+    install_master "$name" || CHECK_RC=1
+    for target in "${LINK_TARGETS[@]}"; do
+      attach_target "$target" "$name" || CHECK_RC=1
+    done
+  else
+    install_master "$name"
+    for target in "${LINK_TARGETS[@]}"; do
+      attach_target "$target" "$name"
+    done
+  fi
 done
 
-echo "Done (${#SELECTED[@]} skill(s)). Start a new session in Antigravity / Claude Code / Codex / Cursor to pick them up."
+LEGACY_FOUND=0
+check_legacy_skills || LEGACY_FOUND=1
+
+if [[ $CHECK_ONLY -eq 1 ]]; then
+  if [[ $CHECK_RC -ne 0 || $LEGACY_FOUND -ne 0 ]]; then
+    exit 1
+  fi
+  echo "All ${#SELECTED[@]} skill(s) up to date."
+  exit 0
+fi
+
+echo "Done (${#SELECTED[@]} skill(s); updated=${UPDATED_COUNT}, outdated_skipped=${SKIPPED_OUTDATED}, modified_kept=${SKIPPED_MODIFIED}). Start a new session in Antigravity / Claude Code / Codex / Cursor to pick them up."

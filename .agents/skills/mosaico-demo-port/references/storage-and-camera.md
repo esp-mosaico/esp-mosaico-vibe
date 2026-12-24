@@ -91,11 +91,11 @@ Report failures to the user and retain access to Vibe Mode for recovery.
    failed once PSRAM had fragmented (largest block 196,608 B). Take it at first use and keep it.
 3. **Write on a worker task** (fopen/fwrite/fclose, then `stat` the size), ~0.55 s per photo on the NAND.
 4. **Report through the state owner.** The device→app queue has a single producer (the board task), so the worker
-   stores `{status, serial}` and the board task polls it (`fy_photo_poll_result`) and posts the UX feedback.
+   stores `{status, serial}` and the board task polls it (`app_photo_poll_result`) and posts the UX feedback.
 5. **Readout for testing** over ESP-Iris RPC 0x1001 method 3 (`tools/pull_photo.py`): the handler runs on a 4 KB
    service task with ≤ 1024-byte bodies, so it only copies a chunk of the prepared buffer; the tool pulls chunks,
-   reassembles, and checks the colours against a screenshot. Keep at most one photo in PSRAM (fangya keeps the
-   last shot; Cloudling frees it once it has been read).
+   reassembles, and checks the colours against a screenshot. Keep at most one photo in PSRAM (either retain only
+   the latest shot, or free it once it has been read).
 
 ## UI truth
 
@@ -103,5 +103,5 @@ Report failures to the user and retain access to Vibe Mode for recovery.
   been captured while the element was hidden, so it was fully transparent, and an invisible control showed a fake
   "照片已保存". Check every baked control's alpha coverage (an all-zero stamp is a bug), and let success messages
   come only from the device's result.
-- Photo UI is part of the frozen-reference story: the flash overlay is stripped from the v34/v35 compositor
-  comparisons (like the UX overlay), and the new states have their own tests.
+- Photo UI is part of the frozen-reference story: strip the flash overlay from frozen compositor comparisons
+  (like the UX overlay), and cover the new states with their own tests.

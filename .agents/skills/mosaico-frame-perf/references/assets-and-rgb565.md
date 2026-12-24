@@ -15,8 +15,8 @@ reduction runs in the hottest loops). Distilled from ESP32-S31 asset and RGB565 
 
 With XIP_FROM_PSRAM the whole app image (code, rodata, embedded blobs) is copied into PSRAM at boot. Every
 embedded byte is a byte of PSRAM, and PSRAM is also where the frame planes, the two-core workspaces and every
-transient buffer live. A starved PSRAM does not fail loudly: fangya's two-core face workspace (267 KB) stopped
-fitting, the app fell back to one core, and busy scenes lost 18 %.
+transient buffer live. A starved PSRAM does not fail loudly: when a two-core workspace (267 KB) stops
+fitting, the app silently falls back to one core and busy scenes lose ~18 %.
 
 Audit, in this order, whenever `psram free` at boot drops below ~1 MB:
 - **Embedded assets nothing reads.** A 460 KB static backdrop was linked in and copied to PSRAM although the app
@@ -28,7 +28,7 @@ Audit, in this order, whenever `psram free` at boot drops below ~1 MB:
 - **Transient copies.** A 460 KB copy of the world plane for the photo tool: encode straight from the plane (§3).
 - **Duplicate display buffers** (a screen-mirror shadow, a second compose buffer): see pipeline.md §7.
 
-fangya after the audit: app image 11.89 → 9.77 MB, PSRAM free 75 KB → 1.25–1.48 MB, frame rate unchanged.
+Measured audit result on a reference canvas app: app image 11.89 → 9.77 MB, PSRAM free 75 KB → 1.25–1.48 MB, frame rate unchanged.
 Log `psram free` and `largest` next to each other at boot and after the first scene change: a big free total
 with a small largest block still fails large allocations (PSRAM fragments at run time).
 
@@ -37,11 +37,11 @@ with a small largest block still fails large allocations (PSRAM fragments at run
 The S31 has a hardware JPEG codec (`esp_driver_jpeg`). A 480×480 q90 4:4:4 photo decodes in ~14 ms. Use it for
 **immutable photographic assets decoded rarely** (boot, a scene change), never per frame.
 
-Measure the product difference before proposing it, on the final RGB565 output (not on RGB888): fangya's sky at
-four times of day moved by mean 0.52/255, max one RGB565 level, 22 % of pixels by a level, no visible blocks
-(`reports/v39/sky_jpeg_compare_q90_444.png`). This is a look change: the user decides.
+Measure the product difference before proposing it, on the final RGB565 output (not on RGB888): a sky asset at
+four times of day moved by mean 0.52/255, max one RGB565 level, 22 % of pixels by a level, no visible blocks.
+This is a look change: the user decides.
 
-**Two decoder surprises (IDF master, 2026-09, both measured on the board):**
+**Two decoder surprises (both measured on the board):**
 1. **The RGB output is BT.601 *limited* range** (16–235), whatever `conv_std` suggests. JPEG/JFIF is full range,
    so the photo came out 3–5 levels too bright (dusk mean 146.8/134.3/140.1 vs 142.0/131.1/136.5; the
    limited-range formula predicted the board's numbers). Ask for `JPEG_DECODE_OUT_FORMAT_YUV444` and convert
@@ -51,10 +51,10 @@ four times of day moved by mean 0.52/255, max one RGB565 level, 22 % of pixels b
 
 Build-in checks that caught both: the bake records each decoded photo's mean per channel; the board logs its own
 mean next to the bake's after every first decode (a swapped channel or range error shows as a difference of
-several levels; correct is ≤ 0.1). Template: fangya `integration/play/fy_sky_jpeg.c` + `tools/bake_sky_jpeg39.py`.
+several levels; correct is ≤ 0.1).
 
 Integration that kept every host gate valid:
-- The stage reads base rows through a source interface (`fy_stage_sky_source_t {need(mask), row(base,y,out)}`);
+- The stage reads base rows through a source interface (`stage_sky_source_t {need(mask), row(base,y,out)}`);
   `need()` runs before a rebuild's first row, decodes what that rebuild reads and **frees what it does not**, so
   one photo (~0.7 MB RGB888) is resident outside a scene change.
 - The host keeps the original raw assets; a host test hands the stage a source that returns the blob's own rows,
@@ -80,27 +80,27 @@ Integration that kept every host gate valid:
 
 Truncating an 8-bit gradient to RGB565 shows as layer lines ("层纹") on the CO5300. What worked:
 
-- **A 64×64 blue-noise threshold matrix** (void-and-cluster, deterministic seed; fangya
-  `tools/bake_bluenoise34.py`, Cloudling `tools/bake_bluenoise.py`). An 8×8 or 4×4 Bayer matrix removes the lines
+- **A 64×64 blue-noise threshold matrix** (void-and-cluster, deterministic seed, e.g. `tools/bake_bluenoise.py`).
+  An 8×8 or 4×4 Bayer matrix removes the lines
   but reads as a regular crosshatch on this panel; blue noise removed both (board: periodic energy in a smooth patch
   197 M → 8.9 M, 22×).
 - **Dither everything that becomes RGB565 from a gradient**: the live sky, the dimmed world behind a menu, full-page
   art. Keep the exact reduction for text, small stamps and the character (dither on antialiased edges only adds
   noise, and those have frozen references).
-- **Static RGB565 assets baked on the host: Floyd–Steinberg** error diffusion at bake time (fangya
-  `tools/dither_background34.py`: 989 → 1175 colours, the truncation's −0.16 bias gone).
+- **Static RGB565 assets baked on the host: Floyd–Steinberg** error diffusion at bake time (e.g.
+  `tools/dither_background.py`: 989 → 1175 colours, the truncation's −0.16 bias gone).
 - **Cheap forms.** "Add a scaled threshold, then truncate" costs a multiply-add per channel; the straightforward
   "multiply, divide by 255, compare" doubled a full-page draw (4.73 → 7.53 ms). With the add form and the exact
   shift identity for `/255` it was 5.66 ms. Exact identities (checked over every operand):
   `(v + 1 + (v >> 8)) >> 8 == v / 255` for v ≤ 65534; `(x * 32897) >> 23 == x / 255` for x ≤ 66298.
   A dimming blend `(c·a + d·(255−a) + 127) / 255` becomes a dither by replacing the rounding constant 127 with the
-  pixel's threshold n from the matrix (fangya `dim_n`): with n = 127 it is bit-identical to the old dim (all 65,536 inputs), and it moves at most
+  pixel's threshold n from the matrix (e.g. `dim_n`): with n = 127 it is bit-identical to the old dim (all 65,536 inputs), and it moves at most
   one level anywhere in the range.
-  Cloudling, same boot: Bayer 26.25 fps, blue noise through per-row pointer arrays into the per-level rounding
+  Same-boot comparison on a region-drawn app: Bayer 26.25 fps, blue noise through per-row pointer arrays into the per-level rounding
   tables 25.72, arithmetic div255 rounding 24.83; a RAM copy of the threshold table changed nothing. Keep an RPC
   switch between forms for the A/B.
 - **Frozen references keep the old reduction.** Put the dither behind a stage switch
-  (`fy_stage_set_sky_dither(false)`) so frozen compositor comparisons render truncation; re-baseline the product's
+  (`stage_set_sky_dither(false)`) so frozen compositor comparisons render truncation; re-baseline the product's
   own references only by the user's decision, with before/after crops and the max/mean level change.
 
 ## 5. Proving a dither and measuring banding

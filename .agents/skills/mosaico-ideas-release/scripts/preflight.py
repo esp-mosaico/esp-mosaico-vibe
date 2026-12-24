@@ -7,11 +7,67 @@ import importlib.metadata as md
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
 SKILL = Path(__file__).resolve().parents[1]
 import ideas_release_tool as release
+
+
+def _parse_version_tuple(raw: str) -> tuple[int, ...]:
+    nums = [int(part) for part in re.findall(r"\d+", raw.split("+", 1)[0].split("-", 1)[0])]
+    if not nums:
+        raise ValueError(f"Unparseable version: {raw!r}")
+    return tuple(nums)
+
+
+def _compare_versions(actual: tuple[int, ...], bound: tuple[int, ...]) -> int:
+    width = max(len(actual), len(bound))
+    a = actual + (0,) * (width - len(actual))
+    b = bound + (0,) * (width - len(bound))
+    return (a > b) - (a < b)
+
+
+def requirement_satisfied(definition: str, packages: dict[str, str]) -> tuple[str, str, bool]:
+    """Check a PEP 440 requirement using packaging when available, or stdlib fallback."""
+    norm = {re.sub(r"[-_.]+", "-", k).lower(): v for k, v in packages.items()}
+    try:
+        from packaging.requirements import Requirement
+        dep = Requirement(definition)
+        key = re.sub(r"[-_.]+", "-", dep.name).lower()
+        found = norm.get(key)
+        return dep.name, found or "<missing>", bool(found and found in dep.specifier)
+    except ImportError:
+        pass
+    m = re.match(r"^\s*([A-Za-z0-9_.-]+)\s*(.*)$", definition)
+    if not m:
+        raise ValueError(f"Invalid requirement: {definition!r}")
+    name, spec = m.group(1), m.group(2).strip()
+    key = re.sub(r"[-_.]+", "-", name).lower()
+    found = norm.get(key)
+    if not found:
+        return name, "<missing>", False
+    if not spec:
+        return name, found, True
+    actual = _parse_version_tuple(found)
+    for clause in (c.strip() for c in spec.split(",") if c.strip()):
+        cm = re.match(r"^(==|!=|>=|<=|>|<)\s*([0-9A-Za-z._+-]+)$", clause)
+        if not cm:
+            raise ValueError(f"Unsupported version specifier {clause!r} in {definition!r}")
+        op, rhs = cm.group(1), _parse_version_tuple(cm.group(2))
+        cmp = _compare_versions(actual, rhs)
+        ok = (
+            (op == "==" and cmp == 0)
+            or (op == "!=" and cmp != 0)
+            or (op == ">=" and cmp >= 0)
+            or (op == "<=" and cmp <= 0)
+            or (op == ">" and cmp > 0)
+            or (op == "<" and cmp < 0)
+        )
+        if not ok:
+            return name, found, False
+    return name, found, True
 
 
 def sha(path):
@@ -107,11 +163,10 @@ def check(args):
             cmd.append("python")
         cmd += ["-B", str(Path(__file__).resolve()), "--probe", args.display]
         packages = json.loads(run(cmd, env=env))
-        from packaging.requirements import Requirement
         for definition in release.UV_DEPS:
-            dep = Requirement(definition)
-            if packages[dep.name] not in dep.specifier:
-                errors.append(f"Release environment requires {dep}, found {packages[dep.name]}")
+            _, found, satisfied = requirement_satisfied(definition, packages)
+            if not satisfied:
+                errors.append(f"Release environment requires {definition}, found {found}")
         data["packaging"] = packages
     except (ImportError, SystemExit, OSError, ValueError, subprocess.TimeoutExpired) as exc:
         errors.append(f"uv/packaging ({args.display}): {exc}")
