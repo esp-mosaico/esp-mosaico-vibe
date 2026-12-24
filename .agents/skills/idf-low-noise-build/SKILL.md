@@ -1,6 +1,6 @@
 ---
 name: idf-low-noise-build
-description: Run low-noise ESP-IDF builds while preserving complete logs and extracting bounded compiler, linker, CMake, Ninja, and partition-size diagnostics. Use for idf.py build requests, ESP-IDF compilation failures, warning summaries, build artifact verification, or targeted inspection of stored build logs. Do not use for fresh ESP-IDF installation, flashing, serial monitoring, OTA, or device recovery.
+description: Run low-noise ESP-IDF builds while preserving complete logs and extracting bounded compiler, linker, CMake, Ninja, and partition-size diagnostics. Use for 编译固件、构建失败、打测试固件, idf.py build requests, ESP-IDF compilation failures, warning summaries, build artifact verification, or targeted inspection of stored build logs. Do not use for fresh ESP-IDF installation, flashing, serial monitoring, OTA, or device recovery.
 ---
 
 # IDF Low-Noise Build

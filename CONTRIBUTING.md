@@ -46,3 +46,16 @@ python mosaico.py project init review_probe --dry-run
 Run the relevant workspace integration tests for CLI changes. For UI or firmware
 changes, record simulated behavior, build and authorized device checks separately.
 Report any untested hardware. Keep the English and Chinese guides aligned.
+
+## Exercise task routing
+
+Use [routing cases](tests/skills/routing.yaml) for bilingual agent evaluations.
+For each prompt, compare the selected primary and supporting routes, guide and
+stopping point with the expected outcome. Record the client, model, revision,
+unavailable dependencies and any unintended actions. Use simulated devices and
+accounts for these exercises. Do not write to a board or service.
+
+The offline tests check route names, description coverage, catalog membership
+and document links. They cannot prove how a particular model selects a skill.
+Choose the user's language for responses. Maintain a single skill per capability
+and provide paired English and Chinese workspace guides.

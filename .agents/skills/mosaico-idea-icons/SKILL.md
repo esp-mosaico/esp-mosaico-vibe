@@ -1,6 +1,8 @@
 ---
 name: mosaico-idea-icons
-description: "为 ESP-Mosaico 的 Idea/App 创建或扩展统一的启动器图标：深灰圆角底、白色主体、单一强调色，交付可编辑 SVG 和小屏 PNG。用于新 Idea 图标、统一已有图标及批量导出；不用于主页点阵角色、商标或通用网页图标库。"
+description: >
+  Create or adapt Mosaico launcher icons (应用图标、启动器图标、批量导出).
+  Export editable SVG and small PNGs. Excludes web covers, logos and in-app animations.
 ---
 
 # Mosaico Idea 图标

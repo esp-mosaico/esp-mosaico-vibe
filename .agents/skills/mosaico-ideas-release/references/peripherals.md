@@ -1,49 +1,38 @@
-# 外设迁移核对
+# Peripheral evidence
 
-## 判断范围
+Compare the active board, slot, compile options and driver calls. Trace each
+input and output independently. Include local patches and any approved remapping.
+If behavior is unchanged, record the reasoning with `--unchanged`. Otherwise
+store these UTF-8 JSON inputs outside the source repository. The values below
+are illustrative. Use unique case IDs and identical units for comparisons.
 
-以实际生效的编译选项、板型和调用为准。先找出原项目使用的外设及方向，再看本次差异。沿用相同的有效配置、映射及调用，或完全没有相关硬件路径时，用 `--unchanged` 简述核对了哪些证据。仅凭应用文件没改、BSP 版本相同、没有搜到 GPIO 常量或编译成功，都不足以跳过。新加或改动的设备入口也要核对，新增行为以明确的产品约定为基线。
-
-## 迁移项目
-
-1. **确定来源。** 从源项目的实际组件解析路径、配置和版本记录查明依赖，纳入影响行为的本地改动。目标使用开工锁的 BSP 和交付仓库内的适配层。若为原位复验，区分上轮交付行为和原始产品预期，已知缺陷不能直接当作预期。缺少原始证据时明确记录缺口，查板级定义、规格或已有测试，不从目标结果反推期望。
-2. **只比较用到的接口。** 对两份实际文件可运行 `git diff --no-index -- "$SOURCE_FILE" "$TARGET_FILE"`。退出码 1 表示文件有差异，逐项追踪，其他非零值检查命令错误。关注配置覆盖顺序、条件编译、模块标识、引脚表、总线及地址、方向、有效电平、复用冲突、默认值、时序单位和资源释放。特别检查缺项时返回原值、默认通道、空实现或静默降级的分支。
-3. **按功能和位置取证。** 从用户动作追到驱动真正使用的参数和结果。覆盖实际支持的板型、位置、方向或工作模式，避免枚举不支持的组合。按键与反馈灯、音频采集与播放、传感器读取与执行器输出、通信收与发分别核对。检查初始化、运行时更新、断开重连等实际受影响的阶段。只记录与本次差异相关的项。
-4. **修复与回归。** 优先使用目标已有的板级接口。缺失时依据硬件资料在交付副本的适配层修复，限定适用配置并保留已有正确映射。避免改动官方仓库、上游锁或其他硬件路径。复用原测试，或在工作区用实际驱动和板级代码配合最小测试替身，记录最终传给底层接口的值。对比原实现和迁移实现，覆盖变化分支与至少一个适用的未变对照。不能把期望值写在替身中直接返回。测试失败先修复，不得改为跳过。无需为此额外构建完整固件。
-5. **实机边界。** 实际亮度、音质、电平、机械动作等需要设备确认。只在用户授权范围内检查，默认不刷机。写清接线位置、触发动作与预期结果。用户授权的硬件变更应分别记录原值、目标值和原因，采用双方可比的业务行为作为预期。
-
-## 脚本输入
-
-三个输入均放在交付仓库外，用 UTF-8 JSON。用例标识用“位置/功能/条件”等短语，必须唯一。期望和结果使用相同单位、格式和单行字符串。脚本比较提交的值，不解析任意驱动源码，也不运行 JSON 中的命令。下面是虚构示例，路径、功能和数值均按实际项目填写。
-
-**BASELINE** 在改动前根据源代码、板级资料或原测试生成。源 BSP 不适用时记录实际配置来源。
+BASELINE records source expectations before migration:
 
 ```json
-{
-  "bsp": "源板级库提交及实际板型，相关编译选项",
-  "cases": {
-    "接口A/传感器读取": {"source": "board.c 的 sensor_bus 和读取入口", "expected": "bus=1 addr=0x48"},
-    "接口A/状态输出": {"source": "board.c 的 status_output 和输出入口", "expected": "channel=2 active=low"}
-  }
-}
+{"bsp":"source revision, board and options","cases":{
+  "left/read":{"source":"board.c sensor init","expected":"bus=1 addr=0x48"},
+  "left/output":{"source":"board.c status output","expected":"channel=2 active=low"}
+}}
 ```
 
-**RESULTS** 根据目标生效路径独立填写，列出相关 BSP 差异和修复。目标硬件布局经明确批准更改时，保留真实的物理映射差异，比较相同语义的行为。每个用例有主机观测值，或者有 `pending` 写明不能在主机运行的原因和验证动作。
+RESULTS records actual target routing. For each case supply a host observation
+or explain what remains pending:
 
 ```json
-{
-  "diff": "目标库沿用传感器总线，输出通道改由板型配置读取，已核对默认分支",
-  "cases": {
-    "接口A/传感器读取": {"target": "sensor.c 的打开参数", "actual": "bus=1 addr=0x48"},
-    "接口A/状态输出": {"target": "output.c 的通道和极性配置", "actual": "channel=2 active=low", "pending": "仅有板端二进制驱动，需接设备触发状态变化并检查输出"}
-  }
-}
+{"diff":"checked target board settings and active branches","cases":{
+  "left/read":{"target":"sensor.c open","actual":"bus=1 addr=0x48"},
+  "left/output":{"target":"output.c polarity","actual":"channel=2 active=low","pending":"Device-only driver. Trigger and observe the output on hardware."}
+}}
 ```
 
-**HOST_RESULTS** 仅使用本次实际运行成功的测试输出。由测试或日志转换器提取观测值，保留命令、测试源码和原始日志便于复核。测试未执行不得构造数据。当前例中仅采集路径有主机测试。
+HOST_RESULTS comes only from a successful run. Retain the command, tests and logs:
 
 ```json
-{"command":"python tests/read_bus.py --json","observed":{"接口A/传感器读取":"bus=1 addr=0x48"}}
+{"command":"python tests/read_bus.py --json","observed":{"left/read":"bus=1 addr=0x48"}}
 ```
 
-运行[交付命令](automation.md)。标识缺失、意外新增、重复、静态或主机值不符时按错误定位。静态核对通过只说明已列出的路径与预期一致，脚本无法自动找出源清单中没列出的功能。
+Use the [delivery commands](automation.md). The checker compares submitted
+values and does not execute the JSON command or discover omitted hardware paths.
+For authorized device checks record the actual board, physical action, expected
+and observed behavior. Static or host checks cannot prove brightness, audio
+quality or physical motion.

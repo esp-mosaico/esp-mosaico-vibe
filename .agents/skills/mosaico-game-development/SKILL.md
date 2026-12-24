@@ -8,7 +8,8 @@ description: >
 
 # Mosaico games
 
-Use the [workspace game guide](../../../docs/game-development_CN.md) as the
+Use the workspace game guide ([English](../../../docs/game-development.md) /
+[简体中文](../../../docs/game-development_CN.md)) as the
 single entry for creation, pinned Engine technical references, simulation,
 Board Manager setup and product builds. Check the pinned Registry version and
 revision in `submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json`

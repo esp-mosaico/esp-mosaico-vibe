@@ -3,7 +3,7 @@ name: espressif-env-setup
 description: >
   Use only when the user explicitly wants to install a fresh ESP-IDF, ESP-AT,
   or ESP-ADF development environment from scratch on Windows, Linux, or macOS,
-  through the first successful verification build.
+  through the first successful verification build (安装环境、首次搭建开发环境).
 ---
 
 # Espressif Environment Setup（IDF / AT / ADF 入口）
