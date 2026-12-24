@@ -2,6 +2,7 @@
 
 [简体中文](README_CN.md)
 
+- [Start with the development workflow](development-workflow.md)
 - [Hardware integration](hardware-integration.md)
 - [Independent applications](standalone-app.md)
 - [Application services](application-services.md)

@@ -7,6 +7,17 @@ agent. The repository supplies the CLI entry, workspace settings, documentation
 and Agent guidance. Utils and BSP use pinned submodules; Raylib Lite Engine uses
 a Registry component dependency. Applications are created on demand.
 
+## Start with AI
+
+Open this folder in your coding agent. Try one request:
+
+- “Make a weather clock using my saved Wi-Fi. Show me a PC preview first.”
+- “Port my HTML timer to the device and compare the controls with the original.”
+- “Can I take photos and save them to NAND? Check the required modules first.”
+
+Choose a [development workflow](docs/development-workflow.md) for games, hardware,
+testing, installation or Ideas releases. The manual steps below start a new app.
+
 ## Create an application
 
 This workspace requires **Python 3.10+** and **Git 2.28+**. Firmware builds use ESP-IDF `master`
