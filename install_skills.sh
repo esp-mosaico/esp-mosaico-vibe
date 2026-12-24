@@ -38,7 +38,7 @@ Options:
   --core-only     Select the 4 core application skills (review, ideas-release, demo-port, frame-perf)
   --vibe-only     Select all 5 optional application skills (same as default; kept for compatibility)
   --check         Inspect installed skill status without modifying files (exit 1 if changes needed)
-  --update        Update outdated or legacy installations while preserving locally modified skills
+  --update        Update only recorded, unmodified copies. Preserve legacy and edited entries
   --copy          Copy into client skill directories instead of symlinking from ~/.agents/skills
   --codex-legacy  Also link/copy into ~/.codex/skills (for older Codex builds that ignore ~/.agents/skills)
   --force         Overwrite existing skill entries including locally modified ones
@@ -152,7 +152,7 @@ classify_installed() {
     return
   fi
   rec_h="$(recorded_hash "$dst")"
-  if [[ -n "$rec_h" ]]; then
+  if [[ -n "$rec_h" && -n "$cur_h" ]]; then
     if [[ "$cur_h" == "$rec_h" ]]; then
       echo "outdated"
     else
@@ -259,7 +259,7 @@ install_master() {
         echo "UP-TO-DATE master: $dst"
       fi
       ;;
-    outdated|legacy)
+    outdated)
       if [[ $FORCE -eq 1 || $UPDATE -eq 1 ]]; then
         run rm -rf "$dst"
         copy_skill "$name" "$dst" "copy"
@@ -270,7 +270,7 @@ install_master() {
         echo "OUTDATED master ($state): $dst (re-run with --update to upgrade)"
       fi
       ;;
-    modified)
+    modified|legacy)
       if [[ $FORCE -eq 1 ]]; then
         run rm -rf "$dst"
         copy_skill "$name" "$dst" "copy"
@@ -278,7 +278,7 @@ install_master() {
         echo "OK master (overwrote local edits): $dst"
       else
         SKIPPED_MODIFIED=$((SKIPPED_MODIFIED + 1))
-        echo "MODIFIED master (kept local edits): $dst (pass --force to overwrite)"
+        echo "PRESERVED master ($state): $dst (back up before using --force)"
       fi
       ;;
   esac
@@ -323,17 +323,17 @@ attach_target() {
           return
         fi
         ;;
-      outdated|legacy)
+      outdated)
         if [[ $FORCE -eq 0 && $UPDATE -eq 0 ]]; then
           SKIPPED_OUTDATED=$((SKIPPED_OUTDATED + 1))
           echo "OUTDATED target ($state): $dst (re-run with --update to upgrade)"
           return
         fi
         ;;
-      modified)
+      modified|legacy)
         if [[ $FORCE -eq 0 ]]; then
           SKIPPED_MODIFIED=$((SKIPPED_MODIFIED + 1))
-          echo "MODIFIED target (kept local edits): $dst (pass --force to overwrite)"
+          echo "PRESERVED target ($state): $dst (back up before using --force)"
           return
         fi
         ;;

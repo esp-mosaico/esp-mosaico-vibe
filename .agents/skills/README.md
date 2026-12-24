@@ -31,7 +31,9 @@ The workspace reads this directory directly. For apps opened separately, run
 `bash install_skills.sh --dry-run` from the Vibe root, then `bash install_skills.sh`.
 The optional pack includes the five application skills at the end of the table.
 Use `--core-only` to omit icons or `--copy` where symlinks are unavailable.
-The installer preserves existing entries unless explicitly run with `--force`.
+Use `--check` to inspect versions. `--update` replaces only outdated copies whose
+contents still match a recorded installation. Back up changed or unrecorded
+entries before using `--force`, which replaces all selected entries.
 Review any installed legacy review-and-release workflow before retiring it.
 Restart the client after installation. Set `ESP_MOSAICO_VIBE` to an absolute
 workspace path for external projects that need the pinned CLI and dependencies.

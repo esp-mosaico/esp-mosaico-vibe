@@ -336,15 +336,18 @@ def test_installed_detect_cli_and_upgrade_lifecycle(tmp_path):
     assert chk.returncode != 0
     assert "legacy" in chk.stdout and "LEGACY:" in chk.stdout
 
-    # Default run without --update reports OUTDATED rather than silently succeeding.
-    plain = subprocess.run(["bash", ROOT / "install_skills.sh"], cwd=tmp_path, env=env,
-                           capture_output=True, text=True, check=True)
-    assert "OUTDATED" in plain.stdout
+    # A legacy directory could contain customer edits. This applies to client copies too.
+    client = tmp_path / ".claude/skills/mosaico-demo-port"
+    client.mkdir(parents=True)
+    (client / "notes.txt").write_text("custom")
+    for flags in ([], ["--update"]):
+        result = subprocess.run(["bash", ROOT / "install_skills.sh", *flags], cwd=tmp_path, env=env,
+                                capture_output=True, text=True, check=True)
+        assert "PRESERVED master (legacy)" in result.stdout
+        assert (client / "notes.txt").read_text() == "custom"
+        assert (legacy_master / "mosaico-demo-port/SKILL.md").read_text() == "# legacy old version\n"
 
-    # --update upgrades legacy entries and records .mosaico-install.json.
-    upd = subprocess.run(["bash", ROOT / "install_skills.sh", "--update"], cwd=tmp_path, env=env,
-                         capture_output=True, text=True, check=True)
-    assert "updated from legacy" in upd.stdout
+    subprocess.run(["bash", ROOT / "install_skills.sh", "--force"], cwd=tmp_path, env=env, check=True)
     assert (legacy_master / "mosaico-ideas-release/.mosaico-install.json").is_file()
 
     # Installed copy outside workspace locates official CLI via .mosaico-source-root without --workspace.
@@ -362,7 +365,7 @@ def test_installed_detect_cli_and_upgrade_lifecycle(tmp_path):
     edited.write_text(edited.read_text() + "\n<!-- user local edit -->\n")
     upd2 = subprocess.run(["bash", ROOT / "install_skills.sh", "--update"], cwd=tmp_path, env=env,
                           capture_output=True, text=True, check=True)
-    assert "MODIFIED" in upd2.stdout and "user local edit" in edited.read_text()
+    assert "PRESERVED master (modified)" in upd2.stdout and "user local edit" in edited.read_text()
     subprocess.run(["bash", ROOT / "install_skills.sh", "--force"], cwd=tmp_path, env=env, check=True)
     assert "user local edit" not in edited.read_text()
 
