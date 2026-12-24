@@ -35,8 +35,8 @@ ESP_ERROR_CHECK(esp_pm_configure(&config));
 
 ## Vibe 实现与版本边界
 
-以下是具备 `CONFIG_VIBE_DFS_ENABLE`、`CONFIG_VIBE_LIGHT_SLEEP_ENABLE` 和
-`CONFIG_VIBE_USB_WAKEUP` 的 Vibe 固件配置参考。公开 utils 随附已审查固件包；
+以下为特定固件的历史对照。仅适用于具备 `CONFIG_VIBE_DFS_ENABLE`、`CONFIG_VIBE_LIGHT_SLEEP_ENABLE` 和
+`CONFIG_VIBE_USB_WAKEUP` 的 Vibe 固件。找不到对应开关时，按实际实现验证，不能把息屏等同于 MCU 睡眠。工作区按需获取已审查的固件包，
 具体开关、阈值和唤醒支持应按安装的固件版本核对。此表不表示其他 App 自动继承这些策略。
 
 | 状态 | 进入与配置 | 显示、通信与退出 |
@@ -49,3 +49,15 @@ ESP_ERROR_CHECK(esp_pm_configure(&config));
 自动息屏默认“永不”，已有 NVS 设置优先；可选 1/2/5/10 分钟。“永不”不禁用在线空闲或首页 AI 手动睡眠。15 秒在线空闲本身不触发硬件睡眠。
 此配置不初始化 IMU、不配置运动唤醒或周期定时查电量；睡前挂起未使用的 IMU。触摸维持正常扫描；睡眠唤醒的触摸/AI 消费到释放，避免回首页误操作。
 USB 的进入条件与验收项见[外设配置](sleep-peripherals.md#usb)；历史电流不能用于证明所用固件版本的功耗。
+
+## Hello Mosaico 的低功耗实现
+
+对照 [文档索引中的 Hello Mosaico](../../../../docs/README_CN.md) 的
+`components/mosaico_power/factory_power.c` 和 `components/app_display/`。
+运行时启用 DFS，最低 40 MHz，最高取工程配置，关闭自动 light sleep。
+由应用在外设就绪后主动睡眠。睡眠时钟页在刷新和 MCU 睡眠期间保持面板 Idle/AOD，
+稀疏时钟每五秒更新一帧。退出后恢复原亮度与交互，分别测量静止、刷新和唤醒。
+
+该版本在特定 BSP 上用构建期私有副本关闭 PSRAM 直传来规避花屏。
+遇到条纹先对比固定频率与 DFS、整帧与分块传输、直传与 SRAM 中转，
+核对最后一段 DMA 完成时刻。记录 BSP 版本和面板表现，避免直接改共享 BSP。

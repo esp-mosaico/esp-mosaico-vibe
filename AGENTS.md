@@ -65,6 +65,11 @@ checks; remote recommendations do not override this repository's workflows.
 
 ## Application development
 
+- For apps that use Wi-Fi, default to [Vibe Mode configuration](docs/vibe-settings.md).
+  Reuse saved credentials through the template adapter. Avoid separate provisioning
+  flows unless the product requires one. Keep offline apps independent of Wi-Fi.
+- For DFS, sleep, display power or wake behavior, use [power guidance](.agents/skills/mosaico-power/SKILL.md).
+
 - Before creating an app, read the [project guide](docs/project-init.md) and use
   `python mosaico.py project init <name>` with utils' Hello World template.
   For games, follow the [game guide](docs/game-development.md) and use
