@@ -68,9 +68,11 @@ template-owned settings and keep application-specific policy in the application.
 ## NAND file storage
 
 - Use the storage component and patched dependencies from the pinned BSP.
-  Follow its current mount, close and reclaim sequence. Never mount the shared
-  volume directly or format it automatically. Drain open files before maintenance.
-  Preserve data and keep the UI or user-confirmed Vibe Mode recovery available.
+  Use its public file storage interface for the volume shared with Vibe Mode.
+  Before unmount or format, prevent new access, drain pending I/O and close all
+  open files across tasks. If draining fails, postpone maintenance.
+  Never format automatically after a mount or write failure. Preserve user
+  data and keep recovery available. Formatting requires explicit user confirmation.
 
 ## Upgrading existing template dependencies
 

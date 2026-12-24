@@ -49,6 +49,10 @@ Download Ideas 输入六位应用编号，保留开头的零；先查看名称�
 
 ## 设备发现与选择
 
+集成 USB 时，按实际固件配置核对当前 ESP-Iris 的 [CDC 通信说明](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-connections.md)
+和[可选 WebUSB 配置](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/webusb.md)。
+工作区设备操作仍通过 `python mosaico.py` 执行。
+
 先核对工程和设备。多设备时明确指定目标。其他工程占用时先协调，禁止强停 Gateway 或清除归属。
 只查日志时不要重启、安装或修改设备设置。
 

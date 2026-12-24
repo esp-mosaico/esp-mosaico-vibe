@@ -59,6 +59,11 @@ Vibe Mode firmware update. The download and installation protocol is described i
 
 ## Device discovery and selection
 
+For USB integration, check the selected firmware configuration against the pinned
+ESP-Iris [CDC transport guide](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-connections.md)
+and [optional WebUSB profile](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/webusb.md).
+Keep workspace device operations on `python mosaico.py`.
+
 Identify the project and select an explicit target when multiple boards are present.
 Coordinate with an existing owner. Never kill a shared Gateway or clear ownership.
 For logs alone, leave firmware, settings and boot state unchanged.
