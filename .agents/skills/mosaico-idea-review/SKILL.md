@@ -17,7 +17,7 @@ device writes, packaging, account actions and publication.
 2. For authorized repairs, preserve the user's source and local changes. Follow
    the [repair guide](references/repair-guide.md) for the relevant requirements.
    Retain the project's UI engine, design, Boot behavior and language policy.
-   Use the [language page](references/language-page/README.md) only if requested
+   Use the project’s language selector only if requested
    and compatible. Do not inject a screen or require bilingual UI in routine reviews.
 3. Check the [UI engine](references/ui-engine-routing.md), [resource inventory](references/runtime.md)
    and [memory budget](references/bilingual-memory.md) as applicable. Run
