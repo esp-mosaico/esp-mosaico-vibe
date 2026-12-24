@@ -1,9 +1,9 @@
 ---
 name: mosaico-power
 description: >
-  Configure ESP-Mosaico power modes and look up ESP32-S31, OLED, touch and
-  Wi-Fi power settings and measured board currents. Use for 功耗、DFS、
-  light sleep、显示待机与触摸唤醒 requests.
+  Analyze Mosaico power use, DFS display corruption, AOD and wake behavior
+  (续航、低功耗、降频花屏、唤醒黑屏). Use for configuration review or device measurements. Excludes
+  ordinary layout and purely cosmetic animation changes.
 ---
 
 # ESP-Mosaico 功耗配置

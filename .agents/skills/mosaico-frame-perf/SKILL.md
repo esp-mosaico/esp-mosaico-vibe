@@ -1,9 +1,9 @@
 ---
 name: mosaico-frame-perf
 description: >
-  Optimize ESP-Mosaico / ESP32-S31 GSP frame rate, worst-frame stutter, and SRAM/PSRAM usage with
-  pixel-identical output: soft-float/ROM traps, dirty rects, dual-core producer pipelines, XIP/JPEG
-  assets, RGB565 dithering, PIE SIMD, and same-boot A/B verification.
+  Profile GSP Canvas frame time, rendering stalls and memory use on ESP32-S31
+  (掉帧、卡顿、帧率优化). Use with measured rendering issues in an existing GSP project. Excludes
+  Raylib or LVGL profiling, visual redesign and DFS-related panel corruption.
 ---
 
 # Frame Rate & Stutter on ESP-Mosaico (ESP32-S31 GSP)

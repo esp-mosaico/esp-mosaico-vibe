@@ -63,50 +63,48 @@ checks; remote recommendations do not override this repository's workflows.
   another request, overriding the skill's explicit-install trigger. Use standard paths
   when unspecified and preserve other SDK checkouts.
 
+## Task routing
+
+Choose the requested outcome, target runtime and stopping point first. Reuse
+the user's project, design and device selections. Compose only the applicable
+rows here. Keep skills independently usable.
+
+| User goal | Primary route | Boundary |
+| --- | --- | --- |
+| New device page, layout, interaction or in-app localization | [mosaico-ui](.agents/skills/mosaico-ui/SKILL.md) | For a language change follow [localization](docs/localization.md). Checking translations alone is review. |
+| Native GSP preview on a PC | [gsp-sim](.agents/skills/gsp-sim/SKILL.md) | Use for GSP UI validation. Stop before device access for preview-only requests. |
+| Gameplay, levels, physics, score or Raylib performance | [mosaico-game-development](.agents/skills/mosaico-game-development/SKILL.md) | An animated decoration alone is UI. |
+| Existing web or board app converted to a device app | [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md) | Add the target UI or game route. A reference image alone is design input. |
+| GSP Canvas frame time or rendering memory | [mosaico-frame-perf](.agents/skills/mosaico-frame-perf/SKILL.md) | Check the engine first. Diagnose before redesigning. |
+| Battery, DFS artifacts, display sleep or wake failure | [mosaico-power](.agents/skills/mosaico-power/SKILL.md) | Start with the power and display path. Add profiling only for measured rendering problems. |
+| Launcher artwork | [mosaico-idea-icons](.agents/skills/mosaico-idea-icons/SKILL.md) | Export assets without changing a listing unless requested. |
+| Functional acceptance or bilingual checks | [mosaico-idea-review](.agents/skills/mosaico-idea-review/SKILL.md) | Read-only by default. No edits, device writes or packaging. |
+| Ideas listing, release ZIP, draft or published update | [mosaico-ideas-release](.agents/skills/mosaico-ideas-release/SKILL.md) | Keep firmware-only builds on the build path. Packaging stops after local validation. |
+
+For live diagnosis or installation follow [device operations](#device-operations-and-acceptance)
+even when the user only describes a symptom. A build failure goes through the
+[build workflow](#environment-and-builds) without changing the target.
+Keep device writes, draft uploads, submission and publication separately scoped.
+For review plus release, hand off the project revision and evidence.
+
 ## Application development
 
-- For board integration, follow [hardware integration](docs/hardware-integration.md).
-  Resolve drivers from the pinned BSP and verify effective project configuration.
-
-- For apps that use Wi-Fi, default to [Vibe Mode configuration](docs/vibe-settings.md).
-  Reuse saved credentials through the template adapter. Avoid separate provisioning
-  flows unless the product requires one. Keep offline apps independent of Wi-Fi.
-- For DFS, sleep, display power or wake behavior, use [power guidance](.agents/skills/mosaico-power/SKILL.md).
-
-- Before creating an app, read the [project guide](docs/project-init.md) and use
-  `python mosaico.py project init <name>` with utils' Hello World template.
-  For games, follow the [game guide](docs/game-development.md) and use
-  `python mosaico.py game create <name> --template ...`.
-- For device UI, prefer GSP and load [mosaico-ui](.agents/skills/mosaico-ui/SKILL.md);
-  for GSP also load [gsp-sim](.agents/skills/gsp-sim/SKILL.md).
-- For games, prefer Raylib Lite Engine and load
-  [mosaico-game-development](.agents/skills/mosaico-game-development/SKILL.md).
-- Confirm unsettled UI designs before implementation; reuse existing confirmation.
-  Validate shared native UI/game behavior in the simulator before device validation.
-  Start on hardware only for hardware-dependent issues or unavailable simulator coverage,
-  and state remaining validation gaps. Follow the selected skills for validation steps.
+- Follow [hardware integration](docs/hardware-integration.md) and use the pinned BSP.
+- For networked apps default to [Vibe Mode configuration](docs/vibe-settings.md).
+  Reuse the template adapter and keep offline apps independent of Wi-Fi.
+- For new UI prefer GSP. Start with [project creation](docs/project-init.md)
+  and `python mosaico.py project init <name>`. For a new game prefer Raylib Lite
+  and use [game creation](docs/game-development.md) and `python mosaico.py game create <name>`.
+  Preserve an existing engine, including LVGL, unless migration is requested.
+  For mixed workloads choose one display and input owner.
+- Confirm unsettled UI designs before implementation. Reuse existing approval.
+  Exercise shared native behavior in simulation before device checks. Start
+  on hardware for hardware-only failures and explain unavailable coverage.
 - Existing applications in `projects/` are not rewritten automatically when utils
   updates. On `espressif/esp-gsp` pin conflicts or missing `MOSAICO_ESP_IRIS_ROOT`,
   follow [upgrading existing GSP applications](docs/workspace-migration.md#upgrading-existing-gsp-applications)
   and [projects/AGENTS.md](projects/AGENTS.md) with user confirmation rather than
   modifying utils components or `managed_components/`.
-
-## Application tasks
-
-- For existing app or web ports use [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md).
-  Combine with the UI or game workflow for the chosen target. Follow the build
-  and device rules only for the requested stages. Do not assume release work.
-- For localized UI follow [application localization](docs/localization.md).
-- For frame times, stutter or rendering memory use [mosaico-frame-perf](.agents/skills/mosaico-frame-perf/SKILL.md).
-  Combine with power guidance when both responsiveness and battery life matter.
-- For launcher artwork use [mosaico-idea-icons](.agents/skills/mosaico-idea-icons/SKILL.md).
-- For functional acceptance use [mosaico-idea-review](.agents/skills/mosaico-idea-review/SKILL.md).
-  Review requests are read-only. Keep changes to the agreed repair scope.
-- For packaging, validation and drafts use [mosaico-ideas-release](.agents/skills/mosaico-ideas-release/SKILL.md).
-  A packaging request ends after local validation. Keep device installation,
-  draft upload, submission and publishing separately authorized. If both review
-  and release are requested, hand off the project revision and test evidence.
-  A valid ZIP alone cannot establish UI behavior or redistribution rights.
 
 ## Retained Recovery contract
 

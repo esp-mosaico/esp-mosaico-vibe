@@ -1,7 +1,7 @@
 # ESP-Mosaico repository skills
 
 These shared skills are versioned with the workspace in `.agents/skills/`.
-Read [AGENTS.md](../../AGENTS.md) for repository-wide rules and task-level routing.
+Read the [task routes](../../AGENTS.md#task-routing) for composition and stopping points.
 Select each skill from the user's task and its stated scope. A task may use several
 skills, but each skill must remain independent: no peer names, discovery, loading,
 or links to another skill's instructions or resources. Keep its own prerequisites,
@@ -12,7 +12,7 @@ Developer-facing guides start at the [documentation index](../../docs/README.md)
 
 | Skill | Purpose |
 |-------|---------|
-| [`mosaico-ui`](mosaico-ui/SKILL.md) | Create or improve device UI, prioritizing simulator validation after design confirmation and before device validation. |
+| [`mosaico-ui`](mosaico-ui/SKILL.md) | Implement native screens, interactions and in-app language switching, including device targets of web ports. |
 | [`espressif-env-setup`](espressif-env-setup/SKILL.md) | Install a fresh ESP-IDF, ESP-AT, or ESP-ADF environment and verify the first build. |
 | [`idf-low-noise-build`](idf-low-noise-build/SKILL.md) | Run low-noise ESP-IDF builds with complete logs and focused failure diagnostics. |
 | [`mosaico-device-operations`](mosaico-device-operations/SKILL.md) | Diagnose live devices, install/update applications, or recover through mosaico.py with identity and outcome verification. |
@@ -20,7 +20,7 @@ Developer-facing guides start at the [documentation index](../../docs/README.md)
 | [`mosaico-power`](mosaico-power/SKILL.md) | Adapt and measure device power: DFS, display transfers, OLED colors/brightness, light sleep and wake behavior. |
 | [`mosaico-game-development`](mosaico-game-development/SKILL.md) | Prefer Raylib Lite Engine for games; validate visuals and gameplay in the simulator before device validation. |
 | [`mosaico-demo-port`](mosaico-demo-port/SKILL.md) | Port an existing demo while preserving behavior and matching workspace integration rules. |
-| [`mosaico-frame-perf`](mosaico-frame-perf/SKILL.md) | Profile GSP frame time, rendering and memory use with comparable measurements. |
+| [`mosaico-frame-perf`](mosaico-frame-perf/SKILL.md) | Profile GSP Canvas frame time, rendering and memory use with comparable measurements. |
 | [`mosaico-idea-icons`](mosaico-idea-icons/SKILL.md) | Design launcher artwork and export editable and raster assets. |
 | [`mosaico-idea-review`](mosaico-idea-review/SKILL.md) | Review an existing application and report functional gaps. Repair only on request. |
 | [`mosaico-ideas-release`](mosaico-ideas-release/SKILL.md) | Validate an existing build, package offline and manage authorized draft submissions. |

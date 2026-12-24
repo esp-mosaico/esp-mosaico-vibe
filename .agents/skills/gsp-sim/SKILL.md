@@ -1,6 +1,9 @@
 ---
 name: gsp-sim
-description: Preview generated GSP applications with the pinned ESP-GSP sim_bridge and shared native C backend.
+description: >
+  Preview and exercise a GSP device app on a PC using the pinned native C backend
+  (模拟器、电脑上预览、先看效果、不烧录调试). Use after selecting the project. Excludes game-engine previews,
+  static design approval and physical-device acceptance.
 ---
 
 # GSP application preview

@@ -1,9 +1,9 @@
 ---
 name: mosaico-ideas-release
 description: >
-  Prepare, validate, upload, or update an ESP-Mosaico IDEA on mosaico.ai.
-  Use for .irisfw releases, device presentations, listing metadata, source links,
-  and new or existing IDEA submissions.
+  Prepare an Ideas listing, assemble or validate a release ZIP and manage authorized
+  drafts and updates (首次发布、打包上架、上传草稿、更新已发布应用). Excludes building a test firmware alone,
+  flashing a device and translating in-app UI.
 ---
 
 # Release an ESP-Mosaico IDEA

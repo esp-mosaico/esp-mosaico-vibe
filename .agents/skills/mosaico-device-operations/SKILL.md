@@ -1,9 +1,9 @@
 ---
 name: mosaico-device-operations
 description: >
-  Inspect ESP-Mosaico device state/logs, install or update applications, and
-  recover devices through mosaico.py. Use for live-device diagnosis or delivery,
-  not source-only, build-only or simulator-only tasks.
+  Diagnose a live Mosaico, inspect logs, install an app or recover a device with
+  mosaico.py (烧录、刷机、下载固件、真机日志、恢复设备). Excludes build-only requests, offline review and PC
+  previews.
 ---
 
 # Mosaico Device Operations

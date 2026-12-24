@@ -1,11 +1,9 @@
 ---
 name: mosaico-ui
 description: >
-  Design, implement, and improve ESP-Mosaico device UI pages and applications
-  through design confirmation, prioritizing simulator validation before
-  device validation.
-  Use for new UI, visual or interaction changes, and UI performance issues.
-  Not for browser applications or Gateway Web workbench UI.
+  Create or change native Mosaico screens, layout, interaction or in-app language
+  switching (界面、天气时钟、增加中英文切换). Includes the device UI of a web port. Excludes browser-only
+  work, game mechanics, read-only review, frame profiling and hardware faults.
 ---
 
 # Mosaico UI

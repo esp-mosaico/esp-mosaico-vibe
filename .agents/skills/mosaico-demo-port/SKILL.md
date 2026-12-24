@@ -1,9 +1,10 @@
 ---
 name: mosaico-demo-port
 description: >
-  Port an existing HTML/Canvas demo, desktop C/C++ app, LVGL project or another
-  board's firmware to ESP-Mosaico. Use for demo 移植、已有应用迁移 and behavior
-  parity. Excludes new UI design, firmware-only upgrades and publishing.
+  Migrate an existing HTML/Canvas prototype, desktop app, LVGL project or other board
+  firmware to a Mosaico device (网页转设备应用、移植、功能还原). Use for source mapping and parity.
+  Excludes new designs from screenshots, consulting a BSP example and dependency-only
+  upgrades.
 ---
 
 # Port an existing application

@@ -1,6 +1,9 @@
 ---
 name: mosaico-idea-review
-description: Review an existing ESP-Mosaico Idea or demo for functional regressions, UI, bilingual resources, hardware mappings and portability. Repair only when requested. Use for 应用验收、应用整改、双语检查.
+description: >
+  Evaluate an existing Mosaico application for functional regressions, localization and
+  hardware coverage (验收、双语检查、先别改). Review is read-only unless repairs are requested.
+  Excludes feature creation, adding a language, packaging and publishing.
 ---
 
 # Review an existing Idea
