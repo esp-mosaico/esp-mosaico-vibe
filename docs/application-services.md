@@ -1,0 +1,38 @@
+# Application services
+
+[简体中文](application-services_CN.md) · [Settings](vibe-settings.md) · [Hardware](hardware-integration.md)
+
+Use these patterns when the feature needs them. The Hello World configuration
+reader supplies a snapshot. Networking, time sync and caching belong to the app.
+
+## Example: a weather clock
+
+1. Render the clock immediately with local fixtures on Host. On the board, show
+   an unset clock until wall time is valid. Use a monotonic clock for countdowns,
+   animation and retry deadlines. Reconcile elapsed time across sleep or restart
+   according to product policy. Never persist a boot-relative timestamp as UTC.
+2. In a device worker, read saved Wi-Fi through `app_config_load_wifi()`.
+   Connect only when needed and wait for an IP. After offline selection or
+   credential removal, cancel retries and discard any stale station configuration.
+3. Sync wall time using SNTP when online. Apply the user's time zone for display.
+   Verify a time correction cannot restart a timer. If the service requires a key,
+   read the documented user-provisioned shared string with `mosaico_shared_get()`
+   only when cross-app sharing is intended. Keep private credentials out of shared
+   storage, logs, screenshots, fixtures and release files.
+4. Make HTTPS requests off the render task with certificate verification, bounded
+   response size and timeout. Validate units, ranges and required fields before
+   replacing data. Back off on transient failures. Stop retrying bad credentials.
+5. Publish an immutable snapshot or bounded event to the UI owner. Tag requests
+   with a generation so an older response cannot overwrite a newer location.
+   Show the last successful reading with its age, or an unavailable state.
+   Invalidate cached data when location, account or units change.
+6. Coalesce small preference writes in an app-owned NVS namespace. Use BSP NAND
+   storage for large files. Preserve the immutable partition prefix. Cancel or
+   drain work before sleep and restore required services after wake.
+
+## Verification
+
+Inject fixed time, corrected time, missing credentials, timeout, malformed data
+and stale responses on Host. Test both [languages](localization.md) with offline
+messages. On hardware check network changes, reconnect, time zone, cold boot,
+sleep and wake. State which tests relied on fixtures.

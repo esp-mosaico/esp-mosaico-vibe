@@ -15,6 +15,9 @@ Use RAM-only Wi-Fi driver storage. Keep `sysmeta` read-only and app preferences 
 an app-specific namespace in default NVS. Never log credentials. Verify changing the
 network in Vibe Mode takes effect on next launch without provisioning the app again.
 
+For time sync, service credentials and task ownership see
+[application services](../docs/application-services.md).
+
 ## Development Guidelines
 
 1. **Organize components by responsibility and keep the entry point minimal.** `app_main()` should only handle initialization, dependency wiring, and startup sequencing. Keep component dependency directions clear; circular dependencies are prohibited.

@@ -3,6 +3,7 @@
 [English](README.md)
 
 - [硬件集成](hardware-integration_CN.md)
+- [应用服务](application-services_CN.md)
 - [应用国际化](localization_CN.md)
 - [应用参考](examples_CN.md) · [贡献指南](../CONTRIBUTING.md)
 - [交付 Idea](ideas-release_CN.md)

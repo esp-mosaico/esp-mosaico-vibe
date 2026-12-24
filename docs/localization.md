@@ -22,3 +22,17 @@ timer state and progress when switching. On failure keep the original UI usable.
 - Verify both directions and persistence after restart. Report device-only
   results separately. [Listing presentations](ideas-release.md) are a separate
   artifact and do not prove language support inside the running app.
+
+## Adding a language to an existing app
+
+Start from an inventory of reachable states and the existing UI engine. Read
+the app override first, then the system preference, then a documented default.
+Keep the UI usable when storage is unavailable. Stage the new strings, fonts
+and images before saving. On failure discard the staged resources. Persist
+an explicit selection only in the app's namespace. To resume following the
+system clear only the app override. Never rewrite the system language.
+
+Exercise both directions, selection of the current language, failed saves,
+restart and a later system language change. A request to **check** localization
+ends with findings. A request to **add** localization changes the running app,
+independently of listing translation.
