@@ -101,3 +101,27 @@
   trigger: 扩展板
   guide: hardware-integration
   avoid: assuming a matrix display includes keys or programming EEPROM
+- prompt: 我只有设计稿，先看看效果，不要创建工程
+  primary: mosaico-ui
+  trigger: 设计稿
+  avoid: starting a simulator or creating an application
+- prompt: Port my playable HTML puzzle to Mosaico and preserve scoring
+  primary: mosaico-demo-port
+  trigger: HTML
+  also: [mosaico-game-development]
+  guide: game-development
+  avoid: treating the source as a new design or forcing a GSP renderer
+- prompt: My Raylib game stutters during scoring
+  primary: mosaico-game-development
+  trigger: Raylib
+  avoid: applying GSP Canvas diagnostics
+- prompt: 唤醒黑屏，先只读取指定设备日志
+  primary: mosaico-device-operations
+  trigger: 日志
+  guide: project-gateway
+  avoid: rebooting, installing a build or changing power settings
+- prompt: 只检查应用双语覆盖，不改界面
+  primary: mosaico-idea-review
+  trigger: 双语检查
+  guide: localization
+  avoid: adding a language selector or changing website presentations

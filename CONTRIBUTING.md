@@ -59,3 +59,8 @@ The offline tests check route names, description coverage, catalog membership
 and document links. They cannot prove how a particular model selects a skill.
 Choose the user's language for responses. Maintain a single skill per capability
 and provide paired English and Chinese workspace guides.
+
+For isolated installation checks, real client sessions and the optional
+Hello Mosaico packaging rehearsal, use the [client matrix](tests/skills/client-matrix.md).
+Record the limits of each result. The prepared-engine documentation check runs
+in CI after engine preparation. The BSP navigation check needs the pinned BSP.
