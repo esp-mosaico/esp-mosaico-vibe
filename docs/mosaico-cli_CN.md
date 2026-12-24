@@ -20,13 +20,13 @@
 
 用 `python mosaico.py --help` 和子命令的 `--help` 查当前参数。
 [Utils 命令指南](../submodule/esp-mosaico-utils/mosaico-tools/README.md)维护工具说明。
-设备配网见[系统设置](vibe-settings_CN.md)。执行写操作前确认目标和授权。
+设备配网见[系统设置](vibe-settings_CN.md)。在 Vibe Mode 下查看 `python mosaico.py iris test recovery-wifi --help` 了解配网方式，不要记录凭据。执行写操作前确认目标和授权。
 
 ## Ideas 文件发布
 
 见[发布与预览](ideas-release_CN.md)。
 
-### GSP 版本
+## GSP 版本
 
 从工程清单和依赖锁核对 GSP，工具来源见 [Utils](../submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md)。
 
@@ -46,7 +46,7 @@ python mosaico.py iris crash --project projects/my_app --archive
 ```
 
 只有一块可用 USB 设备时可省略选择器。USB 未发现候选时，也可自动选择唯一在线
-且已配对的网络设备。多设备时使用 `--device-id` 或 `--endpoint`。使用实时确认的 Device ID。自动选择顺序、等待重连和归属限制见
+且已配对的网络设备。多设备时使用 `--device-id` 或 `--endpoint`。使用实时确认的 Device ID。连接前检查归属，见
 [Gateway 设备选择](device-operations_CN.md#设备发现与选择)。
 
 ## 选择更新方式
@@ -56,7 +56,6 @@ python mosaico.py iris crash --project projects/my_app --archive
 | 空白或未经验证的设备，或排查连接后 normal/Vibe Mode 仍均不可达 | `python mosaico.py recover` |
 | 新应用，或分区布局、外部资源变化 | `python mosaico.py iris system-update --project projects/my_app` |
 | 仅修改应用代码，且完整分区表与设备一致 | `python mosaico.py iris app-update --project projects/my_app` |
-
 
 ## 调试与恢复入口
 

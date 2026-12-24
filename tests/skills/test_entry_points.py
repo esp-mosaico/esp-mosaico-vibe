@@ -1,4 +1,4 @@
-"""Check local documentation against pinned dependencies without running commands."""
+"""Check local documentation against pinned dependencies without executing user tasks."""
 import json
 from pathlib import Path
 import re
@@ -80,19 +80,22 @@ def test_upstream_links_match_gitlinks():
         r"https://github.com/esp-mosaico/(esp-mosaico-(?:utils|bsp))/(?:tree|blob)/"
         r"([a-f0-9]{40})(/[^)#\s]*)?"
     )
-    for folder in (DOCS,):
-        for page in ("README.md", "README_CN.md"):
-            matches = pattern.findall((folder / page).read_text())
-            assert {repo for repo, _, _ in matches} == {"esp-mosaico-utils", "esp-mosaico-bsp"}
-            for repo, revision, relative in matches:
-                source = ROOT / "submodule" / repo
-                pin = subprocess.check_output(
-                    ["git", "rev-parse", f"HEAD:submodule/{repo}"], cwd=ROOT, text=True
+    for page in ("README.md", "README_CN.md"):
+        matches = pattern.findall((DOCS / page).read_text())
+        assert {repo for repo, _, _ in matches} == {"esp-mosaico-utils", "esp-mosaico-bsp"}
+        for repo, revision, relative in matches:
+            source = ROOT / "submodule" / repo
+            pin = subprocess.check_output(
+                ["git", "rev-parse", f"HEAD:submodule/{repo}"], cwd=ROOT, text=True
+            ).strip()
+            assert revision == pin, (page, repo, revision, pin)
+            if (source / ".git").exists():
+                actual = subprocess.check_output(
+                    ["git", "-C", str(source), "--git-dir=.git", "rev-parse", "HEAD"], text=True
                 ).strip()
-                assert revision == pin, (page, repo, revision, pin)
-                if (source / ".git").exists():
-                    target = (source / relative.lstrip("/")).resolve()
-                    assert target.is_relative_to(source) and target.exists(), (page, target)
+                assert actual == pin, (repo, actual, pin)
+                target = (source / relative.lstrip("/")).resolve()
+                assert target.is_relative_to(source) and target.exists(), (page, target)
 
 
 def test_engine_reading_list_with_local_fixture(tmp_path):

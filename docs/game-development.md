@@ -40,6 +40,11 @@ python mosaico.py game sim --project projects/my_game
 python mosaico.py game sim --project projects/my_game --headless --frames 120
 # First builds download dependencies and generate Board Manager configuration automatically.
 python mosaico.py game build --project projects/my_game
+```
+
+Confirm the target device and obtain write authorization before installing.
+
+```sh
 python mosaico.py iris system-update --project projects/my_game
 ```
 

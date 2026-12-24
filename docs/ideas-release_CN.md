@@ -19,7 +19,7 @@
 
 ## 选择线上目标
 
-上传前核对实际账号和线上状态，使用目标站点启用的分类 ID，不能照搬模板示例值。
+上传前核对实际账号和线上状态，使用目标站点启用的分类 ID，不要猜测分类。
 
 - 仅为新项目创建草稿。已有未提交草稿使用项目公开 ID，不能用六位安装码代替。
   **更新草稿会替换全部元数据。** 只换固件也要先核对原介绍、封面、链接和图库能否保留。
@@ -44,7 +44,7 @@ python mosaico.py project validate dist/release.zip --json
 
 ## 上传前先做本地预览
 
-用准备发送的 ZIP 预览。替换草稿时将 `--create` 换成 `--update PUBLIC_ID`。
+在 Vibe 根目录用准备发送的 ZIP 预览。将命令中的应用和 ZIP 路径替换为实际路径。替换草稿时将 `--create` 换成 `--update PUBLIC_ID`。
 
 ```sh
 python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py upload --preview --workspace . --project projects/my_app --package "$PWD/dist/release.zip" --create

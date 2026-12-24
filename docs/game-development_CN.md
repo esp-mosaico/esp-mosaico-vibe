@@ -31,6 +31,11 @@ python mosaico.py game sim --project projects/my_game
 python mosaico.py game sim --project projects/my_game --headless --frames 120
 # 首次构建自动下载依赖并生成 Board Manager 配置。
 python mosaico.py game build --project projects/my_game
+```
+
+确认目标设备并获得写入授权后，单独执行安装。
+
+```sh
 python mosaico.py iris system-update --project projects/my_game
 ```
 

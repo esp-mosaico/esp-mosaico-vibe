@@ -105,6 +105,12 @@ rows here. Keep skills independently usable. Resolve overlap by stage:
 For live diagnosis or installation follow [device operations](#device-operations-and-acceptance)
 even when the user only describes a symptom. A build failure goes through the
 [build workflow](#environment-and-builds) without changing the target.
+For GSP implementation work, include native preview after the UI exists, including
+ports, localization and mock data. Skip it for design-only requests. For games
+with motion or haptics, keep gameplay primary and check hardware feasibility.
+Include display integration when diagnosing DFS artifacts. Preview the intended
+ZIP locally and review the findings before any draft transfer.
+
 Keep device writes, draft uploads, submission and publication separately scoped.
 For review plus release, hand off the project revision and evidence.
 

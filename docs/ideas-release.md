@@ -23,7 +23,7 @@ validated without claiming clean-source provenance.
 ## Choose the destination
 
 For an authorized upload check the service account and live project status.
-Use an enabled category ID from the target service. Never guess it from a sample.
+Use an enabled category ID from the target service. Never guess the category.
 
 - Create only for a new listing. For an unsubmitted draft use its public ID,
   distinct from the six-digit device code. **Updating replaces all metadata.**
@@ -56,7 +56,7 @@ python mosaico.py project validate dist/release.zip --json
 
 ## Preview locally before transfer
 
-Use the exact ZIP. Replace `--create` with `--update PUBLIC_ID` for a draft replacement.
+From the Vibe root, substitute the actual project and ZIP paths. Use the exact ZIP. Replace `--create` with `--update PUBLIC_ID` for a draft replacement.
 
 ```sh
 python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py upload --preview --workspace . --project projects/my_app --package "$PWD/dist/release.zip" --create

@@ -62,3 +62,23 @@ def test_workspace_document_links():
             assert target.exists(), (name, url)
             if anchor and target.is_relative_to(DOCS) and target.suffix == ".md":
                 assert anchor in set(heading_ids(target.read_text())), (name, url)
+
+
+def test_all_guides_are_discoverable_from_their_language_index():
+    for page in DOCS.glob("*.md"):
+        index = DOCS / ("README_CN.md" if page.stem.endswith("_CN") else "README.md")
+        if page != index:
+            assert f"]({page.name})" in index.read_text(), page
+    en, cn = ((DOCS / name).read_text() for name in ("README.md", "README_CN.md"))
+    assert set(re.findall(r"https://github.com/[^)]+", en)) == set(re.findall(r"https://github.com/[^)]+", cn))
+
+
+def test_release_examples_stop_at_local_preview():
+    for guide in ("ideas-release.md", "ideas-release_CN.md"):
+        text = (DOCS / guide).read_text()
+        commands = re.findall(r"^python3? .+$", text, re.M)
+        previews = [line for line in commands if " upload " in line]
+        assert previews and all(" --preview" in line and " --yes" not in line for line in previews)
+        assert text.index("project validate") < text.index(previews[0])
+        for line in previews:
+            assert (ROOT / line.split()[1]).is_file()

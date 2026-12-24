@@ -1,6 +1,7 @@
 # ESP-Mosaico 工作区文档
 
 [English](README.md)
+
 ## 开始开发
 
 - [从开发流程开始](development-workflow_CN.md)
@@ -26,10 +27,11 @@
 - [CLI 与设备操作](mosaico-cli_CN.md)
 - [编程 Agent 的 Espressif MCP 服务](mcp-servers_CN.md)
 - [工作区、依赖与 0.2 迁移](workspace-migration_CN.md)
-
 - [贡献指南](../CONTRIBUTING.md)
 
 ## 上游参考文档
+
+- [从 Hello World 创建最小 UI 应用](project-init_CN.md) · [从引擎示例创建游戏](game-development_CN.md#从引擎示例开始)
 
 - [Hello Mosaico](https://github.com/esp-mosaico/mosaico-idea-hello/tree/c6e9a315f4ac117dc1f7e46ac153542a79a17310)
 - [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/README.md)
