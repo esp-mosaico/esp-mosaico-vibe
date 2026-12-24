@@ -81,4 +81,3 @@ static inline esp_err_t idea_volume_read(uint32_t *volume)
     nvs_close(h);
     return err;
 }
-

@@ -29,4 +29,3 @@ static inline int idea_draw_glyph(raylib_lite_atlas_t atlas, const idea_glyph_t 
     }
     return -1;
 }
-

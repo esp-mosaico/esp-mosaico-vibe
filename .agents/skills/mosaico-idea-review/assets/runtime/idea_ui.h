@@ -71,4 +71,3 @@ static inline idea_choice_t idea_choose(idea_lang_t *current, idea_lang_t next,
     ops->publish(ctx, next);
     return IDEA_APPLIED;
 }
-

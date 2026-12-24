@@ -99,4 +99,3 @@ if __name__ == "__main__":
         print(report(a.delivery.resolve(), a.build.resolve(), a.notes))
     except (KeyError, OSError, TypeError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         sys.exit(f"report: {exc}")
-

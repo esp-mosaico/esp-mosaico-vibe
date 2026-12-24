@@ -380,4 +380,3 @@ if __name__ == "__main__":
         print(json.dumps(main(), ensure_ascii=False, indent=2))
     except (KeyError, OSError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         sys.exit(f"delivery: {exc}")
-
