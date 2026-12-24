@@ -34,8 +34,8 @@
 - [从 Hello World 创建最小 UI 应用](project-init_CN.md) · [从引擎示例创建游戏](game-development_CN.md#从引擎示例开始)
 
 - [Hello Mosaico](https://github.com/esp-mosaico/mosaico-idea-hello/tree/c6e9a315f4ac117dc1f7e46ac153542a79a17310)
-- [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/README.md)
-- [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/README.md#examples)
+- [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/78aa2ebec77587afbedb844868d0e60be9049c77/mosaico-tools/README.md)
+- [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/2d083e44e6d78769a91920490341ad3c94c6bf51/README.md#examples)
 - [Raylib Lite Engine 源码参考（版本见 utils 的 raylib-toolchain.json）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
 
 从锁定的 Utils 与 BSP 入口查阅组件文档和示例。GSP 以工程实际解析的组件为准，游戏参考资料见游戏开发指南。
