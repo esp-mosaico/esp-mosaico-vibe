@@ -26,10 +26,6 @@ class DeliveryPaths(unittest.TestCase):
         shutil.copytree(SKILL / "scripts", self.scripts, ignore=shutil.ignore_patterns("__pycache__"))
         (self.scripts.parent / "SKILL.md").touch()
         (self.checkout / "install_skills.sh").touch()
-        tools = Path("mosaico-ideas-release/scripts/ideas_release_tool.py")
-        target = self.checkout / ".agents/skills" / tools
-        target.parent.mkdir(parents=True)
-        shutil.copyfile(SKILL.parent / tools, target)
 
     def cli(self, *args, script="delivery.py", cwd=None, ok=True):
         result = subprocess.run([sys.executable, "-B", self.scripts / script, *args],

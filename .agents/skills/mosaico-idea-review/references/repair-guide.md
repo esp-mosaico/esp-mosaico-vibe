@@ -1,17 +1,10 @@
 # 按内容类型修复
 
-只修改 `deliverables/<idea-slug>/` 内的独立仓库，原 Idea 目录只读。流程、核对次数和构建次数以 [SKILL.md](../SKILL.md) 为准。本文件只在修改对应内容时查阅，不单独启动模拟器、编译或打包。原 `idea-merge-review1.1` 逐项暂停询问的流程不适用。
+仅修复用户授权的问题，保留原工程布局、测试材料和生成资源。对照项目所用的 Utils 模板检查受保护分区、依赖与 NVS 所有权，遵循[验收标准](review-checks.md)。
 
-## 独立仓库、NVS 与依赖
+## 可选语言选择页
 
-按入口第 3 步取舍文件。保留回放输入、有效测试基准和文档、脚本或发布清单依赖的资源，勿按扩展名整批删除。模拟器有内置页面且不依赖定制功能时，可省去定制预览页并同步移除对应配置，保留源码清单。迁移时保留原交互反馈。菜单音效等要接通事件、资源注册、加载和播放，按新版接口适配初始化及失败处理。`mosaico-ideas.json`、`device/`、`website/` 与 README 按 [SKILL.md](../SKILL.md) 第 5 步写一次。按项目实际功能组织组件，不照搬旧案例中的 `app_decision` 等名字。`main/` 只负责启动装配。
-
-用本次选定的配套 Vibe 基线对齐受保护分区，保留应用仍使用的资源或文件系统分区。分区偏移变化不会自动搬迁旧数据；不要擦除 `sysmeta`。开机优先读取应用语言，缺省时只读 `vibe_prefs/lang` 并直接进入原主界面。用户按 Boot 进入语言页并选定后，才把 `lang` 保存到默认 NVS 应用命名空间；其他系统设置只读，应用自己的键放默认 `nvs`。使用 Raylib 的项目才按本次配套基线将依赖改成 Registry 精确版本，并清除 `override_path` 和旧子模块路径；不使用 Raylib 的项目不引入它。项目用到的 utils 和 BSP 改成仓库自己的子模块，提交号取选定 Vibe 的 Git 子模块记录，从对应的干净检出添加一次；本机缺少该提交时获取一次，无法获取则报告阻碍。去掉指向上级 Vibe 的 `MOSAICO_UTILS_ROOT` 和 `MOSAICO_BSP_ROOT`。组件路径用仓库相对位置或构建环境解析，勿依赖仅在顶层 CMake 中可见的变量。不把整个 Vibe 或 ESP-IDF 源码拷进仓库。
-
-## 现成语言选择页
-
-GSP 和 Raylib 分别使用 [现成语言页](language-page/README.md) 的成品，**整页迁入**，不要自绘，也不要从产测 `welcome_page` 重新抄坐标。保持 M 标志、`Choose Your Language`、「选择语言」、并排 `English` 和「简体中文」按钮、原标题 28 与按钮 24 的字号和版式。`mosaico-demo-port` 案例里的右上角语言按钮不替代 Boot 入口。
-
+仅在用户要求且按键可用时接入[语言页](language-page/README.md)。保留原有的返回路径。
 按锁定版本追踪 Boot 短按从板级采集到应用分发。若新版不再发出旧事件，在应用适配层接入板上可用的按键接口，避免与返回、暂停或系统长按冲突。LVGL 等按 [UI 技术适配](ui-engine-routing.md) 实现。成功后回到原页面并保留业务状态，参考[公共模块](runtime.md)。加载或保存失败时保留原语言，允许重试并记录原因。
 
 ## 先区分图片与运行时文字
@@ -31,7 +24,3 @@ GSP 和 Raylib 分别使用 [现成语言页](language-page/README.md) 的成品
 - **GSP：**运行时文字检查 `bind`、`bind_target: text`、`font_charset_file`。图片显示切换检查 `bind_target: visible`。唯一那次 `system-update-bundle` 编译之后，再读 `build/esp-idf/main/gsp_gen_bundle/scene*/` 下的 `*.execution.json`，逐字号确认实际用到的中英字符、数字和标点。不能只看源 `charset.txt`。不为此运行模拟器。
 - **Raylib：**绘制帧名与图集一致，字体覆盖实际用字。按打包清单合计注册文件（含图集和声音），按峰值分别配置纹理槽、已加载音频片段和并发声道。以当前引擎配置为准。
 - **其他 UI：**检查原引擎对应的文字控件、字体覆盖和图片显示开关。不要照抄 GSP `bind` 或 Raylib API。
-
-可借鉴 [mosaico-demo-port 双语案例](../../mosaico-demo-port/references/i18n.md) 的字库子集。字形预热只在项目确有运行时 glyph 缓存且缺字时使用。构建、克隆和打包只按 [SKILL.md](../SKILL.md) 第 6 步做一次。
-
-默认跟随系统。选择与系统一致的语言时，仅清除本应用默认 NVS 的 `lang` 覆盖值，其他选择保存在应用命名空间。保存后重新读取覆盖状态。应用 NVS 异常时记录错误，优先显示可读的系统语言，否则使用应用默认语言。

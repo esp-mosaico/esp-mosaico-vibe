@@ -129,7 +129,7 @@ A frame exceeding the stall threshold (e.g. 500 ms) cancels active touches:
 
 ## Device Operations & Checkpoints
 
-Use the workspace's 0.2 `mosaico.py iris` CLI (see `references/device-ops.md` and workspace `mosaico-device-operations`):
+Use the workspace's `mosaico.py iris` CLI (see `references/device-ops.md` and workspace `docs/project-gateway.md`):
 - Omit `--skip-build` after edits; confirm `firmware_sha256 == shasum -a 256 build/<app>.elf`.
 - Record each round (what was measured, change, gates + negative controls, same-boot A/B fps & `interval max`, failures) and archive `build/sdkconfig` with each checkpoint tag.
 
@@ -141,6 +141,6 @@ Use the workspace's 0.2 `mosaico.py iris` CLI (see `references/device-ops.md` an
 - `references/region-apps.md` — region-drawn Canvas apps, mirrors, textured meshes, transitions, vector fills.
 - `references/pie-simd.md` — ESP32-S31 PIE ISA facts, self-check and verify patterns.
 - `references/measurement-and-gates.md` — profiler, log format, A/B switch, gate list, negative controls, `mprotect` guard.
-- `references/device-ops.md` — 0.2 `mosaico.py iris` build/flash/measure loop and shell traps.
+- `references/device-ops.md` — `mosaico.py iris` build/flash/measure loop and shell traps.
 - `scripts/perf_windows.py` — parse newest-boot perf windows and A/B summaries from `iris logs --snapshot` or Gateway JSON.
 - `assets/` — `producer_runner.c`, `gsp_producer_adapter.c`, `producer_contract_test.c`, `pie_expand565.S`, `pie_repack565.S`.

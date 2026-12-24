@@ -4,7 +4,7 @@
 
 ## 准备交付目录
 
-新任务在生成版本锁前执行。设 `SOURCE` 为原 Idea 绝对路径，`SLUG` 为单层项目标识。下面两种用法选一条。
+新任务仅在需要独立交付记录时执行。设 `SOURCE` 为原 Idea 绝对路径，`SLUG` 为单层项目标识。下面两种用法选一条。
 
 ```sh
 # 默认自动创建 <Skill 仓库根目录>/deliverables/<项目标识>/
@@ -16,11 +16,11 @@ python -B scripts/delivery.py --root "$DELIVERABLES" --slug "$SLUG" prepare --so
 
 检查退出码。读取输出的 JSON，将 `root`、`delivery`、`lock`、`evidence` 分别赋给 `DELIVERABLES`、`D`、`LOCK`、`E`。下文所有命令复用这些绝对路径。`prepare` 只创建缺失的目录，不会覆盖已存在的锁、源码或固件。使用 `--delivery "$D"` 时传入完整项目目录，不能再叠加 `--root` 或 `--slug`。
 
-仓库内运行时自动定位脚本所属的 Skill 仓库。安装副本读取安装时写入的 `.mosaico-source-root`。记录缺失或失效时，从当前目录向上查找包含该 Skill 和安装脚本或 Git 元数据的仓库。找不到时从正确的仓库运行、重新安装或明确传入 `--root`。不得将原 Idea 仓库误作输出根目录。
+仓库内运行时自动定位脚本所属的 Skill 仓库。安装副本读取安装时写入的 `.mosaico-source-root`。记录缺失或失效时，从当前目录向上查找包含该 Skill 和安装脚本的仓库。找不到时从正确的仓库运行、重新安装或明确传入 `--root`。不得将原 Idea 仓库误作输出根目录。
 
 ## 1. 环境
 
-激活配套 IDF 环境。在清点时确定 UI 引擎、设备展示方式和需要的字体。Raylib 先按锁准备源码工具链。若必须由项目脚本准备，可在初始化后、应用改动前完成预检。
+在首次构建前执行 `python scripts/refresh_references.py --workspace "$VIBE" --lock-file "$LOCK"`，保留这份本地版本记录。激活配套 IDF 环境。在清点时确定 UI 引擎、设备展示方式和需要的字体。Raylib 先按锁准备源码工具链。若必须由项目脚本准备，可在初始化后、应用改动前完成预检。
 
 ```sh
 python -B scripts/preflight.py --lock "$LOCK" --record "$E/environment.json" --engine raylib --engine-root "$RAYLIB_LITE_ENGINE_ROOT" --display generate --font "$FONT" --generator "$GENERATOR"
@@ -54,7 +54,7 @@ python -B scripts/check_peripherals.py --delivery "$D" --baseline "$BASELINE" --
 
 ## 3. 证据与收尾
 
-第 6 步四条发布命令的成功 JSON 输出分别保存为 `evidence/gate.json`、`inspect.json`、`audit.json`、`package.json`。只保存 JSON，错误日志和失败尝试另存。检查每条命令退出码。打包指定 `--output "$D/release.zip"` 和实际发布名，构建克隆的临时目录名不能用作发布名。核对两个仓库 HEAD 和干净状态。只把核对过的 .irisfw 复制到 `$D/firmware/`。生成报告前，构建克隆及原始固件仍须可读。
+[发布流程](release-workflow.md) 中 check-vibe、inspect-fw、audit-repo、package 四条命令的成功 JSON 输出分别保存为 `evidence/gate.json`、`inspect.json`、`audit.json`、`package.json`。只保存 JSON，错误日志和失败尝试另存。检查每条命令退出码。打包指定 `--output "$D/release.zip"` 和实际发布名，构建克隆的临时目录名不能用作发布名。核对两个仓库 HEAD 和干净状态。只把核对过的 .irisfw 复制到 `$D/firmware/`。生成报告前，构建克隆及原始固件仍须可读。
 
 ```sh
 python -B scripts/delivery.py --delivery "$D" scan

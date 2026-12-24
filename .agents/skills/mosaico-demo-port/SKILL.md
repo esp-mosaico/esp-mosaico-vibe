@@ -4,7 +4,7 @@ description: >
   Port a standalone or web demo package onto ESP-Mosaico (ESP32-S31 / esp-mosaico-vibe) —
   project layout, IDF build traps, host probes, native 480x480 simulator parity, IMU orientation,
   board-only runtime pitfalls (SRAM/PSRAM, stack, fonts, touch, audio/haptics, NAND, radios), and
-  cutting a clean standalone release repo. Use workspace `mosaico-device-operations` for flashing.
+  cutting a clean standalone release repo. Use workspace `docs/project-gateway.md` for flashing.
 ---
 
 # Porting a Demo Package onto ESP-Mosaico
@@ -24,7 +24,7 @@ project layout -> device build -> host tests & probes -> PC simulator -> board v
 - **Keep `esp-mosaico-vibe` read-only.** Never hand-edit framework files or submodules. Keep the canonical app package as source of truth. If a tool requires a generated work copy under `vibe/projects/<name>`, track both paths, never edit only the work copy, never copy build outputs back, and run a SHA-256/`diff -rq` parity check before every long build or install.
 - **Copy without stale mtimes.** `shutil.copytree` / `copy2` preserve mtimes, so Ninja keeps stale `.o` files (silent struct-layout crashes). Use `copy_function=shutil.copy`, and delete `build/esp-idf/<component>` whenever a mismatch is suspected.
 - **Never clean or commit unrelated untracked projects** in a shared `vibe` checkout. Stage only your own path and check `git diff --cached --name-only` (prefer a separate repo or `git worktree`).
-- **One board per session, identified by `device_id` (not USB port).** Cables and port indices shift. Never kill another session's Gateway or open USB/serial while Gateway owns the device; coordinate through `mosaico.py iris` (see workspace `mosaico-device-operations`).
+- **One board per session, identified by `device_id` (not USB port).** Cables and port indices shift. Never kill another session's Gateway or open USB/serial while Gateway owns the device; coordinate through `mosaico.py iris` (see workspace `docs/project-gateway.md`).
 - **Sim-first, native 480×480 frames only.** Walk every UI/interaction change through the PC simulator before flashing. Measure pixels and hit rectangles only on the simulator's native 480×480 PNG/RGB565 output — never on a scaled browser-pane screenshot.
 - **Turn "feel" requests into metrics** ("倾斜太慢", "指针不跟手", "容易误触"): define a metric + host probe (§4), tune, and report before/after numbers.
 
@@ -177,4 +177,4 @@ Follow `docs/mosaico-cli.md` and `docs/project-gateway.md`. Use only `python3 mo
 - `references/i18n.md` — bilingual (ZH/EN) C UI lookup, wrapping, and layout checks.
 - `references/audio-haptics.md` — licensed audio sourcing, baking, BSP vibration patterns, host tests.
 - `references/storage-and-camera.md` — persistent storage (`sysmeta` Vibe Mode NVS reuse & safety rules, default `nvs` `0x200000`, SPI NAND LittleFS), no auto-format policy, hardware JPEG photo path.
-- Performance, stutter, SRAM/PSRAM, PIE/PPA, and RGB565 dithering: `mosaico-frame-perf` skill.
+- Performance, stutter, SRAM/PSRAM, PIE/PPA, and RGB565 dithering: profile in the host and device builds.

@@ -1,6 +1,6 @@
 # 独立 Idea 仓库与离线发布包
 
-本文件只说明目录和三份清单。克隆、`check-vibe`、构建和打包的次数以 [SKILL.md](../SKILL.md) 为准。最终 Idea 仓库按同包 [Release 规范第 2 节](release-docs/RELEASE_SPEC.md) 的推荐结构整理，并由 [schema](release-docs/schemas/mosaico-ideas.schema.json) 与 `mosaico-ideas-release` 的打包命令判定具体字段。下图展示默认位置。指定交付根目录后，用该路径替换 `<Skill 仓库根目录>/deliverables/`。交付根目录不进入 Idea 仓库或发布包。
+参考工作区 `docs/ideas-release.md` 和当前 Utils 中的 `mosaico-tools/docs/ideas-file-release/`。
 
 ```text
 <Skill 仓库根目录>/
@@ -26,7 +26,7 @@
     └── release.zip                   # 离线校验后的官网提交文件
 ```
 
-`THIRD_PARTY_LICENSES.md`、`CHANGELOG.md`、`components/` 索引、`docs/`、具体图标/字体/封面文件按项目依赖、资源配置和 [Release 规范](release-docs/RELEASE_SPEC.md) 条件增加，不为凑目录放空文件。`README.md` 严格英文，`README_CN.md` 简体中文并互链；默认简中时两份 README 避免共用登记封面，英文版可用现有英文图。网站中文 README 保持其主语言，不混入英文切换页。`mosaico-ideas.json` 的资源路径相对**仓库根目录**；`website/README.md` 的图片链接相对**website 目录**。所有本机绝对路径、凭据、构建目录、安装包和视频不得提交进源码仓库。
+参考工作区 `docs/ideas-release.md` 和当前 Utils 中的 `mosaico-tools/docs/ideas-file-release/`。
 
 ## 三层清单不要混用
 

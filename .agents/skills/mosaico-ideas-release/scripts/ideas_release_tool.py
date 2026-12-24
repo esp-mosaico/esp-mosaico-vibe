@@ -25,6 +25,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from refresh_references import workspace_root, snapshot
+
 DEFAULT_SERVER = "https://mosaico.ai"
 DEFAULT_UV_PYTHON = "3.12"  # Pillow<12 and freetype-py wheels require Python <= 3.12
 VIBE_CLI = Path("submodule/esp-mosaico-utils/mosaico-tools/mosaico.py")
@@ -741,9 +743,7 @@ def cover_errors(project: Path, config: dict) -> list[str]:
 
 def check_source_icon(project: Path, name: str, workspace: str | None) -> None:
     """Use the same path, byte and image checks as generated_resources in Utils."""
-    configured = workspace or os.environ.get("ESP_MOSAICO_VIBE")
-    root = Path(configured).expanduser().resolve() if configured else next(
-        (p for p in Path(__file__).resolve().parents if (p / ".mosaico.json").is_file()), None)
+    root = workspace_root(workspace)
     if root is None or not (root / VIBE_CLI).is_file():
         raise ValueError("Supply --workspace with initialized Utils for icon checks")
     if not isinstance(name, str) or not name or chr(0) in name:
@@ -1394,7 +1394,10 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
             if not ok_u:
                 errors.append(f"Unreachable external URL: {u} ({detail})")
 
+    revision = subprocess.run(["git", "-C", str(proj), "rev-parse", "HEAD"],
+                              text=True, capture_output=True)
     result = {
+        "commit": revision.stdout.strip() if revision.returncode == 0 else None,
         "ok": len(errors) == 0,
         "project": str(proj),
         "versions": versions,
@@ -1463,6 +1466,7 @@ def cmd_check_vibe(args: argparse.Namespace) -> None:
     """Compare only local inputs against the task's immutable startup record."""
     env = dict(os.environ, GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
     issues = []
+    commit = None
 
     def git(root, *command):
         if not (root / ".git").exists():
@@ -1484,20 +1488,23 @@ def cmd_check_vibe(args: argparse.Namespace) -> None:
         lock = read(Path(args.lock_file))
         if lock["schema"] != 1 or not lock["synced_at"]:
             raise ValueError("Invalid startup lock")
-        vibe = Path(args.workspace) if args.workspace else Path.home() / "Desktop/esp-mosaico-vibe-official"
+        vibe = workspace_root(args.workspace)
         project = Path(args.project).resolve()
-        compare("Vibe", git(vibe, "rev-parse", "HEAD"), lock["vibe"])
+        commit = git(project, "rev-parse", "HEAD")
+        for key, value in snapshot(vibe).items():
+            compare(key, value, lock[key])
         compare("ESP-IDF", git(Path(args.idf_path), "rev-parse", "HEAD"), lock["idf"])
-        for root in (vibe, project):
-            compare(str(root), git(root, "status", "--porcelain", "--ignore-submodules=none"), "")
-            for key in ("utils", "bsp"):
-                rel = "submodule/esp-mosaico-" + key
-                if key == "bsp" and root == project and not git(root, "ls-tree", "HEAD", rel) and not (root / rel).exists():
-                    continue
-                compare(f"{root} {key} pin", git(root, "rev-parse", "HEAD:" + rel), lock[key])
-                compare(f"{root} {key} checkout", git(root / rel, "rev-parse", "HEAD"), lock[key])
+        compare(str(project), git(project, "status", "--porcelain", "--ignore-submodules=none"), "")
+        in_workspace = project.is_relative_to(vibe / "projects")
+        for key in ("utils", "bsp"):
+            rel = "submodule/esp-mosaico-" + key
+            if not git(project, "ls-tree", "HEAD", rel) and not (project / rel).exists():
+                if key == "utils" and not in_workspace:
+                    issues.append("Standalone project requires pinned Utils")
+                continue
+            compare(key + " pin", git(project, "rev-parse", "HEAD:" + rel), lock[key])
+            compare(key + " checkout", git(project / rel, "rev-parse", "HEAD"), lock[key])
         ray = lock["raylib"]
-        compare("Raylib descriptor", read(project / "submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json"), ray)
         deps = project / "dependencies.lock"
         manifest = project / "main/idf_component.yml"
         if any(p.exists() and "raylib-lite-engine" in p.read_text(encoding="utf-8") for p in (manifest, deps)):
@@ -1512,7 +1519,7 @@ def cmd_check_vibe(args: argparse.Namespace) -> None:
                 compare("Raylib " + key, marker[key], ray[key])
     except Exception as exc:
         issues.append(f"Local verification failed: {exc}")
-    print(json.dumps({"command": "check-vibe", "mode": "local", "lock": args.lock_file,
+    print(json.dumps({"command": "check-vibe", "mode": "local", "commit": commit, "lock": args.lock_file,
                       "ok": not issues, "issues": issues}, ensure_ascii=False, indent=2))
     if issues:
         sys.exit(2)

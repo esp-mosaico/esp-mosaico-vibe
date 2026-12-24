@@ -3,7 +3,30 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from delivery import safe, load, require, sha
+import hashlib
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def safe(root, name):
+    require(isinstance(name, str) and name and ":" not in name and chr(92) not in name, "Invalid path")
+    path = root
+    for part in name.split("/"):
+        require(part not in ("", ".", "..") and part.lower() != ".git", "Invalid path")
+        path = path / part
+        require(not path.is_symlink() and path.resolve().is_relative_to(root), "Linked or external path")
+    return path
 
 
 def at(obj, keys):

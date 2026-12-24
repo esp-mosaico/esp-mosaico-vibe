@@ -1,6 +1,6 @@
-# Device Operations for Performance Rounds (0.2 Flow)
+# Device Operations for Performance Rounds
 
-Use the consuming `esp-mosaico-vibe` workspace's `python3 mosaico.py` and `.agents/skills/mosaico-device-operations` for ownership, target selection, takeover, and recovery.
+Use the consuming `esp-mosaico-vibe` workspace's `python3 mosaico.py` and `docs/project-gateway.md` for ownership, target selection, takeover, and recovery.
 
 > **Retired 0.1 scripts/paths (removed):** shared `127.0.0.1:8443` Gateway, `/v1/*` HTTP endpoints, `mosaico.py install`, `gw_private.sh` (`--no-discover-usb`), `install_guarded.sh`, `board_play.py`, `version_snapshot.sh`, and direct `sqlite3` edits on `gateway.sqlite3`.
 

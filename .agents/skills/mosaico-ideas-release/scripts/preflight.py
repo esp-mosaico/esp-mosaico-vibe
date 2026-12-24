@@ -11,7 +11,6 @@ import subprocess
 import sys
 
 SKILL = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(SKILL.parent / "mosaico-ideas-release" / "scripts"))
 import ideas_release_tool as release
 
 

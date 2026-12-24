@@ -36,6 +36,7 @@ def report(root, build, notes):
             "Evidence belongs to a different task")
     require(all(x["ok"] is True for x in (gate, fw, audit, pkg))
             and not gate["issues"] and Path(gate["lock"]).resolve() == lockfile
+            and gate.get("commit") == audit.get("commit") == rev
             and gate["mode"] == "local" and not audit["errors"]
             and Path(audit["project"]).resolve() == build, "Failed or stale release evidence")
     require(fw["signed"] is False and fw["chip_id"] == 32

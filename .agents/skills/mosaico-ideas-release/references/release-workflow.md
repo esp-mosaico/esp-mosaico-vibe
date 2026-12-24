@@ -7,15 +7,15 @@ Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill
 ```sh
 # Start once from the release skill directory. Skip this step if the task already has a lock.
 # Set LOCK to an absolute, task-specific path beside the repo.
-python ../mosaico-idea-review/scripts/refresh_references.py --lock-file "$LOCK"
+python scripts/refresh_references.py --workspace "$VIBE" --lock-file "$LOCK"
 # After building, verify locally. For Raylib append --engine-root "$RAYLIB_LITE_ENGINE_ROOT".
 python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"
 # Stop on mismatch. Do not update.
 
 python3 "$TOOL" detect-cli --project "$PROJECT" --workspace "$VIBE"
-python3 "$TOOL" audit-repo --project "$PROJECT"
+python3 "$TOOL" audit-repo --workspace "$VIBE" --project "$PROJECT"
 # Note: if `ui_i18n.status` is "chinese_only", prompt the user to consider adding English UI support
-# (mosaico-demo-port/references/i18n.md + sysmeta/vibe_prefs 'lang') before proceeding as Chinese-only.
+# (the project localization policy + sysmeta/vibe_prefs 'lang') before proceeding as Chinese-only.
 python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
 python3 "$TOOL" categories --server https://mosaico.ai --group software
 python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server https://mosaico.ai
