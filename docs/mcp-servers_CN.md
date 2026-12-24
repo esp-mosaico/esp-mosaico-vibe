@@ -22,47 +22,9 @@ ESP-IDF、目标芯片、组件版本及所属源码核对结果。远程建议�
 
 使用仓库已提交的对应客户端配置即可，无需执行 `mcp add`，也无需复制到全局设置。
 配置仅包含服务名、URL 和客户端要求的传输类型，保留客户端默认超时与工具授权行为，
-不包含凭据。本次接入验证中，下述只读查询无需认证即可完成。
-若服务之后要求认证，请使用客户端登录流程，将凭据保存在客户端本地凭据存储中。
+不包含凭据。离线时从工作区和锁定的组件文档查找接口。
 
-### Codex
-
-共享配置为 [`.codex/config.toml`](../.codex/config.toml)。Codex 仅加载可信项目的
-项目级配置。通过客户端正常流程打开并信任工作区，然后重启会话以加载服务。
-在工作区根目录检查实际生效的配置：
-
-```sh
-codex mcp list
-codex mcp get esp-pilot
-codex mcp get esp-component-registry
-```
-
-这些命令展示配置，不代表工具调用成功。在交互式 Codex 会话中使用 `/mcp`
-查看连接状态和可用工具，再执行下述只读查询。
-详见 [Codex MCP 文档](https://developers.openai.com/codex/mcp)。
-
-### Claude Code
-
-共享配置为 [`.mcp.json`](../.mcp.json)。在工作区根目录启动 Claude Code，
-完成工作区信任和项目 MCP 服务批准提示。检查服务是否被识别：
-
-```sh
-claude mcp list
-claude mcp get esp-pilot
-claude mcp get esp-component-registry
-```
-
-尚未批准的项目服务可能显示为待批准。批准后，这些命令也会检查服务健康状态。
-在会话中使用 `/mcp` 查看状态和工具，再执行下述只读查询。
-详见 [Claude Code 项目级配置](https://code.claude.com/docs/en/mcp#project-scope)。
-
-### Cursor
-
-共享配置为 [`.cursor/mcp.json`](../.cursor/mcp.json)。在 Cursor 中打开工作区根目录，
-完成出现的工作区信任提示，然后进入 Cursor Settings 的 MCP 设置区域。
-确认两个服务均已启用并连接，查看工具列表。修改配置后，如有必要，重启连接或
-重新加载窗口。在 Agent 对话中执行下述只读查询，并按客户端提示批准工具调用。
-详见 [Cursor MCP 文档](https://cursor.com/docs/mcp)。
+Codex `.codex/config.toml` · Claude Code `.mcp.json` · Cursor `.cursor/mcp.json`
 
 ## 验证实际查询
 
