@@ -1,41 +1,33 @@
 | Supported Targets | ESP32-S31 |
 | ----------------- | --------- |
 
-# App English Name
+# {{APP_NAME}}
 
 * [中文版](./README_CN.md)
 
-![App English Name](docs/images/en/cover-hero.png)
+{{SUMMARY}}
 
-One-paragraph summary of what this **ESP-Mosaico (ESP32-S31)** application does and its primary workflow.
+Current release **v{{VERSION}}**
 
-Current release: **v0.1.0** ([Apache License 2.0](LICENSE) · [Changelog](CHANGELOG.md)).
+## Features and requirements
 
-<!-- Remove this callout if the app does not take over the High-Speed USB-C OTG port. -->
-> **Returning to Vibe Mode**: While this app runs, the board owns the High-Speed USB-C OTG port and does not enumerate as ESP-Iris. Return to Vibe Mode via **Settings -> Vibe Mode**, or **hold the AI key while powering on**.
+{{VERIFIED_FEATURES}}
 
-## Features
+{{REQUIRED_AND_OPTIONAL_HARDWARE_NETWORK_AND_SERVICES}}
 
-- Feature 1 (describe verified behavior only).
-- Feature 2.
+## Quick start and controls
 
-## Hardware Requirements
+{{BUILD_INSTALL_AND_CONTROLS}}
 
-- **Required**: ESP-Mosaico (ESP32-S31).
-- **Optional**: None (or list supported expansion boards).
+{{VERIFIED_RETURN_TO_VIBE_MODE}}
 
-## Quick Start
+## Credits and permissions
 
-1. Build against the pinned ESP-IDF commit `7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe` inside `esp-mosaico-vibe`.
-2. Install via `python3 mosaico.py iris system-update --project projects/<name>`.
-
-## Controls
-
-| Action | Behavior |
-| --- | --- |
-| Tap | Select or toggle |
-| AI key | Custom action / return |
-
-## License and Attributions
-
-Licensed under Apache-2.0. See [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for bundled font and asset notices.
+<!-- Replace each marker using verified information. Remove inapplicable lines.
+     Link only to files and repositories that exist. Keep private evidence offline. -->
+- Original work and adaptation — {{ORIGINAL_AUTHOR_SOURCE_AND_CHANGES}}
+- Code — {{CODE_OWNER_AND_ACTUAL_LICENSE_OR_USAGE_TERMS}}
+- Artwork and screenshots — {{IMAGE_CREDITS_AND_TERMS}}
+- Fonts — {{FONT_CREDITS_AND_TERMS}}
+- Audio — {{AUDIO_CREDITS_AND_TERMS}}
+- Third-party components — {{COMPONENT_NOTICES_OR_LINK}}
