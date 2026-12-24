@@ -8,9 +8,9 @@ To keep data alive across **reboots** and **switching to another Idea**, pick th
 
 | Tier / Partition | Offset & Size | Survives reboot & switching Idea? | Survives partition-table change? | Survives Vibe factory reset? | Recommended use |
 | --- | --- | --- | --- | --- | --- |
-| `sysmeta` (`data/nvs`, `MOSAICO_SYSMETA_PARTITION`) | `0x00c000`, 80 KB (`immutable_layout`) | **Yes** | **Yes** | Partially (clears only `wifi`, `shared`, `vibe_prefs`, `settings`) | **Read-only reuse** of Vibe Mode Wi-Fi, shared keys, and system preferences; only use for tiny app writes (`≤ 1–2 KB`) if strictly required (see safety rules below) |
+| `sysmeta` (`data/nvs`, `MOSAICO_SYSMETA_PARTITION`) | `0x00c000`, 80 KB (`immutable_layout`) | **Yes** | **Yes** | Partially (clears only `wifi`, `shared`, `vibe_prefs`, `settings`) | **Read-only reuse** of Vibe Mode Wi-Fi, shared keys, and system preferences |
 | Default `nvs` (`data/nvs`) | `0x200000`, 64 KB (template convention) | **Yes** (if every app keeps `0x200000` and does not erase `nvs`) | Only if the other app keeps `0x200000` / `0x10000` | Yes | **Default for app-owned small KV** (settings, overrides, high scores, small state) in a dedicated app namespace |
-| SPI NAND (`/nand/<app>/`, LittleFS) | External SPI NAND | **Yes** | **Yes** | Yes (unless user wipes NAND) | **Large or binary data**: saves, photos, audio, logs, caches, disk images |
+| SPI NAND (`/nand/<app>/`, LittleFS) | External SPI NAND | **Yes** | **Yes** | Not guaranteed after reset or formatting | **Large or binary data**: saves, photos, audio, logs, caches, disk images |
 
 Ordinary `.irisfw` packages are blocked by `system-update` / `ideas_firmware.py` from writing any `nvs` subtype (`0x02`) or any offset `< 0x210000`, and from altering `immutable_layout` (`otadata`, `phy_init`, `sysmeta`, `vibe_mode`, `coredump`). **Never bundle `sysmeta.bin` or `nvs.bin` inside an `.irisfw`.**
 
@@ -35,8 +35,7 @@ System preferences are stored as **`u32`** integers in namespace `vibe_prefs` of
 | --- | --- | --- |
 | `brightness` | `u32` | Panel backlight percentage, currently `20–100`, fallback `80` (not software RGB gain; restore after temporary dimming/AOD/sleep) |
 | `lang` | `u32` | `1` = English, `2` = Simplified Chinese |
-| `timeout` | `u32` | Screen sleep timeout in seconds, `0–600`, `0` = disabled, fallback `0` |
-| `rotate` | `u32` | Auto-rotation boolean (`0` / `1`), default off |
+| `timeout` | `u32` | See the workspace settings guide for version-specific timeout handling |
 | `haptics` | `u32` | Haptics boolean (`0` / `1`), default on |
 
 Do **not** read `open_confirm` / `confirm_cnt` as in-app settings (they are Vibe's app-launch confirmation policy), and do **not** duplicate Vibe's legacy `wifi` or `settings/language` migrations.
@@ -71,52 +70,18 @@ static void load_vibe_prefs_readonly(uint32_t *brightness, uint32_t *lang, bool 
    - Keep the exact `nvs, data, nvs, 0x200000, 0x10000` line from `hello_world` / `blank_game` templates.
    - Use a **dedicated, unique namespace** (`≤ 15` ASCII chars, e.g. `app_<slug>` or a short product slug) so multiple Ideas coexist cleanly in `nvs`.
    - Store **explicit user overrides** here rather than writing back to `sysmeta`. For example, if the user selects "Forget Wi-Fi" inside your app, write an empty string/flag in your own namespace so the app stays offline instead of silently falling back to `sysmeta/shared`.
-   - **Be conservative with `nvs_flash_erase()`:** `nvs` is shared across standard Ideas and is **not** inside `immutable_layout` (`immutable_layout` ends at `coredump` `0x200000`). Only erase `nvs` on `ESP_ERR_NVS_NO_FREE_PAGES` / `ESP_ERR_NVS_NEW_VERSION_FOUND` according to an explicit policy (log a warning — it clears other apps' `nvs` namespaces), never on arbitrary errors, and **never** erase `sysmeta`.
-2. **Writing tiny cross-app/cross-layout KV into `sysmeta` (advanced — only when strictly required).**
-   - **Caveat:** Official `vibe-settings.md` and `mosaico_shared.h` define `sysmeta` as **read-only** for ordinary apps (`mosaico_shared_get` has no `set` counterpart), and `sysmeta` is only **80 KB** shared with boot intent, OTA status, and ESP-Iris pairing/identity (`CONFIG_ESP_IRIS_NVS_PARTITION_NAME="sysmeta"`).
-   - If the product explicitly requires data to survive even when another app moves or erases `nvs` (and cannot use `/nand`), enforce **all** of these hard rules:
-     - **Never erase or format `sysmeta`** under any circumstance (breaks returning to Vibe Mode and wipes ESP-Iris identity/pairing).
-     - **Check headroom before every write** with `nvs_get_stats(MOSAICO_SYSMETA_PARTITION, &st)` and keep generous free entries/pages (e.g. abort write if `st.free_entries < 256` or `st.available_entries` is tight). Filling `sysmeta` causes `mosaico_boot_v2/intent` writes to fail and traps the device out of Vibe Mode.
-     - **Choose the right namespace:**
-       - Use `shared` **only** for tiny UTF-8 strings (`≤ 256 B`, key 1–15 `[a-z0-9_]`) intentionally shared with other Ideas and exposed in Vibe Mode's *Shared information* (cleared on Vibe factory reset).
-       - Use a **dedicated app namespace** (`≤ 15` chars) for private persistent keys. **Never touch reserved/system namespaces:** `mosaico_boot_v2`, `iris_ota_demo`, `update`, `vibe_prefs`, `vibe_reset`, `wifi`, `settings`, or ESP-Iris namespaces. Note that Vibe factory reset only clears its allowlist (`wifi`, `shared`, `vibe_prefs`, `settings`), so dedicated namespaces are not auto-cleared.
-     - **Never overwrite `wifi_ssid`, `wifi_password`, or ordinary `vibe_prefs/*` settings** from an app. The `mosaico-idea-review-release` workflow has one narrow user-selected exception: after the user enters its Boot-key language page and chooses a language, it may write only `vibe_prefs/lang` (1 or 2), after checking the target Vibe version's contract and NVS headroom. If that contract disallows the write, report the blocker rather than bypassing it.
-     - **Strict budget & low write frequency:** Keep total usage tiny (`≤ 1–2 KB` per app). Coalesce changes; never write in a render/tick loop (flash writes stall the cache on both cores and wear flash).
-     - Always call `nvs_commit()` and close the handle; run from a task with an internal-SRAM stack (or when flash auto-suspend is safe).
-3. **Large data / saves / media: SPI NAND (`/nand/<app>/...`)** — see below.
+   - **Be conservative with `nvs_flash_erase()`:** `nvs` is shared across standard Ideas and is **not** inside `immutable_layout` (`immutable_layout` ends at `coredump` `0x200000`). Never automatically erase either partition on initialization failure.
+2. **Shared configuration:** Treat all of `sysmeta` as read-only. Reuse the template's
+   `app_config_load_wifi()` before implementing any app-specific provisioning.
+   Store language overrides in the app's own namespace in default NVS.
 
 ## Where to store user files (SPI NAND)
 
-The 16 MB flash is taken by Recovery, the app slot and `ui_apps`, and a flash write stalls the cache (and the
-frame). User files (photos, recordings, logs) belong on the board's **SPI NAND**, mounted the way Recovery mounts
-it, so both see the same file system:
-
-| item | value |
-|---|---|
-| bus / pins | `BSP_NAND_*` from the vibe BSP's `bsp/nand_flash.h` (SPI3, GPIO 20–25): take HOLD and WP high first, half-duplex SIO, the BSP's default clock/queue/transfer sizes |
-| driver | `espressif/spi_nand_flash` 1.4.4 with `CONFIG_NAND_FLASH_ENABLE_BDL=y` (without it `spi_nand_flash_init_with_layers` is undeclared) |
-| wear levelling | `dhara` 1.0.0 (pinned) |
-| file system | `joltwallet/littlefs` 1.22.3, mount point `/nand` |
-| Kconfig that must match Recovery | `CONFIG_LITTLEFS_OBJ_NAME_LEN=255`, `CONFIG_LITTLEFS_CACHE_SIZE=4096`, `CONFIG_LITTLEFS_MALLOC_STRATEGY_SPIRAM=y` (a mismatch fails the mount with a cache_size error) |
-| app directory | `/nand/<app>/...` (fangya: `/nand/fangya/photos/NNNN.jpg`) |
-
-Adding `littlefs` to `idf_component.yml` re-solved the tree and moved `dhara`, `tinyusb` and `lvgl` upward; pin each
-with `==` (`dhara ==1.0.0`, `tinyusb ==0.21.0~1`, `lvgl ==9.5.0`) and compare the resolved versions in the lock.
-
-Bring the NAND up only for the operation (mount, write, unmount, free the SPI bus), like the radios: nothing else
-then holds its bus, DMA or cache. Note that LittleFS consumes and releases the block device on a *failed* mount:
-don't release it a second time in your error path.
-
-## Never format on your own
-
-- Mount read-only-first in spirit: try the mount with `format_if_mount_failed = false`. A blank NAND fails with
-  "Corrupted dir pair" — that is a board with no file system, not a bug. fangya's probe read logical blocks 0/1
-  fully erased (0xff) before any decision.
-- Formatting erases whatever other firmware put there. It is the **user's** decision, per board. Then do it once,
-  through an explicit command that cannot be triggered by a tap: fangya uses ESP-Iris RPC 0x1001 method 5 with the
-  payload `"FORMAT"`, which mounts as Recovery does and lets LittleFS format only if that mount fails, then creates
-  the app directory (measured: ~508 ms for 120 MB).
-- Until then, the save path must fail honestly: "照片没存上 · 再点一次保存", never a fake "saved".
+Follow `projects/AGENTS.md`. Use the pinned BSP's `mosaico_nand_storage` component
+with `CONFIG_MOSAICO_NAND_STORAGE_ENABLE`. Mount with `mosaico_nand_storage_mount()`,
+store files under `/nand/<app>/`, close files and call `mosaico_nand_storage_reclaim()`
+after committed changes. Never mount the raw block device or format on failure.
+Report failures to the user and retain access to Vibe Mode for recovery.
 
 ## The photo path
 

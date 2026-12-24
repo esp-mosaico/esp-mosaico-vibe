@@ -9,7 +9,7 @@
 1. Boot 短按展示原厂语言页。保存当前场景、焦点、输入、动画、计时基准与暂停状态。只暂停会受遮挡影响的交互和对局时钟。后台采集、闹钟、真实时间倒计时等按产品语义继续。屏蔽触发本页及退出本页的按下和释放事件，避免点击透传。
 2. Raylib 用 `language_page_hit` 识别选择，GSP 用对应点击绑定。`idea_choose(&lang, choice, persisted, &ops, ctx)` 在应用线程串行执行。`stage` 准备资源，`save` 按契约提交，`publish` 只切换已就绪资源和刷新控件。`discard` 在任一失败时清理部分加载并恢复旧资源。纹理紧张时先释放可重建的旧纹理，保留业务模型和重建依据。恢复失败时保留可操作语言页，禁止进入资源不完整的场景。
 3. `IDEA_RETRY` 留在选择页，记录具体失败原因。`IDEA_INVALID` 忽略无效输入。`IDEA_APPLIED` 或 `IDEA_UNCHANGED` 标记已持久化并返回原场景。已保存的当前语言不重复写入，无有效存储值时首次明确选定默认语言可以补写。同步重算布局和时钟差值。验证双向切换、重复选择、原已暂停、资源加载失败、保存失败、重启读取。不能保持状态时记录原因与用户影响。
-4. [idea_prefs.h](../assets/runtime/idea_prefs.h) 仅适用于已确认 `u32` 契约的 ESP-IDF。由项目初始化相关分区并处理错误，禁止擦除。`idea_language_read` 返回有效性给 persisted，`idea_language_write` 仅更新 lang，保存回调只在 ESP_OK 后返回成功。音量仅按需调用 `idea_volume_read`，把 0–100 转换为引擎音量。存储错误记录日志，避免在 ISR 或绘制循环写闪存。模拟器使用本地回调，不引入 NVS 或 GPIO。
+4. [idea_prefs.h](../assets/runtime/idea_prefs.h) 仅适用于已确认 `u32` 契约的 ESP-IDF。由项目初始化相关分区并处理错误，禁止擦除。`idea_language_read` 和 `idea_language_write` 首参均为同一应用专属命名空间（至多 15 字节）。仅读取默认 NVS 中有效的应用覆盖值时 persisted 为真，否则只读系统语言作为回退。仅写默认 NVS 中的应用 lang，保存回调只在 ESP_OK 后返回成功。音量仅按需调用 `idea_volume_read`，把 0–100 转换为引擎音量。存储错误记录日志，避免在 ISR 或绘制循环写闪存。模拟器使用本地回调，不引入 NVS 或 GPIO。
 
 ## 可选的 Raylib 位图字
 
@@ -40,3 +40,5 @@ python scripts/glyphs.py --font "$FONT" --text "$TEXT" --out "$NEW_DIR" --check 
 ```
 
 图像切换 binding 的 target 用 visible。仅有绑定时 execution_checked 为 false，不得标记为编译字符集通过。
+
+默认跟随系统。选择与系统一致的语言时，仅清除本应用默认 NVS 的 `lang` 覆盖值，其他选择保存在应用命名空间。保存后重新读取覆盖状态。应用 NVS 异常时记录错误，优先显示可读的系统语言，否则使用应用默认语言。

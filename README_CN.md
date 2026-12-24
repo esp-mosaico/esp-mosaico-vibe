@@ -25,6 +25,8 @@ python mosaico.py project init my_app
 设备安装与维护使用 **Vibe Mode**；底层烧录使用 **ROM Download Mode**。
 两者的用途、按键和命令见[设备模式](docs/device-modes_CN.md)。
 
+联网应用默认[复用 Vibe Mode 配网](docs/vibe-settings_CN.md)。用户只需在 Vibe Mode 配网一次，模板读取配置，应用的网络服务负责连接。
+
 ## 预览和安装
 
 ```sh

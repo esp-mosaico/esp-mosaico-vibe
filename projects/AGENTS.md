@@ -4,6 +4,14 @@ These rules supplement the [repository rules](../AGENTS.md) for applications in
 `projects/`. Apply them to new or changed application-owned ESP-IDF modules;
 preserve existing public API compatibility and dependency-owned code conventions.
 
+## Shared device configuration
+
+For networked apps, reuse Vibe Mode Wi-Fi via the template's `app_config_load_wifi()`
+or the public `mosaico_shared_get()` reader. Follow [settings ownership](../docs/vibe-settings.md).
+Use RAM-only Wi-Fi driver storage. Keep `sysmeta` read-only and app preferences in
+an app-specific namespace in default NVS. Never log credentials. Verify changing the
+network in Vibe Mode takes effect on next launch without provisioning the app again.
+
 ## Development Guidelines
 
 1. **Organize components by responsibility and keep the entry point minimal.** `app_main()` should only handle initialization, dependency wiring, and startup sequencing. Keep component dependency directions clear; circular dependencies are prohibited.

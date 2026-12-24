@@ -28,6 +28,9 @@ Use **Vibe Mode** for device installation and maintenance, and **ROM Download Mo
 for low-level flashing. See [device modes](docs/device-modes.md) for their purposes,
 buttons and commands.
 
+For connected apps, [configure Wi-Fi once in Vibe Mode](docs/vibe-settings.md).
+The template reads the saved credentials. Your network service establishes the connection.
+
 ## Preview and install
 
 ```sh
