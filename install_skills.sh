@@ -7,6 +7,7 @@ MASTER_DIR="${HOME}/.agents/skills"
 LINK_TARGETS=("${HOME}/.gemini/config/skills" "${HOME}/.claude/skills")
 
 CORE_SKILLS=(
+  "mosaico-idea-review-release"
   "mosaico-ideas-release"
   "mosaico-demo-port"
   "mosaico-frame-perf"
@@ -26,8 +27,8 @@ usage() {
 Usage: ./install_skills.sh [options]
 
 Options:
-  --core-only     Install only the 3 core Vibe skills (release, demo-port, frame-perf)
-  --vibe-only     Install the 4 Vibe Idea skills (core 3 + mosaico-idea-icons)
+  --core-only     Install the 4 core Vibe skills (review-release, ideas-release, demo-port, frame-perf)
+  --vibe-only     Install the 5 Vibe Idea skills (core 4 + mosaico-idea-icons)
   --copy          Copy into client skill directories instead of symlinking from ~/.agents/skills
   --codex-legacy  Also link/copy into ~/.codex/skills (for older Codex builds that ignore ~/.agents/skills)
   --force         Overwrite existing skill entries of the same name
@@ -69,6 +70,23 @@ run() {
   fi
 }
 
+record_source() {
+  local source_root="$SCRIPT_DIR"
+  # Windows Python needs a native path when the installer runs under Git Bash.
+  if command -v cygpath >/dev/null 2>&1; then
+    source_root="$(cygpath -m "$source_root")"
+  fi
+  printf '%s\n' "$source_root" > "$1/.mosaico-source-root"
+}
+
+copy_skill() {
+  local name="$1" dst="$2"
+  run cp -R "$SRC_DIR/$name" "$dst"
+  if [[ "$name" == "mosaico-idea-review-release" ]]; then
+    run record_source "$dst"
+  fi
+}
+
 install_master() {
   local name="$1"
   local src="$SRC_DIR/$name"
@@ -85,7 +103,7 @@ install_master() {
     fi
     run rm -rf "$dst"
   fi
-  run cp -R "$src" "$dst"
+  copy_skill "$name" "$dst"
   echo "OK master: $dst"
 }
 
@@ -103,7 +121,7 @@ attach_target() {
     run rm -rf "$dst"
   fi
   if [[ $USE_COPY -eq 1 ]]; then
-    run cp -R "$SRC_DIR/$name" "$dst"
+    copy_skill "$name" "$dst"
     echo "OK copy: $dst"
   else
     run ln -s "$master" "$dst"

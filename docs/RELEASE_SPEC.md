@@ -1,5 +1,7 @@
 # ESP-Mosaico Release 需求与文档规范
 
+> 本文是通用发布规范。使用 `mosaico-idea-review-release` 完成合入验收时，还须满足该 skill 的双语界面和双语资源内存门禁；本文允许确认后发布中文单语应用的规则不构成合入通过。
+
 > 协议原文见 `reference/ideas-file-release-protocol.md`；Schema 原文见 `schemas/`；起步模板见 `templates/`。
 
 ---
@@ -180,7 +182,7 @@ my-idea/
 5. **启动器图标**：保留矢量源 `device/icon.svg` 与 `64×64` 8-bit RGBA 非交错 PNG `device/icon.png`；若按 Vibe 图标语言绘制，使用 `mosaico-idea-icons` Skill 并执行 `render_icon.py idea.json --out ./out --sizes 64,108`，把 `<id>-64.png` 复制为 `device/icon.png`（`#202326` 底板、`#F0F2F1` 主体、橙/冰蓝/砂金单强调色）。
 6. **演示视频规范（PC 模拟器动态录制，提交 IDEA 时提示用户）**：
    - **何时提示**：新建 IDEA 或发布重大 UI/功能更新（且尚无最新演示视频）时，提交前**必须提示用户通过 PC 模拟器录制动态演示视频**；仅固件小补丁或用户明确拒绝/确认旧视频仍准确时跳过。
-   - **语言要求（有英文界面就尽量录英文）**：**只要该 IDEA 支持英文界面（纯英文或中英双语），提交的演示视频应尽可能全英文**——录制前先将应用切换到英文界面（如 `--lang en`、`sysmeta/vibe_prefs` `lang = 1` 或应用内切换），并让**屏幕 UI 与外部标题/副标题/事件胶囊全部保持纯英文**；**即使** `mosaico.ai` 展示页的 `default_locale` 是 `zh-CN`、静态封面是中文，也不应默认录中文视频。仅当**应用确实没有英文界面**（且用户确认暂不补充）或**用户明确要求中文视频**时，才录制纯中文视频；**禁止单帧内中英混排**（双语应用的英文视频中，允许用 1–2 秒短暂演示 `English ↔ 简体中文 → English` 实时切换）。
+   - **默认语言**：默认**纯英文**（应用切到英文 + 纯英文标题/副标题/事件胶囊），方便 `mosaico.ai` 国际用户理解；仅当用户明确要求中文或应用确认仅支持中文时使用纯中文，**禁止单帧内中英混排**（英文视频中允许用 1–2 秒短暂演示 `EN ↔ 简体中文` 实时切换）。
    - **必须体现真实动态与核心卖点（禁止静态截屏幻灯片）**：规划 4–8 个单焦点章节（典型时长 **20–50 秒**，1.0× 实时速率，等待路由与动画稳定后再触发下一步），展示真实交互动效与应用优势（如 3D 变形、滚动、实时曲线、相机前后翻折镜像、移动/色块识别、模块热插拔、低功耗切换等）；注意事件顺序（例如先做 RGB 色块识别再开补光，避免过曝洗淡蓝色）。优先用 **PC 模拟器**运行真实生产代码（`sim_bridge` RPC 或宿主 `.dylib` 定步长 `step_rgb24`，通过 mock/事件钩子注入翻折、色块、热插拔、IMU、按键等），避免实拍反光与人物意外入镜隐私风险。
    - **画幅与编码**：`1280×720`（16:9，匹配 `mosaico.ai` 播放器比例，避免黑边）@ `30 fps`，左/主区嵌 1:1 `480×480` 圆角边框画面（可配触控涟漪、实体键发光、硬件事件胶囊、分段进度条与 WCAG ≥ 4.5:1 纯单语文案）；**MP4（H.264 `libx264`，`-pix_fmt yuv420p`，`-crf 20`–`21`，`-movflags +faststart`）**，默认**无音轨**（若加配乐须确保原创/CC0/规范署名 CC-BY 或经确认的 AI 生成/授权音频）。
    - **平台限制与上传通道（严禁进 Git 或 ZIP）**：实测 `mosaico.ai` **客户端直接拒绝 `.gif`**（仅支持 `JPG / PNG / WebP` 图片与 `MP4 / WebM / MOV` 视频），且 CLI ZIP 的 `website.covers` 仅允许单帧静态图；MP4 体积通常比 GIF 小 4–5 倍且更清晰。成品保存在 `.gitignore` 覆盖的 `dist/<slug>-v<version>-demo.mp4`（或 `build/`），通过网页端编辑页「**图片**」图库（**添加图片/视频**）上传并拖至 **2 号位**（**1 号位保留静态封面**），保存草稿并刷新 Preview 核验 `16:9` 播放、时长、HTTP 206 拖动与 `.irisfw` 附件完好；**未经授权不得勾选合规声明或提交审核**。
@@ -199,43 +201,25 @@ my-idea/
 
 ## 8. 标准发布命令流与 `audit-repo` 速查
 
-### 8.0 提交后、发布前：检查并更新 `esp-mosaico-vibe`（含 BSP）
+### 8.0 开工同步与交付前本地核对
 
-提交应用代码后、执行打包与发布前，必须先检查 `esp-mosaico-vibe` 是否为上游最新，确保 `esp-mosaico-bsp`、`esp-mosaico-utils` 等依赖处于最新版本：
+开工时联网同步一次，以 `~/Desktop/esp-mosaico-vibe-official` 当时的官方 main 及其配套提交为准。LOCK 为成果目录内的绝对路径 `deliverables/<idea-slug>/versions.lock.json`，放在 repo 和发布包之外。续做同一任务直接复用，另开任务用新的文件名并保留旧记录。同步失败不得声称已锁定最新版。从合并包根目录运行 `python skills/mosaico-idea-review-release/scripts/refresh_references.py --lock-file "$LOCK"`。已由验收入口执行时直接复用。
 
-```bash
-TOOL="$HOME/.agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py"
-PROJECT="/path/to/my-idea"
-VIBE="/path/to/esp-mosaico-vibe"
-
-# 只读检查：默认 git fetch origin，校验 HEAD、所有已初始化 submodule 状态以及 AGENTS.md 固定 IDF SHA
-python3 "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE"
-```
-
-若 `check-vibe` 返回非零（退出码 `2`，落后上游或 submodule 漂移）：
-1. 拉取最新 `esp-mosaico-vibe` 与子模块（若共享工作区正在被其他会话使用或有未提交改动，改用独立 `git worktree` / 新克隆；若项目用 `deps/esp-mosaico-vibe` 子模块锁定，则同步提交更新后的子模块指针）：
-   ```bash
-   git -C "$VIBE" pull --ff-only origin main
-   git -C "$VIBE" submodule sync --recursive && git -C "$VIBE" submodule update --recursive
-   ```
-2. 核对新版 `vibe/AGENTS.md` 中的固定 `ESP-IDF` SHA；如有变更，先切换 `IDF_PATH`。
-3. 如 `dependencies.lock` 锁定了旧路径/旧版本，先备份再重解依赖并 diff；删除 `build/sdkconfig`（**不要** `fullclean`）使新默认值生效；若 `ESP-GSP`/`GSPC` 升级，同步清理旧 `pc/` 缓存。
-4. **重新完整编译固件并重新生成 `.irisfw`**（`system-update-bundle`），然后重跑 `inspect-fw`、`audit-repo` 与受影响的 Host/模拟器/实机验证（**严禁复用更新前编出的旧 `.irisfw`**）。
-5. 仅在用户明确豁免（例如重发已冻结的历史版本）时才可跳过更新，并在发布说明中写明豁免原因及 `vibe` / `esp-mosaico-bsp` / `esp-mosaico-utils` / `ESP-IDF` 四个实际 SHA。
+构建后、打包前只在本地对照开工记录。Raylib 项目使用含 PyYAML 的 Python，并加 `--engine-root "<本次使用的引擎缓存目录>"`。缺记录或不一致时停止打包，列出差异并恢复锁定版本。禁止查询远端、刷新锁或因上游变化重编。设置下节变量及实际 IDF_PATH 后执行 `python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"`。
 
 ### 8.1 前置检查与打包
 
 ```bash
 TOOL="$HOME/.agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py"
 PROJECT="/path/to/my-idea"
-VIBE="/path/to/esp-mosaico-vibe"
+VIBE="$HOME/Desktop/esp-mosaico-vibe-official"
 FIRMWARE="build/my_app-system-update.irisfw"
 
 # 1. 检测兼容 Agent API（v0.3.0+）的 mosaico.py（若项目锁定的旧 CLI 不支持，不改动子模块）
 python3 "$TOOL" detect-cli --project "$PROJECT" --workspace "$VIBE"
 
-# 2. 审计开源仓库规范、语言纯度、版权/字体/音频、断链与外链可达性
-python3 "$TOOL" audit-repo --project "$PROJECT" --check-urls
+# 2. 审计开源仓库规范、语言纯度、版权/字体/音频、本地断链
+python3 "$TOOL" audit-repo --project "$PROJECT"
 
 # 3. 校验已测 .irisfw（记录输出的 sha256 与 partition_table_sha256）
 python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
@@ -287,15 +271,15 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 
 ## 9. 发布前 Checklist
 
-- [ ] 已在提交代码后执行 `ideas_release_tool.py check-vibe` 确认 `esp-mosaico-vibe` 与子模块（含 `esp-mosaico-bsp`、`esp-mosaico-utils`）为最新并基于其重新编译（或已记录用户明确豁免）；已记录 `vibe`/`bsp`/`utils`/`IDF` SHA
+- [ ] 使用开工任务锁进行本地 check-vibe，核对通过并记录实际版本。
 - [ ] `CMakeLists.txt` 与 `sdkconfig.defaults` 版本号一致（公开首版 `0.1.0`），`build/sdkconfig` 已同步
 - [ ] `README.md` 纯英文 + `docs/images/en/` 封面；`README_CN.md` 纯简中 + `website/covers/` 封面；互链无 `🌐`
 - [ ] `website/README.md` 与 `project.title` 纯单语、无英文切换、无中英混排标题与冗余括号；图片相对路径正确
 - [ ] 如接管 USB-C OTG，三份 README 顶部均有「返回 Vibe Mode」说明
 - [ ] `mosaico-ideas.json` 填入了目标站真实 `category_id`、无旧版 `categories`/`license`、中英双语 `name`/`font` 齐全
 - [ ] 所有封面与图标通过视觉 QA（WCAG ≥ 4.5:1、无截断/豆腐块、图文数据与像素一致、图标 `64×64` 8-bit RGBA 非交错 PNG ≤64 KiB）
-- [ ] `ideas_release_tool.py audit-repo --check-urls` 零 `errors`（字体/音频/许可/商标/链接/泄露全部通过）；若提示应用 UI 仅中文，已向用户确认是否补充英文界面
-- [ ] 新建 IDEA 或重大 UI/功能更新时，已提示用户通过 PC 模拟器录制动态 MP4 演示视频（**若应用有英文界面，已切到英文界面并尽量录成全英文视频**；`1280×720@30fps` H.264 `yuv420p` + `faststart`、已过关键帧 QA、未进 Git/ZIP，并通过网页端「图片」图库上传至 2 号位，1 号位保留静态封面）
+- [ ] `ideas_release_tool.py audit-repo` 零 `errors`（字体/音频/许可/商标/链接/泄露全部通过）；若提示应用 UI 仅中文，已向用户确认是否补充英文界面
+- [ ] 新建 IDEA 或重大 UI/功能更新时，已提示用户通过 PC 模拟器录制动态 MP4 演示视频（默认纯英文、`1280×720@30fps` H.264 `yuv420p` + `faststart`、已过关键帧 QA、未进 Git/ZIP，并通过网页端「图片」图库上传至 2 号位，1 号位保留静态封面）
 - [ ] `ideas_release_tool.py inspect-fw` 通过（ESP32-S31、无签名、无遗漏已构建数据分区）
 - [ ] `ideas_release_tool.py package --expect-sha256 ...` 输出 `status: valid`
 - [ ] `account-status` 核对 `user_id` 正确；上传后仅在明确授权下提交审核

@@ -5,16 +5,15 @@
 Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. It invokes `uv` with Python 3.12 and release dependencies. Use the host's Python launcher and shell quoting.
 
 ```sh
-# 0. After committing app changes, verify esp-mosaico-vibe & submodules (esp-mosaico-bsp, utils) are latest
-python3 "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE"
-# If behind or drifted (exit 2): update vibe + submodules (use a worktree/fresh clone if shared checkout is busy),
-# align IDF_PATH if vibe/AGENTS.md changed its pinned SHA, delete build/sdkconfig (not fullclean), rebuild the
-# firmware + system-update-bundle, and re-verify before continuing below.
-#   git -C "$VIBE" pull --ff-only origin main
-#   git -C "$VIBE" submodule sync --recursive && git -C "$VIBE" submodule update --recursive
+# Start once from the release skill directory. Skip this step if the task already has a lock.
+# Set LOCK to an absolute, task-specific path beside the repo.
+python ../mosaico-idea-review-release/scripts/refresh_references.py --lock-file "$LOCK"
+# After building, verify locally. For Raylib append --engine-root "$RAYLIB_LITE_ENGINE_ROOT".
+python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"
+# Stop on mismatch. Do not update.
 
 python3 "$TOOL" detect-cli --project "$PROJECT" --workspace "$VIBE"
-python3 "$TOOL" audit-repo --project "$PROJECT" --check-urls
+python3 "$TOOL" audit-repo --project "$PROJECT"
 # Note: if `ui_i18n.status` is "chinese_only", prompt the user to consider adding English UI support
 # (mosaico-demo-port/references/i18n.md + sysmeta/vibe_prefs 'lang') before proceeding as Chinese-only.
 python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
@@ -54,7 +53,7 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 
 Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.
 
-**Optional demo video (prompt user before submitting):** Because the CLI ZIP only supports single-frame static covers, prompt the user to record a dynamic PC-simulator MP4 (`1280×720@30fps` H.264 `yuv420p` + `faststart`) for any new IDEA or major UI/feature update — **if the IDEA has an English UI, switch it to English and keep the submitted video (UI + captions) in English whenever possible** — then attach it in the draft's web editor **Images** gallery (slot 2 behind the static cover) and save the draft. See [demo-video-guide.md](demo-video-guide.md).
+**Optional demo video (prompt user before submitting):** Because the CLI ZIP only supports single-frame static covers, prompt the user to record a dynamic PC-simulator MP4 (default pure English, `1280×720@30fps` H.264 `yuv420p` + `faststart`) for any new IDEA or major UI/feature update, then attach it in the draft's web editor **Images** gallery (slot 2 behind the static cover) and save the draft. See [demo-video-guide.md](demo-video-guide.md).
 
 ## Edit an already published IDEA
 

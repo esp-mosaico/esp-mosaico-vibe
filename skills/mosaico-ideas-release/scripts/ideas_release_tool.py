@@ -66,6 +66,7 @@ def resolve_server(server_arg: str | None) -> str:
 def find_uv() -> str:
     for candidate in (
         shutil.which("uv"),
+        str(Path.home() / ".local/bin/uv.exe") if os.name == "nt" else None,
         str(Path.home() / ".local/bin/uv"),
         "/opt/homebrew/bin/uv",
     ):
@@ -180,16 +181,37 @@ def uv_env() -> dict[str, str]:
     return env
 
 
-def run_mosaico(cli_info: dict, project_dir: Path, args: list[str]) -> dict:
+def release_python():
+    """Explicit local environment, or the regular uv environment."""
+    value = os.environ.get("MOSAICO_RELEASE_PYTHON")
+    if not value:
+        return None
+    path = Path(value).expanduser()
+    if not path.is_absolute() or not path.is_file():
+        die("MOSAICO_RELEASE_PYTHON must name an existing absolute Python executable")
+    return str(path)
+
+
+def release_env_command() -> list[str]:
+    """Use this same interpreter and dependency set for preflight and packaging."""
+    if release_python():
+        return [release_python()]
     uv = find_uv()
     py_ver = os.environ.get("MOSAICO_UV_PYTHON", DEFAULT_UV_PYTHON)
-    workspace = cli_info["workspace"]
-    if workspace is None and args[0] == "project":
-        die("No .mosaico.json found. Pass --workspace pointing to the ESP-Mosaico Vibe checkout.")
     cmd = [uv, "run", "--no-project", "--python", py_ver]
     for dep in UV_DEPS:
         cmd.extend(["--with", dep])
-    cmd.extend(["python", cli_info["selected_cli"], "--workspace", workspace or str(project_dir), *args])
+    return cmd
+
+
+def run_mosaico(cli_info: dict, project_dir: Path, args: list[str]) -> dict:
+    workspace = cli_info["workspace"]
+    if workspace is None and args[0] == "project":
+        die("No .mosaico.json found. Pass --workspace pointing to the ESP-Mosaico Vibe checkout.")
+    cmd = release_env_command()
+    if not release_python():
+        cmd.append("python")
+    cmd.extend([cli_info["selected_cli"], "--workspace", workspace or str(project_dir), *args])
     proc = subprocess.run(
         cmd,
         cwd=project_dir,
@@ -525,6 +547,31 @@ def cmd_subset_font(args: argparse.Namespace) -> None:
     }, ensure_ascii=False, indent=2))
 
 
+def offline_project(cli_info, proj, path, bundle=None):
+    """Call the selected official archive implementation without allocating CLI run directories."""
+    interpreter = release_python()
+    if not interpreter:
+        die("--in-place requires MOSAICO_RELEASE_PYTHON")
+    script = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]).parent / 'tools'))
+from mosaico_cli.ideas_archive import package_project, validate_release
+if sys.argv[4]:
+    result = package_project(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]))
+else:
+    obj = validate_release(Path(sys.argv[3]))
+    result = dict(status='valid', version=obj.firmware['release'], sha256=obj.archive_sha256, files=len(obj.files))
+print(json.dumps(result))
+"""
+    result = subprocess.run([interpreter, "-I", "-B", "-c", script, cli_info["selected_cli"],
+                             str(proj), str(path), str(bundle or "")],
+                            env=uv_env(), capture_output=True, encoding="utf-8", errors="replace")
+    if result.returncode:
+        die("Official offline project operation failed: " + result.stderr[-1500:])
+    return json.loads(result.stdout.strip().splitlines()[-1])
+
+
 def cmd_package(args: argparse.Namespace) -> None:
     proj = Path(args.project).expanduser().resolve()
     cli_info = detect_cli(proj, args.cli, args.workspace)
@@ -560,9 +607,13 @@ def cmd_package(args: argparse.Namespace) -> None:
         out_zip = (proj / "build" / f"{slug}-{safe_rel}-ideas.zip").resolve()
 
     out_zip.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".ideas-package-", dir=out_zip.parent) as temp:
-        staged_zip = Path(temp) / out_zip.name
-        run_mosaico(cli_info, proj, [
+    with tempfile.NamedTemporaryFile(dir=out_zip.parent, suffix=".zip", delete=False) as f:
+        staged_zip = Path(f.name)
+    try:
+        if args.in_place:
+            offline_project(cli_info, proj, staged_zip, fw_info["bundle"])
+        else:
+            run_mosaico(cli_info, proj, [
             "project", "package", "--project", str(proj), "--bundle", fw_info["bundle"],
             "--output", str(staged_zip), "--json",
         ])
@@ -570,10 +621,13 @@ def cmd_package(args: argparse.Namespace) -> None:
         with zipfile.ZipFile(staged_zip) as archive:
             if hashlib.sha256(archive.read(fw_entry)).hexdigest() != fw_info["sha256"]:
                 die("Packaged firmware differs from the inspected .irisfw.")
-        val = run_mosaico(cli_info, proj, ["project", "validate", str(staged_zip), "--json"])
+        val = (offline_project(cli_info, proj, staged_zip) if args.in_place else
+               run_mosaico(cli_info, proj, ["project", "validate", str(staged_zip), "--json"]))
         if val.get("status") != "valid":
             die(f"Post-rename validation failed: {json.dumps(val, ensure_ascii=False)}")
         staged_zip.replace(out_zip)
+    finally:
+        staged_zip.unlink(missing_ok=True)
 
     print(json.dumps({
         "ok": True,
@@ -630,14 +684,11 @@ def _is_loopback_url(url: str) -> bool:
 
 _DEMO_VIDEO_REMINDER = (
     "Before submitting this IDEA on mosaico.ai (new listing or major UI/feature update), "
-    "prompt the user to record a dynamic demo video via the PC simulator. If the IDEA has an "
-    "English UI, switch the app UI to English before recording and make the submitted video "
-    "(both on-screen UI and overlay captions) pure English whenever possible — even when the "
-    "listing's default_locale is zh-CN (record in Chinese only if the app has no English UI or "
-    "the user explicitly asks for Chinese). Target 1280x720@30fps H.264 yuv420p +faststart MP4, "
-    "~20-50s, showing real motion/key highlights; keep in gitignored dist/build and upload to "
-    "the web editor Images gallery slot 2 behind the static cover — CLI ZIP website.covers "
-    "forbids video and mosaico.ai rejects .gif. See references/demo-video-guide.md."
+    "prompt the user to record a dynamic demo video via the PC simulator (default pure English, "
+    "1280x720@30fps H.264 yuv420p +faststart MP4, ~20-50s, showing real motion/key highlights; "
+    "keep in gitignored dist/build and upload to the web editor Images gallery slot 2 behind the "
+    "static cover — CLI ZIP website.covers forbids video and mosaico.ai rejects .gif). "
+    "See references/demo-video-guide.md."
 )
 
 # Common technical acronyms/proper nouns allowed inside Chinese titles/prose without triggering
@@ -669,6 +720,23 @@ def _has_mixed_non_tech_english(text: str) -> bool:
         if len(non_tech) >= 2:
             return True
     return False
+
+
+def cover_errors(project: Path, config: dict) -> list[str]:
+    """Shared with the authoring check before the first build."""
+    if config.get("device", {}).get("default_locale", "zh-CN") != "zh-CN":
+        return []
+    en, zh = project / "README.md", project / "README_CN.md"
+    if not en.is_file() or not zh.is_file():
+        return []
+    website = config.get("website")
+    covers = website.get("covers", []) if isinstance(website, dict) else []
+    texts = [p.read_text(encoding="utf-8", errors="replace") for p in (en, zh)]
+    shared = [c for c in covers if isinstance(c, str) and all(c in text for text in texts)]
+    if shared:
+        return [f"README.md (English) reuses Chinese website cover(s) {shared[:3]}. "
+                "Use an existing English image or omit the optional image in README.md."]
+    return []
 
 
 def cmd_audit_repo(args: argparse.Namespace) -> None:
@@ -824,15 +892,7 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
             "CLI release ZIP only accepts single-frame static images. Upload demo MP4 via the "
             "mosaico.ai web editor Images gallery instead."
         )
-    if readme_en.is_file() and readme_cn.is_file() and default_locale == "zh-CN" and web_covers:
-        en_txt = readme_en.read_text(encoding="utf-8", errors="replace")
-        cn_txt = readme_cn.read_text(encoding="utf-8", errors="replace")
-        shared_covers = [c for c in web_covers if isinstance(c, str) and c in en_txt and c in cn_txt]
-        if shared_covers:
-            errors.append(
-                f"README.md (English) reuses Chinese website cover(s) {shared_covers[:3]}; "
-                "generate separate pure-English covers (e.g. docs/images/en/) for README.md."
-            )
+    errors.extend(cover_errors(proj, cfg_data))
 
     # Check for emojis in core engineering Markdown docs (ESP-IDF docs avoid decorative emojis)
     for core_md in (readme_en, readme_cn, web_readme_path, proj / "CHANGELOG.md", proj / "CHANGELOG_CN.md", proj / "CONTRIBUTING.md"):
@@ -1143,7 +1203,8 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
     )
     font_audit: list[dict] = []
     if font_files:
-        uv = find_uv()
+        interpreter = release_python()
+        uv = None if interpreter else find_uv()
         py_ver = os.environ.get("MOSAICO_UV_PYTHON", DEFAULT_UV_PYTHON)
         inspect_fonts_py = (
             "import json, sys; from fontTools.ttLib import TTFont; out = []\n"
@@ -1160,10 +1221,13 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
             "print(json.dumps(out, ensure_ascii=False))\n"
         )
         fp_proc = subprocess.run(
-            [uv, "run", "--no-project", "--python", py_ver, "--with", "fonttools>=4.50,<5",
-             "python", "-c", inspect_fonts_py, *[str(p) for p in font_files]],
+            ([interpreter, "-B"] if interpreter else
+             [uv, "run", "--no-project", "--python", py_ver, "--with", "fonttools>=4.50,<5", "python"])
+            + ["-c", inspect_fonts_py, *[str(p) for p in font_files]],
             env=uv_env(), capture_output=True, text=True,
         )
+        if fp_proc.returncode != 0 or not fp_proc.stdout.strip():
+            die("Font audit could not run: " + fp_proc.stderr[-500:])
         if fp_proc.returncode == 0 and fp_proc.stdout.strip():
             for rec in json.loads(fp_proc.stdout.strip().splitlines()[-1]):
                 rel_f = str(Path(rec["file"]).relative_to(proj))
@@ -1398,206 +1462,66 @@ def cmd_upload(args: argparse.Namespace) -> None:
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
-def _locate_vibe_root(project_dir: Path, workspace_arg: str | None) -> Path | None:
-    ws_env = workspace_arg or os.environ.get("ESP_MOSAICO_VIBE")
-    if ws_env:
-        p = Path(ws_env).expanduser().resolve()
-        return p if p.is_dir() else None
-    proj = project_dir.expanduser().resolve()
-    candidates = [proj / "deps/esp-mosaico-vibe"]
-    cur = proj
-    for _ in range(5):
-        candidates.extend([
-            cur,
-            cur / "src/esp-mosaico-vibe",
-            cur / "esp-mosaico-vibe",
-        ])
-        if cur.parent == cur:
-            break
-        cur = cur.parent
-    seen: set[Path] = set()
-    for c in candidates:
-        res = c.resolve()
-        if res in seen or not res.is_dir():
-            continue
-        seen.add(res)
-        if (res / ".git").exists() and (res / ".mosaico.json").is_file():
-            return res
-    return None
-
-
 def cmd_check_vibe(args: argparse.Namespace) -> None:
-    """Read-only check that esp-mosaico-vibe and its submodules (e.g. esp-mosaico-bsp) are up to date."""
-    proj = Path(args.project).expanduser().resolve()
-    vibe = _locate_vibe_root(proj, args.workspace)
-    if vibe is None or not (vibe / ".git").exists():
-        die(
-            "Could not locate an esp-mosaico-vibe Git checkout. "
-            "Pass --workspace PATH (or set ESP_MOSAICO_VIBE)."
-        )
+    """Compare only local inputs against the task's immutable startup record."""
+    env = dict(os.environ, GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
+    issues = []
 
-    def git(*gargs: str, cwd: Path = vibe, timeout: int = 30) -> subprocess.CompletedProcess[str]:
-        env = os.environ.copy()
-        env["GIT_TERMINAL_PROMPT"] = "0"
-        return subprocess.run(
-            ["git", "-C", str(cwd), *gargs],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
+    def git(root, *command):
+        if not (root / ".git").exists():
+            raise ValueError(f"Missing local checkout: {root}")
+        proc = subprocess.run(["git", "--no-optional-locks", "-C", str(root), *command],
+                              env=env, capture_output=True, text=True, timeout=60)
+        if proc.returncode:
+            raise ValueError(f"{root}: {proc.stderr.strip()}")
+        return proc.stdout.strip()
 
-    issues: list[str] = []
-    warnings: list[str] = []
+    def compare(name, actual, expected):
+        if actual != expected:
+            issues.append(f"{name}: expected {expected}, found {actual}")
 
-    head_proc = git("rev-parse", "HEAD")
-    if head_proc.returncode != 0:
-        die(f"Failed to read HEAD in {vibe}: {head_proc.stderr.strip()}")
-    head = head_proc.stdout.strip()
-    branch_proc = git("rev-parse", "--abbrev-ref", "HEAD")
-    local_branch = branch_proc.stdout.strip() if branch_proc.returncode == 0 else "HEAD"
+    def read(path):
+        return json.loads(path.read_text(encoding="utf-8-sig"))
 
-    st_proc = git("status", "--porcelain")
-    dirty_tracked: list[str] = []
-    untracked_other: list[str] = []
-    untracked_projects: list[str] = []
-    for line in st_proc.stdout.splitlines():
-        if len(line) < 4:
-            continue
-        code, path_str = line[:2], line[3:]
-        if code == "??":
-            if path_str.startswith("projects/"):
-                untracked_projects.append(path_str)
-            else:
-                untracked_other.append(path_str)
-        else:
-            dirty_tracked.append(f"{code} {path_str}")
-    if dirty_tracked:
-        issues.append(f"esp-mosaico-vibe has {len(dirty_tracked)} modified/staged tracked path(s): {', '.join(dirty_tracked[:6])}")
-    if untracked_projects:
-        warnings.append(f"Untracked project path(s) in vibe ({len(untracked_projects)}); do not run git clean.")
-    if untracked_other:
-        warnings.append(f"Untracked file(s) in vibe ({len(untracked_other)}): {', '.join(untracked_other[:5])}")
-
-    remote = args.remote
-    fetch_ok: bool | None = None
-    fetch_error: str | None = None
-    if args.no_fetch:
-        warnings.append("Skipped 'git fetch' (--no-fetch); upstream freshness against remote was not verified.")
-    else:
-        try:
-            fp = git("fetch", remote, "--tags", "--prune", timeout=60)
-            fetch_ok = fp.returncode == 0
-            if not fetch_ok:
-                fetch_error = (fp.stderr or fp.stdout).strip()[:400]
-                issues.append(f"git fetch {remote} failed: {fetch_error}")
-        except subprocess.TimeoutExpired:
-            fetch_ok = False
-            fetch_error = "timed out after 60s"
-            issues.append(f"git fetch {remote} timed out after 60s.")
-
-    target_ref: str | None = None
-    if args.branch:
-        target_ref = args.branch if "/" in args.branch else f"{remote}/{args.branch}"
-    else:
-        sym = git("symbolic-ref", "--short", f"refs/remotes/{remote}/HEAD")
-        if sym.returncode == 0 and sym.stdout.strip():
-            target_ref = sym.stdout.strip()
-        else:
-            target_ref = f"{remote}/main"
-
-    remote_head: str | None = None
-    ahead: int | None = None
-    behind: int | None = None
-    rh = git("rev-parse", "--verify", f"{target_ref}^{{commit}}")
-    if rh.returncode == 0:
-        remote_head = rh.stdout.strip()
-        rl = git("rev-list", "--left-right", "--count", f"{head}...{remote_head}")
-        if rl.returncode == 0:
-            parts = rl.stdout.strip().split()
-            if len(parts) == 2:
-                ahead, behind = int(parts[0]), int(parts[1])
-                if behind > 0:
-                    issues.append(
-                        f"esp-mosaico-vibe is {behind} commit(s) behind {target_ref} "
-                        f"(local {head[:8]} vs remote {remote_head[:8]}). Update submodules (including esp-mosaico-bsp) and rebuild before releasing."
-                    )
-                if ahead > 0:
-                    warnings.append(f"esp-mosaico-vibe is {ahead} commit(s) ahead of {target_ref}.")
-    else:
-        issues.append(f"Could not resolve target remote ref '{target_ref}' in {vibe}.")
-
-    sub_proc = git("submodule", "status", "--recursive")
-    submodules: list[dict] = []
-    for line in sub_proc.stdout.splitlines():
-        if not line:
-            continue
-        m = re.match(r"^([ +-U])([0-9a-f]{40})\s+(\S+)(?:\s+\((.*)\))?$", line)
-        if not m:
-            continue
-        flag, sha, spath, desc = m.groups()
-        state = {" ": "clean", "-": "uninitialized", "+": "drifted", "U": "conflict"}.get(flag, "unknown")
-        submodules.append({"path": spath, "sha": sha, "state": state, "describe": desc or ""})
-        if state in ("drifted", "conflict"):
-            issues.append(f"Submodule '{spath}' is {state} at {sha[:8]} (run 'git submodule update --recursive').")
-        elif state == "uninitialized":
-            warnings.append(f"Submodule '{spath}' is uninitialized (initialize if your project uses it).")
-
-    expected_idf_sha: str | None = None
-    agents_md = vibe / "AGENTS.md"
-    if agents_md.is_file():
-        m_idf = re.search(r"ESP-IDF[\s\S]{0,120}?([0-9a-f]{40})", agents_md.read_text(encoding="utf-8", errors="replace"))
-        if m_idf:
-            expected_idf_sha = m_idf.group(1)
-
-    idf_dir_str = args.idf_path or os.environ.get("IDF_PATH")
-    actual_idf_sha: str | None = None
-    idf_matches: bool | None = None
-    if idf_dir_str:
-        idf_dir = Path(idf_dir_str).expanduser().resolve()
-        if (idf_dir / ".git").exists():
-            ip = git("rev-parse", "HEAD", cwd=idf_dir)
-            if ip.returncode == 0:
-                actual_idf_sha = ip.stdout.strip()
-                if expected_idf_sha:
-                    idf_matches = (actual_idf_sha == expected_idf_sha)
-                    if not idf_matches:
-                        issues.append(
-                            f"ESP-IDF HEAD ({actual_idf_sha[:12]}) does not match {vibe.name}/AGENTS.md pin ({expected_idf_sha[:12]})."
-                        )
-
-    short_branch = target_ref.split("/", 1)[1] if target_ref and "/" in target_ref else "main"
-    update_commands = [
-        f"git -C '{vibe}' pull --ff-only {remote} {short_branch}",
-        f"git -C '{vibe}' submodule sync --recursive && git -C '{vibe}' submodule update --recursive",
-        f"rm -f '{proj}/build/sdkconfig'  # regenerate defaults without fullclean",
-        f"# Rebuild firmware + system-update-bundle, then re-run inspect-fw / audit-repo / verification before package",
-    ]
-    result = {
-        "ok": len(issues) == 0,
-        "command": "check-vibe",
-        "vibe": str(vibe),
-        "branch": local_branch,
-        "head": head,
-        "remote_ref": target_ref,
-        "remote_head": remote_head,
-        "fetch_ok": fetch_ok,
-        "fetch_error": fetch_error,
-        "ahead": ahead,
-        "behind": behind,
-        "dirty_tracked": dirty_tracked,
-        "untracked_projects": untracked_projects,
-        "submodules": submodules,
-        "expected_idf_sha": expected_idf_sha,
-        "actual_idf_sha": actual_idf_sha,
-        "idf_matches": idf_matches,
-        "issues": issues,
-        "warnings": warnings,
-        "update_commands": update_commands if issues else [],
-    }
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    try:
+        lock = read(Path(args.lock_file))
+        if lock["schema"] != 1 or not lock["synced_at"]:
+            raise ValueError("Invalid startup lock")
+        vibe = Path(args.workspace) if args.workspace else Path.home() / "Desktop/esp-mosaico-vibe-official"
+        project = Path(args.project).resolve()
+        compare("Vibe", git(vibe, "rev-parse", "HEAD"), lock["vibe"])
+        compare("ESP-IDF", git(Path(args.idf_path), "rev-parse", "HEAD"), lock["idf"])
+        for root in (vibe, project):
+            compare(str(root), git(root, "status", "--porcelain", "--ignore-submodules=none"), "")
+            for key in ("utils", "bsp"):
+                rel = "submodule/esp-mosaico-" + key
+                if key == "bsp" and root == project and not git(root, "ls-tree", "HEAD", rel) and not (root / rel).exists():
+                    continue
+                compare(f"{root} {key} pin", git(root, "rev-parse", "HEAD:" + rel), lock[key])
+                compare(f"{root} {key} checkout", git(root / rel, "rev-parse", "HEAD"), lock[key])
+        ray = lock["raylib"]
+        compare("Raylib descriptor", read(project / "submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json"), ray)
+        deps = project / "dependencies.lock"
+        manifest = project / "main/idf_component.yml"
+        if any(p.exists() and "raylib-lite-engine" in p.read_text(encoding="utf-8") for p in (manifest, deps)):
+            import yaml
+            resolved = yaml.safe_load(deps.read_text(encoding="utf-8"))["dependencies"]
+            compare("Raylib component", str(resolved[ray["component"]]["version"]), ray["version"])
+            engine = args.engine_root or os.environ.get("RAYLIB_LITE_ENGINE_ROOT")
+            if not engine:
+                raise ValueError("Supply --engine-root for the Raylib toolchain used by this build")
+            marker = read(Path(engine) / ".mosaico-toolchain.json")
+            for key in ("component", "version", "revision", "archive_sha256"):
+                compare("Raylib " + key, marker[key], ray[key])
+    except Exception as exc:
+        issues.append(f"Local verification failed: {exc}")
+    print(json.dumps({"command": "check-vibe", "mode": "local", "lock": args.lock_file,
+                      "ok": not issues, "issues": issues}, ensure_ascii=False, indent=2))
     if issues:
         sys.exit(2)
+
+
+
 
 
 def main() -> None:
@@ -1609,15 +1533,12 @@ def main() -> None:
     p_det.add_argument("--cli", help="Explicit mosaico.py path override")
     p_det.set_defaults(func=cmd_detect_cli)
 
-    p_vibe = sub.add_parser(
-        "check-vibe",
-        help="Verify esp-mosaico-vibe and its submodules (e.g. esp-mosaico-bsp) are up to date before release",
-    )
-    p_vibe.add_argument("--project", default=".", help="Application project directory")
-    p_vibe.add_argument("--remote", default="origin", help="Git remote name in esp-mosaico-vibe (default: origin)")
-    p_vibe.add_argument("--branch", default=None, help="Target upstream branch override (default: remote HEAD / main)")
-    p_vibe.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch' (offline submodule/dirty/IDF check only)")
-    p_vibe.add_argument("--idf-path", default=None, help="Optional ESP-IDF checkout path to compare against vibe AGENTS.md pin")
+    p_vibe = sub.add_parser("check-vibe", help="Offline comparison against a task lock")
+    p_vibe.add_argument("--project", default=".")
+    p_vibe.add_argument("--lock-file", required=True)
+    p_vibe.add_argument("--idf-path", required=True)
+    p_vibe.add_argument("--engine-root", help="Raylib cache directory with .mosaico-toolchain.json")
+    p_vibe.add_argument("--no-fetch", action="store_true", help=argparse.SUPPRESS)
     p_vibe.set_defaults(func=cmd_check_vibe)
 
     p_cat = sub.add_parser("categories", help="Fetch live enabled categories from server")
@@ -1649,6 +1570,7 @@ def main() -> None:
     p_pkg.add_argument("--output", help="Output ZIP path (default: build/<slug>-<version>-ideas.zip)")
     p_pkg.add_argument("--slug", help="Project slug for firmware/ZIP naming (default: project dir name)")
     p_pkg.add_argument("--firmware-name", help="Explicit <name>.irisfw filename inside ZIP")
+    p_pkg.add_argument("--in-place", action="store_true", help="Use official Python archive functions without extra run folders")
     p_pkg.add_argument("--expect-sha256", help="Require the SHA-256 of an already tested .irisfw")
     p_pkg.add_argument("--allow-unbundled-data", action="store_true", help="Allow built data partition .bin omitted from .irisfw")
     p_pkg.add_argument("--cli", help="Explicit mosaico.py path override")

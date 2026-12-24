@@ -80,7 +80,7 @@ static void load_vibe_prefs_readonly(uint32_t *brightness, uint32_t *lang, bool 
      - **Choose the right namespace:**
        - Use `shared` **only** for tiny UTF-8 strings (`≤ 256 B`, key 1–15 `[a-z0-9_]`) intentionally shared with other Ideas and exposed in Vibe Mode's *Shared information* (cleared on Vibe factory reset).
        - Use a **dedicated app namespace** (`≤ 15` chars) for private persistent keys. **Never touch reserved/system namespaces:** `mosaico_boot_v2`, `iris_ota_demo`, `update`, `vibe_prefs`, `vibe_reset`, `wifi`, `settings`, or ESP-Iris namespaces. Note that Vibe factory reset only clears its allowlist (`wifi`, `shared`, `vibe_prefs`, `settings`), so dedicated namespaces are not auto-cleared.
-     - **Never overwrite `wifi_ssid`, `wifi_password`, or `vibe_prefs/*`** from an app.
+     - **Never overwrite `wifi_ssid`, `wifi_password`, or ordinary `vibe_prefs/*` settings** from an app. The `mosaico-idea-review-release` workflow has one narrow user-selected exception: after the user enters its Boot-key language page and chooses a language, it may write only `vibe_prefs/lang` (1 or 2), after checking the target Vibe version's contract and NVS headroom. If that contract disallows the write, report the blocker rather than bypassing it.
      - **Strict budget & low write frequency:** Keep total usage tiny (`≤ 1–2 KB` per app). Coalesce changes; never write in a render/tick loop (flash writes stall the cache on both cores and wear flash).
      - Always call `nvs_commit()` and close the handle; run from a task with an internal-SRAM stack (or when flash auto-suspend is safe).
 3. **Large data / saves / media: SPI NAND (`/nand/<app>/...`)** — see below.
