@@ -2,6 +2,9 @@
 
 [English](ideas-release.md) · [CLI 命令](mosaico-cli_CN.md#ideas-文件发布)
 
+本地打包和校验以工作区 CLI 为准。Agent 助手补充审计与上传前预览。
+已有合法 ZIP 无需再次打包。
+
 ## 选择交付物
 
 | 需求 | 处理方式 |

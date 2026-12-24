@@ -2,6 +2,10 @@
 
 [简体中文](ideas-release_CN.md) · [CLI commands](mosaico-cli.md#ideas-file-releases)
 
+Use the workspace CLI for local package and validation. Optional agent tools
+add checks and a draft preview. An existing valid ZIP does not need a second
+packaging pass.
+
 ## Choose the deliverable
 
 | Request | What to do |

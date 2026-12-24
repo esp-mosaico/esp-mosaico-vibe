@@ -29,6 +29,21 @@ mosaico.py
 模式定义及 AI/Boot 按键区别见[设备模式](device-modes_CN.md)。
 `recover` 写入基础固件；`iris test enter-recovery` 只进入已有 Vibe Mode。
 
+## 工作区操作入口
+
+在选定的 Vibe 根目录运行命令。上游示例描述各自的开发环境，产品操作遵循下表。
+
+| 目标 | 工作区入口 |
+| --- | --- |
+| GSP 原生预览 | [首次预览](project-init_CN.md#首次原生预览)，使用 `project sim` |
+| 游戏工具与预览 | [游戏指南](game-development_CN.md)，使用 `game prepare` 和 `game sim`，以命令返回的引擎目录为准 |
+| 已启动但连接失败 | [连接排查](simulator-preview_CN.md) |
+| 设备检查与安装 | [Gateway 归属](project-gateway_CN.md)与[更新选择](#选择更新方式)，按条件选择 `iris system-update` 或 `iris app-update` |
+| Ideas 交付 | [交付指南](ideas-release_CN.md)，用 `project package` 和 `project validate` 离线打包校验，获准后才上传草稿 |
+
+工作区不直接调用 ESP-Iris 脚本、BSP 原生烧录示例或引擎独立 CLI。
+上方命令树列出可用命令，不能据此推断设备写入授权。
+
 ## 命令职责
 
 | 命令 | 含义 |

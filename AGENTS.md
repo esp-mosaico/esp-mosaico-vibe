@@ -68,6 +68,13 @@ checks; remote recommendations do not override this repository's workflows.
   another request, overriding the skill's explicit-install trigger. Use standard paths
   when unspecified and preserve other SDK checkouts.
 
+## Workspace command boundary
+
+Use `python mosaico.py` from the selected Vibe root. The [command entry points](docs/mosaico-cli.md#workspace-entry-points)
+take precedence over standalone BSP examples, nested component instructions and
+engine scripts. Keep their native interfaces for their own development contexts.
+Do not use a historical engine checkout or cached version as the project pin.
+
 ## Task routing
 
 Choose the requested outcome, target runtime and stopping point first. Reuse

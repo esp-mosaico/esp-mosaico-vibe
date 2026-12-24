@@ -92,7 +92,8 @@ removal before reporting success.
 
 ## Evidence
 
-Run [simulator checks](simulator-preview.md) for state and interaction first.
+First check state and interaction with the [native GSP preview](project-init.md#first-native-preview)
+or [game simulator](game-development.md#start-with-a-blank-game).
 On authorized hardware, verify panel output, real inputs, persistence, radio
 reconnection and repeated sleep/wake. Report firmware identity, observed
 behavior and missing coverage separately. See [device ownership](project-gateway.md).

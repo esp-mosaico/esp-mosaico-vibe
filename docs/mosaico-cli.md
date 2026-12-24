@@ -30,6 +30,23 @@ For mode definitions and the AI/Boot button distinction, see
 [device modes](device-modes.md). `recover` writes base firmware;
 `iris test enter-recovery` only enters the existing Vibe Mode.
 
+## Workspace entry points
+
+Run commands from the selected Vibe checkout. Upstream examples document
+their own environments. Keep product operations on the following paths.
+
+| Goal | Workspace path |
+| --- | --- |
+| Native GSP preview | [First preview](project-init.md#first-native-preview) with `project sim` |
+| Game tools and preview | [Game guide](game-development.md) with `game prepare` and `game sim`. Use the reported engine root. |
+| Troubleshoot a running preview | [Connection diagnostics](simulator-preview.md) |
+| Device inspection and installation | [Gateway ownership](project-gateway.md) and [update selection](#select-an-update-method). Use `iris system-update` or `iris app-update` as appropriate. |
+| Ideas artifacts | [Delivery guide](ideas-release.md). Use `project package` and `project validate` locally. Only upload an authorized draft. |
+
+Direct ESP-Iris scripts, native BSP flashing examples and the engine's own CLI
+are outside this workspace workflow. The command tree above lists available
+subcommands. Availability alone does not authorize a device write.
+
 ## Command responsibilities
 
 | Command | Purpose |

@@ -43,9 +43,11 @@ The Hello World layout separates responsibilities:
 | `components/app_display/` | BSP display and touch policy |
 
 `project sim` discovers the component's scene and Host backend. Older root
-`ui/main.json` and `pc/` layouts remain supported. With multiple scenes use
-`--scene PATH`, but this selects scene-only rendering without C callbacks;
-omit it when validating application behavior.
+`ui/main.json` and `pc/` layouts remain supported. For `project sim` any of `--scene`, `--scene-only`,
+`--frames`, `--fps` or `--dump-ppm` selects scene rendering without application
+C callbacks. Use these for visual inspection only. For behavior and video,
+use the native backend below and verify a real input changes state. The
+[game simulator](game-development.md) has different options.
 
 Project selection follows this order: explicit `--project`, the current project,
 a valid user-configured default project, then the sole created project. With no

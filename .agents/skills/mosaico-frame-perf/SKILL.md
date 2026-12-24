@@ -133,11 +133,14 @@ A frame exceeding the stall threshold (e.g. 500 ms) cancels active touches:
 3. **Stacks:** Consider PSRAM only for owned compute tasks whose entire call graph permits external stacks. Keep flash/NVS-writing tasks (`esp_mmu_map`) on internal stacks (or proxy NVS saves to a lazy internal-stack task) and keep call-heavy producer stacks / hot render-target structs internal. Size stacks from runs that exercise every path (e.g. Opus audio), not idle.
 4. **PSRAM & allocator:** Try `SPIRAM_MALLOC_ALWAYSINTERNAL=0` (often frees ~50 KB internal at ~0 fps cost). Convert full-screen render scratch to row-chunk strips (spill rare huge masks to heap). Move software FIFOs/log rings/tables to PSRAM; keep DMA buffers internal.
 
-## Device Operations & Checkpoints
+## Measurement evidence
 
-Use the workspace's `mosaico.py iris` CLI (see `references/device-ops.md` and workspace `docs/project-gateway.md`):
-- Omit `--skip-build` after edits; confirm `firmware_sha256 == shasum -a 256 build/<app>.elf`.
-- Record each round (what was measured, change, gates + negative controls, same-boot A/B fps & `interval max`, failures) and archive `build/sdkconfig` with each checkpoint tag.
+Start with existing logs. For authorized board access follow the selected
+workspace's `AGENTS.md`, `docs/mosaico-cli.md` and `docs/project-gateway.md`.
+A profiling request alone does not authorize flashing or takeover. Record
+the verified device, Boot ID, firmware identity, SDK configuration, test
+conditions and failures. Exclude screenshot windows and keep raw logs.
+Disable measurement probes before validating a release build.
 
 ## Reference Files & Assets
 
@@ -147,6 +150,5 @@ Use the workspace's `mosaico.py iris` CLI (see `references/device-ops.md` and wo
 - `references/region-apps.md` — region-drawn Canvas apps, mirrors, textured meshes, transitions, vector fills.
 - `references/pie-simd.md` — ESP32-S31 PIE ISA facts, self-check and verify patterns.
 - `references/measurement-and-gates.md` — profiler, log format, A/B switch, gate list, negative controls, `mprotect` guard.
-- `references/device-ops.md` — `mosaico.py iris` build/flash/measure loop and shell traps.
 - `scripts/perf_windows.py` — parse newest-boot perf windows and A/B summaries from `iris logs --snapshot` or Gateway JSON.
 - `assets/` — `producer_runner.c`, `gsp_producer_adapter.c`, `producer_contract_test.c`, `pie_expand565.S`, `pie_repack565.S`.

@@ -12,6 +12,11 @@ For a separately installed copy, resolve workspace documents from the selected
 Vibe root (`ESP_MOSAICO_VIBE`). See `docs/standalone-app.md` there for external
 projects. Paths under `references/`, `scripts/` or `assets/` belong to this skill.
 
+Use the Vibe workspace CLI as the package and draft authority. The helper in
+this directory adds audits, preparation and preview around that CLI. Follow
+one workflow for each artifact. Reuse a validated official ZIP without renaming
+or repackaging. Upstream component examples are outside this workspace workflow.
+
 ## Choose the stopping point
 
 Start with [release preparation](references/release-preparation.md). Identify

@@ -36,8 +36,9 @@ Hello World 按职责组织：
 | `components/app_display/` | BSP 显示与触摸策略 |
 
 `project sim` 自动发现组件场景及 Host 后端，也兼容旧工程根目录的 `ui/main.json`
-和 `pc/`。多场景时可用 `--scene PATH` 选择，但此时仅渲染场景、不执行 C 回调；
-验证应用行为时应省略该参数。
+和 `pc/`。在 `project sim` 中，`--scene`、`--scene-only`、`--frames`、`--fps`、
+`--dump-ppm` 任一参数都会选择纯场景渲染，不执行应用 C 回调。检查交互或录制动态视频时，
+使用下方原生后端并确认真实输入能改变状态。[游戏模拟器](game-development_CN.md)的参数语义不同。
 
 工程选择顺序：显式 `--project`、当前所在工程、用户配置的有效默认工程、
 唯一已创建工程。零工程提示创建，多工程要求选择。应用选择排除 Recovery 暂存工程。

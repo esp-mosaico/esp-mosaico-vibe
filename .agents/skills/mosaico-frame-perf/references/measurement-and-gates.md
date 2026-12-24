@@ -60,11 +60,11 @@ scene switched to a heavier mini-game; with A/B in one boot the same change meas
 
 ## 4. Reading the logs
 
-Logs arrive through the project Gateway (USB OTG, no serial console on product builds). Use the workspace `mosaico.py iris` CLI (0.2 flow; older Gateway `/v1/events` routes were removed in favor of `/v2/events`):
+Use a retained snapshot from the verified device and boot. For authorized
+capture follow the workspace Gateway guide. Parse the saved file from the
+skill directory and check the exit status before trusting its output:
 
 ```bash
-# Snapshot retained + live logs into a file, then parse the newest boot only
-python3 mosaico.py iris logs --project projects/<name> --snapshot > boot.log
 python3 scripts/perf_windows.py < boot.log
 PHASES=block,poll,sync python3 scripts/perf_windows.py ab < boot.log
 # Override the log tag prefix if your app does not emit app_* lines (e.g. demo_perf, demo_phase):

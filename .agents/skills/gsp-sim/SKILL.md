@@ -30,8 +30,9 @@ keep board/FreeRTOS/Iris out of the scene owner's `components/<name>/host/`
 adapter. The runner falls back to `pc/` for older applications. Preserve
 480×480 RGB565 and the shared scene.
 
-Use --scene, --scene-only or --dump-ppm PATH only for static rendering; they do not run C
-callbacks. Validate clicks, held input, counters and timers using the native
+For `project sim`, any of `--scene`, `--scene-only`, `--frames`, `--fps`
+or `--dump-ppm` bypasses the native application callbacks. Omit them for
+behavior checks and recordings. Validate clicks, held input, counters and timers using the native
 backend before device work. Tool resolution and preview orchestration are owned
 by mosaico-tools; do not copy them into the workspace or an application.
 
