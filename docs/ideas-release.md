@@ -26,3 +26,17 @@ own manifest. Regenerate from inputs when validation fails.
 
 Use the [application skills](../.agents/skills/README.md) for optional independent
 repository delivery records. Use an absolute workspace path with external projects.
+
+## Before sending any draft
+
+Use the [publication checklist](../.agents/skills/mosaico-ideas-release/references/docs-and-assets-checklist.md)
+even for direct CLI uploads. Replace all `{{…}}` fields and remove unused examples.
+Credit the original work and actual changes. Document the source, permission
+and credit for code, fonts, images and audio. Never assume an open-source license.
+Keep evidence private and confirm redistribution of embedded assets before upload.
+
+Keep 480×480 captures intact. Prefer 16:9 covers (1280×720 or 1920×1080) with
+scene extensions or captions. Other ratios are accepted. Review screenshots and
+metadata for private data. For a new listing or major update, consider a demo
+video in the gallery after the static cover. Verify playback in the saved draft.
+For smaller updates, review changed assets and reuse accurate material.

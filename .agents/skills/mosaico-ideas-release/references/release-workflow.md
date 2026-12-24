@@ -1,5 +1,8 @@
 # Mosaico Ideas release workflow
 
+Follow the [publication checklist](docs-and-assets-checklist.md) before packaging
+and before uploading, including for an existing ZIP.
+
 ## Select the application and workspace
 
 Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. For offline use, set `MOSAICO_RELEASE_PYTHON` to the absolute path of a prepared interpreter with Utils Ideas and ESP-Iris host requirements. The audit script needs Pillow for source icons. Without an explicit interpreter, packaging uses uv and may need dependency downloads on first use. Use the host's Python launcher and shell quoting.
@@ -44,11 +47,6 @@ For an existing listing, preserve its category if still active. For CLI drafts u
 
 ## Create or replace an unsubmitted draft
 
-Confirm redistribution rights for all included assets before uploading even a draft.
-A valid ZIP alone does not establish permission. After an authorized upload, confirm
-the intended project, version, draft state and gallery order. For video, check playback
-in the gallery itself. A Markdown download link does not establish playback.
-
 Only for authorized online work, check the current category and account:
 
 ```sh
@@ -64,8 +62,6 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
 ```
 
 Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.
-
-**Optional demo video (prompt user before submitting):** Because the CLI ZIP only supports single-frame static covers, prompt the user to record a dynamic PC-simulator MP4 (default pure English, `1280×720@30fps` H.264 `yuv420p` + `faststart`) for any new IDEA or major UI/feature update, then attach it in the draft's web editor **Images** gallery (slot 2 behind the static cover) and save the draft. See [demo-video-guide.md](demo-video-guide.md).
 
 ## Edit an already published IDEA
 

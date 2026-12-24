@@ -70,6 +70,8 @@ Commands under `iris test` exercise individual Vibe Mode workflows:
 
 ## Ideas file releases
 
+Before uploading a draft, check [credits, media and privacy](ideas-release.md#before-sending-any-draft).
+
 Prepare `mosaico-ideas.json` using `mosaico-ideas/project-release/1` and build the
 application's `.irisfw` first. Packaging produces an immutable ZIP with website
 content, firmware and Chinese/English device presentation resources:

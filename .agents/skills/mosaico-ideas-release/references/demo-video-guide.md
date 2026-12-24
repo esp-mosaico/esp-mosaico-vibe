@@ -2,10 +2,9 @@
 
 Use this guide when submitting a new IDEA or publishing a major UI/feature update on `mosaico.ai`.
 
-## When to prompt the user
-
-- Before uploading a new IDEA or submitting a major UI/feature release, **explicitly prompt the user** to record a dynamic demo video from the PC simulator (unless an up-to-date demo video is already attached).
-- Do **not** silently skip it, and do **not** spend time recording one for a minor firmware-only patch if the user confirms the existing video is still accurate or declines.
+See the [publication checklist](docs-and-assets-checklist.md) for when to offer
+a video, permission checks and post-upload verification. Use the following
+production notes only if a video is wanted.
 
 ## Observed `mosaico.ai` media rules
 

@@ -69,6 +69,8 @@ mosaico.py
 
 ## Ideas 文件发布
 
+上传前请核对[署名、图片比例与隐私](ideas-release_CN.md#上传草稿前)。
+
 按 `mosaico-ideas/project-release/1` 编写 `mosaico-ideas.json`，先构建应用的
 `.irisfw`。打包将网站内容、固件和中英文设备展示资源冻结为不可变 ZIP：
 
