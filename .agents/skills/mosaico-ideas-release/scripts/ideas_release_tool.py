@@ -1026,7 +1026,7 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
         warnings.append(
             f"App UI appears to be Chinese-only ({len(ui_cjk_files)} file(s), e.g. "
             f"{', '.join(ui_cjk_files[:4])}) with no bilingual/English UI switching signal detected. "
-            "Prompt the user to consider adding English UI support (see mosaico-demo-port/references/i18n.md "
+            "Prompt the user to consider adding English UI support (see the project localization policy "
             "and read sysmeta/vibe_prefs 'lang'); proceed as Chinese-only only if the user confirms."
         )
     elif ui_cjk_files:

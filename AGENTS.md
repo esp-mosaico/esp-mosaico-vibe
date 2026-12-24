@@ -88,6 +88,20 @@ checks; remote recommendations do not override this repository's workflows.
   and [projects/AGENTS.md](projects/AGENTS.md) with user confirmation rather than
   modifying utils components or `managed_components/`.
 
+## Application tasks
+
+- For existing demo ports use [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md).
+- For frame times, stutter or rendering memory use [mosaico-frame-perf](.agents/skills/mosaico-frame-perf/SKILL.md).
+  Combine with power guidance when both responsiveness and battery life matter.
+- For launcher artwork use [mosaico-idea-icons](.agents/skills/mosaico-idea-icons/SKILL.md).
+- For functional acceptance use [mosaico-idea-review](.agents/skills/mosaico-idea-review/SKILL.md).
+  Review requests are read-only. Keep changes to the agreed repair scope.
+- For packaging, validation and drafts use [mosaico-ideas-release](.agents/skills/mosaico-ideas-release/SKILL.md).
+  A packaging request ends after local validation. Keep device installation,
+  draft upload, submission and publishing separately authorized. If both review
+  and release are requested, hand off the project revision and test evidence.
+  A valid ZIP alone cannot establish UI behavior or redistribution rights.
+
 ## Retained Recovery contract
 
 Unless the developer approves another architecture, every application must:
