@@ -3,6 +3,7 @@
 [English](README.md)
 
 - [硬件集成](hardware-integration_CN.md)
+- [应用国际化](localization_CN.md)
 - [应用参考](examples_CN.md) · [贡献指南](../CONTRIBUTING.md)
 - [交付 Idea](ideas-release_CN.md)
 - [设备模式：Vibe Mode 与 ROM 下载模式](device-modes_CN.md)

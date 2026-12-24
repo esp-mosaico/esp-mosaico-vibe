@@ -1,16 +1,12 @@
-# Porting an approved web reference pixel for pixel
+# Porting an approved web reference
 
-When a first port that merely "looks like" the design is rejected (stiff expression, visible background banding), treat the page as an exact specification:
+## Establish the visual baseline
 
-## Treat the page as the spec, layer by layer
-- Find the FINAL definition of every function: these pages are often one strict-mode IIFE with many monkey-patch
-  layers; later assignments wrap earlier ones. Read state through an injected accessor:
-  `window.__appProbe=(e)=>eval(e)` placed before the IIFE's closing `})();` (e.g. `tools/web_capture.py`).
-- If the page has a layer capture kit (PortKit.image(layers)), port and prove one Canvas layer at a time (sky,
-  luminaries, body, face, props, particles, chrome) with a host probe that renders the page's own state, then
-  integrate. Per-layer MAE targets that were reached: face ≤ .5, body/sky ≤ .5, whole scene .4–.7.
-- Split big ports across background agents with a written spec per layer; give each the probe method and forbid
-  edits to the integration files (they report integration steps instead).
+Identify the active handlers, layout, fonts, camera transforms, animation
+clock and asset loading order. For a local development copy expose only the
+specific state needed by the comparison. Keep diagnostics out of the product.
+Compare one layer at a time and then the composed scene. Agree on differences
+caused by typography, panel shape, color conversion or input limitations.
 
 ## Goldens can be mid-transition
 - Check how the goldens were captured before gating on them. In one reference port, goldens taken 0.85 s after each

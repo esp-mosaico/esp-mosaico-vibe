@@ -93,7 +93,10 @@ checks; remote recommendations do not override this repository's workflows.
 
 ## Application tasks
 
-- For existing demo ports use [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md).
+- For existing app or web ports use [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md).
+  Combine with the UI or game workflow for the chosen target. Follow the build
+  and device rules only for the requested stages. Do not assume release work.
+- For localized UI follow [application localization](docs/localization.md).
 - For frame times, stutter or rendering memory use [mosaico-frame-perf](.agents/skills/mosaico-frame-perf/SKILL.md).
   Combine with power guidance when both responsiveness and battery life matter.
 - For launcher artwork use [mosaico-idea-icons](.agents/skills/mosaico-idea-icons/SKILL.md).

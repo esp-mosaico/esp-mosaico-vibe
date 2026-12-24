@@ -4,14 +4,11 @@ Use this checklist for a migrated app whose reference is a web design, screensho
 page. It is deliberately stricter than a visual smoke test: the board is a 480×480 framebuffer and every page
 and input route must remain explainable at that size.
 
-## 1. Establish one source of truth
+## 1. Record the comparison
 
-- Keep the migrated app in its canonical package (`demo/<Name>` or the app's own repository).
-- If the GSP/Iris tools require `vibe/projects/<name>`, make that directory a generated working copy. Record the
-  source and destination in the run report and sync only tracked source, configuration, and asset files.
-- Before a build and before a device write, compare the two trees with a manifest or `cmp`; exclude build output,
-  managed components, generated sdkconfig, and run logs from the source comparison. A build from an unsynchronised
-  copy is not valid evidence.
+Name the original version, target project, input sequence and expected differences.
+Use the actual project for the build. If a separate export is requested, record
+the exported revision and confirm its files match the tested inputs.
 
 ## 2. Compare the native frame, not the browser chrome
 
@@ -26,7 +23,7 @@ and input route must remain explainable at that size.
 ## 3. Exercise the real interaction path
 
 Build a matrix that names the state before the action, the real input, the expected state, and the evidence file.
-At minimum cover:
+Cover the applicable rows:
 
 - every home/menu entry and the back route;
 - tap, drag, long-press, double-tap, release/cancel, and any device button used by the app;
@@ -41,7 +38,7 @@ product threshold merely to make a slow test pass.
 
 ## 4. Orientation/IMU contract
 
-Declare the mapping in one table in the app and the test report. A common mapping is:
+For a rotation-driven application, declare the mapping in one table in the app and the test report. A common mapping is:
 
 | orientation | page/function | entry semantics | display |
 | --- | --- | --- | --- |
@@ -54,8 +51,7 @@ The exact functions may differ, but the mapping, debounce interval, boundary buc
 be explicit. Test angles just inside/outside each boundary, repeated noisy samples, and a full rotation back to 0°.
 An already-running timer must not reset merely because the same orientation event was delivered twice.
 
-Run the orientation endpoint in the simulator (for example `/orientation?degrees=...`) and then validate the real
-IMU adapter on the board. Record the raw axis/sign convention, the selected bucket, the page, and whether the
+Use simulated orientation where available. Verify the real IMU only with device authorization. Record the raw axis/sign convention, the selected bucket, the page, and whether the
 timer/counter was started, resumed, or preserved. Simulator success without a board IMU observation is partial
 evidence only.
 
@@ -71,16 +67,3 @@ Report these separately:
 
 “Compiled” or “flashed” is not a substitute for the next tier. Do not claim one-to-one parity until the relevant
 frame and interaction evidence exists for every changed page.
-
-## 6. Lessons carried forward from orientation-heavy migrations
-
-- A design discrepancy can be structural rather than cosmetic: tightly packed glyphs, a wrong tomato/icon
-  silhouette, an accidental outer border, or an unshifted final digit all need source-layout fixes and a new native
-  frame comparison.
-- The simulator run used a real-input script with 76 assertions and was repeated; keep that repeat count in the
-  report instead of reporting only that the page opened.
-- The target manifest declared `idf: ">=6.1,<6.3"`; the accepted build resolved an IDF 6.1 development toolchain.
-  The acceptance check was corrected to inspect the manifest range rather than reject the valid 6.2 upper bound.
-- After a UI/partition/resource change, a fresh target build plus `iris system-update` produced the trustworthy
-  device result. The resulting report included device identity, resolved USB endpoint, app version, ELF/image
-  hashes, boot id, online/healthy state, and crash count.

@@ -16,6 +16,9 @@ expose and fix problems before device validation. New and existing applications
 share this workflow; start on hardware for issues that require real hardware
 evidence or cannot be exercised in the simulator, and explain that limitation.
 
+For dense controls or accidental taps, use the [interaction audit](references/interaction-audit.md).
+For multilingual pages, check `docs/localization.md` in the Vibe workspace.
+
 ## Choose the entry point
 
 Identify the target page, the user's goal, and any existing design or runtime
