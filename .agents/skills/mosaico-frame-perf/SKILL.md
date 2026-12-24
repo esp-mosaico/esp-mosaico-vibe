@@ -20,30 +20,25 @@ Optimize any C-rendered GSP Canvas app (draw callback + GSP timer tick) — pets
 - **Report measured numbers, and state what is unverified** (flicker, tearing, and physical panel dithering require eyes on hardware).
 
 ```text
-measure on board -> locate hotspot -> change + prove identical on host -> same-boot A/B -> record round -> tag checkpoint
+measure on board -> locate hotspot -> change + prove identical on host -> same-boot A/B -> record round -> record revision
 ```
 
-## ESP32-S31 Hardware Facts (Decide Most Choices)
+## ESP32-S31 integration and measurement
 
-Host timings never transfer; measure on the board.
+Read `docs/hardware-integration.md` in the selected Vibe workspace. Keep CO5300
+partial updates aligned to four pixels in X origin and width. Check the actual
+present mode, TE configuration and panel clock. Separate draw, transfer and TE
+wait time. With DFS, compare PSRAM direct DMA and SRAM staging and verify the
+last display transfer has completed before sleep.
 
-- **RISC-V dual core with single-precision FPU (`double` is software, ~100 cycles/op):**
-  - `fminf`/`fmaxf` far-call `__issignalingf`; `lround`/`lroundf` go through `double`; `floorf`/`ceilf` are out-of-line.
-  - `(float)int64`, and `sinf`/`cosf`/`tanf` above π/4, call ROM `__floatdisf`/`__fixsfdi` in software double (~9 µs per sine).
-  - Integer divide is 20–35 cycles.
-  - Single-precision FPU (picolibc fdlibm): `add` 4, `mul` 5, `div` 9, `sqrt` 23, `atan2f` 52, `sinf` (<π/4) 88, `hypotf` 103, `expf` 125 cycles.
-- **Memory hierarchy:**
-  - Single shared 64 KB L1 data cache across both cores; 16 KB I-cache (XIP from PSRAM).
-  - Octal PSRAM is shared by CPU fills and DMA (display, PPA, JPEG). Two cores streaming PSRAM slow each other ~1.6×/core (bandwidth contention).
-  - Internal SRAM is scarce (~130–160 KB free after an app; largest contiguous block often 30–80 KB).
-  - With `CONFIG_SPIRAM_XIP_FROM_PSRAM=y` (default), **code, rodata, and embedded assets are copied into PSRAM at boot**.
-- **PIE SIMD exists only on core 1** (requires multi-core FreeRTOS; core-0 tasks executing PIE get migrated, and ISR/critical sections panic).
-- **Display path (CO5300 QSPI GRAM + TE):**
-  - **4-pixel partial-refresh alignment (hardware constraint):** CO5300 QSPI partial updates require both `x` start and `width` to be **4-pixel aligned**. The official `hello_world` `app_display` adapter configures `render_alignment = {.x_pixels = 4, .width_pixels = 4}`; if you customize the display/presenter path or submit dirty rectangles directly, preserve 4-pixel alignment on `x` and `width` (including right-edge/corner rects) to avoid panel corruption.
-  - **Full-frame bus math vs measured cadence:** A 480×480 RGB565 frame is 460,800 B (~23.0 ms raw wire time at 40 MHz 4-bit QSPI, ~43.4 fps theoretical bus ceiling). Under 60 Hz `TE_SYNC` full-frame transfers, one full transfer exceeds a single 16.7 ms TE period and render blocks in present, so fps snaps to integer TE multiples (e.g. 60/2 = 30 or 60/3 = 20 fps depending on TE policy, compose buffers, PSRAM/DMA path, partial refresh, and CPU clock — treat specific app fps numbers as measured baselines, not fixed platform ceilings).
-  - **DFS + DMA interaction:** When combining rendering optimization with DFS or Light Sleep, pair with `mosaico-power` (`references/dfs-display.md`) — verify PSRAM direct DMA vs SRAM staging, TE on/off, 4-pixel aligned partial updates, and full async-build + LCD DMA drain before sleep.
-- **GSP:** Tick and Canvas draw callback share one render task (prio 4, stack `CONFIG_ESP_GSP_RENDER_TASK_STACK_SIZE`). Its core is **not guaranteed** (pin one helper per core and dispatch to `xPortGetCoreID() ^ 1`). Draw callbacks must never block. GSP timers are quantized to the 100 Hz FreeRTOS tick (10 ms); semaphores wake immediately.
-- **Hardware engines:** JPEG codec is great for assets/photos (~14 ms decode, ~6.6 ms encode), not per-frame; PPA/2D-DMA is unsafe across soft resets; CORDIC is unusable here.
+Check generated `sdkconfig`, task affinity, stack headroom and tick rate before
+changing timing. PIE is available on core 1 only. Use the scalar path on single-core
+builds and in unsupported contexts. Profile math calls on the actual compiler and
+target. Measure free and largest internal and external blocks with active peripherals.
+
+Numbers and percentage gains below and in the references describe individual
+experiments. Reproduce the baseline before using a technique. Keep a fallback
+for hardware acceleration and check warm restart, error and sleep recovery.
 
 ## Optimization Levers (Roughly Ordered by ROI)
 
@@ -75,7 +70,7 @@ Host timings never transfer; measure on the board.
 
 ### D. Memory Placement
 
-18. **Put hottest scratch in internal SRAM** for every core that uses it. Allocate first at boot, keep ≥ 64 KB free for radio/USB/RPC, and log `free`, `largest`, and actual placement. (`references/memory-and-float.md` §5)
+18. **Put hottest scratch in internal SRAM** for every core that uses it. Allocate first at boot, measure and reserve headroom for radio/USB/RPC, and log `free`, `largest`, and actual placement. (`references/memory-and-float.md` §5)
 19. **Watch fragmentation & new statics.** A sudden fps drop with unchanged work points to a scratch spilling to PSRAM (`allocation failed ... caps=0x804`). Don't trade SRAM for IRAM code (16 KB I-cache usually holds a band loop).
 20. **Drop duplicate planes.** Once drawing via an SRAM strip, drop unused full-screen PSRAM buffers. Serve captures from the producer's published plane instead of `iris_screen_mirror`'s 460 KB shadow (+10%).
 21. **Trim embedded assets (they consume PSRAM under XIP).** Delete unread assets; store text as alpha masks + draw-time shadow; store photos as JPEG decoded on demand (mind hardware decoder limited-range RGB and `Cr,Cb,Y` byte order). (`references/assets-and-rgb565.md`)
@@ -127,7 +122,7 @@ A frame exceeding the stall threshold (e.g. 500 ms) cancels active touches:
 
 1. **Attribute first:** Separate build dir with frame pointers + heap tracing (depth 8) + `esp_idf_size`/`nm`.
 2. **Make placements runtime-switchable** (NVS bitmask) to separate free moves (stacks, state: ~0%) from expensive ones (hot band scratches: −16%; draw buffer: −5%).
-3. **Stacks:** Compute-only and band-worker stacks go to PSRAM safely (redirect third-party tasks via `-Wl,--wrap=xTaskCreatePinnedToCore`). Keep flash/NVS-writing tasks (`esp_mmu_map`) on internal stacks (or proxy NVS saves to a lazy internal-stack task) and keep call-heavy producer stacks / hot render-target structs internal. Size stacks from runs that exercise every path (e.g. Opus audio), not idle.
+3. **Stacks:** Consider PSRAM only for owned compute tasks whose entire call graph permits external stacks. Keep flash/NVS-writing tasks (`esp_mmu_map`) on internal stacks (or proxy NVS saves to a lazy internal-stack task) and keep call-heavy producer stacks / hot render-target structs internal. Size stacks from runs that exercise every path (e.g. Opus audio), not idle.
 4. **PSRAM & allocator:** Try `SPIRAM_MALLOC_ALWAYSINTERNAL=0` (often frees ~50 KB internal at ~0 fps cost). Convert full-screen render scratch to row-chunk strips (spill rare huge masks to heap). Move software FIFOs/log rings/tables to PSRAM; keep DMA buffers internal.
 
 ## Device Operations & Checkpoints

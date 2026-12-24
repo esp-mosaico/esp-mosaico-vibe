@@ -8,7 +8,7 @@
  *   app_stage_commit() rewrites exactly that, so it runs here, between draws;
  *   build / commit / abort never overlap (build_busy + the producer's semaphores).
  *
- * Sleep / power-management contract (pair with mosaico-power):
+ * Sleep / power-management contract (see docs/hardware-integration.md):
  *   valid_sleep_serial is published ONLY after the frame has been committed and queued for
  *   present (never before an async build finishes). Before entering Light Sleep, the power
  *   owner must still verify: app allows sleep + !build_busy + last frame presented +

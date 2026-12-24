@@ -33,11 +33,32 @@ def test_catalog_and_routes():
     assert set(re.findall(r"\]\(([^/]+)/SKILL.md\)", index)) == {Path(e).parts[2] for e in entries}
     for entry in entries:
         path = ROOT / entry
-        head, metadata, body = path.read_text().split("---", 2)
+        head, metadata, _ = path.read_text().split("---", 2)
         info = yaml.safe_load(metadata)
         assert not head.strip() and info["name"] == path.parent.name and info["description"].strip(), entry
         assert f"]({entry})" in rules, entry
-        assert not re.search(r"\.\./(?:mosaico-|gsp-sim/|idf-low-noise-build/)", body), entry
+
+
+
+def test_skills_do_not_depend_on_peers():
+    # Include metadata, references, code and example assets, not only Markdown links.
+    paths = subprocess.check_output(
+        ["git", "ls-files", ".agents/skills"], cwd=ROOT, text=True
+    ).splitlines()
+    names = {Path(p).parent.name for p in paths if p.endswith("/SKILL.md")}
+    for rel in paths:
+        path = Path(rel)
+        owner = path.parts[2]
+        if owner not in names:
+            continue
+        raw = (ROOT / path).read_bytes()
+        if b"\0" in raw:
+            continue
+        text = raw.decode("utf-8")
+        # A Utils tool can share a name with a workspace skill.
+        text = re.sub(r"submodule/esp-mosaico-utils/mosaico-tools/tools/[a-z0-9-]+/", "", text)
+        for peer in names - {owner}:
+            assert not re.search(rf"(?<![\w-]){re.escape(peer)}(?![\w-])", text), (rel, peer)
 
 
 def test_shared_mcp_endpoints():
@@ -50,7 +71,10 @@ def test_shared_mcp_endpoints():
 
 
 def test_public_skill_links():
-    paths = [ROOT / "AGENTS.md", SKILLS / "README.md", *ROOT.glob("docs/ideas-release*.md")]
+    paths = [ROOT / "AGENTS.md", ROOT / "projects/AGENTS.md", SKILLS / "README.md"]
+    for topic in ("README", "ideas-release", "localization", "hardware-integration"):
+        paths.extend(ROOT.glob(f"docs/{topic}*.md"))
+    paths.extend((SKILLS / "mosaico-ui/references").glob("*.md"))
     for name in PACK | {"mosaico-idea-icons"}:
         paths.extend((SKILLS / name).rglob("*.md"))
     for path in paths:
