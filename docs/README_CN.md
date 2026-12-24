@@ -2,6 +2,7 @@
 
 [English](README.md)
 
+- [应用参考](examples_CN.md) · [贡献指南](../CONTRIBUTING.md)
 - [交付 Idea](ideas-release_CN.md)
 - [设备模式：Vibe Mode 与 ROM 下载模式](device-modes_CN.md)
 - [工程创建与选择](project-init_CN.md)

@@ -2,6 +2,7 @@
 
 [简体中文](README_CN.md)
 
+- [Application examples](examples.md) · [Contributing](../CONTRIBUTING.md)
 - [Deliver an Idea](ideas-release.md)
 - [Device modes: Vibe Mode and ROM Download Mode](device-modes.md)
 - [Project creation and selection](project-init.md)
