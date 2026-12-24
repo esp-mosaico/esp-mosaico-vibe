@@ -44,11 +44,29 @@ Use an enabled category ID from the target service. Never guess it from a sample
    paths, categories, version and license claims. Verify asset rights before upload.
 3. Build the normal application's system-update bundle. Check its version,
    partition layout and resources. Keep device credentials and maintenance firmware out.
-4. Run `project package` and `project validate` offline as shown in the CLI guide.
-   Record the ZIP and tested firmware hashes. Stop here for a packaging request.
-5. For an authorized draft, confirm account and public project ID. Upload that
-   validated ZIP once. Check the resulting draft, gallery order and video playback.
-   Get separate authorization before submission or public release.
+4. Package and validate offline from the Vibe root. For an existing ZIP run only
+   validation. Record firmware and ZIP hashes. Stop here for packaging alone.
+   The template omits the category. For upload, set `project.category_id` to an
+   enabled site category before packaging.
+
+```sh
+python mosaico.py project package --project projects/my_app --output dist/release.zip
+python mosaico.py project validate dist/release.zip --json
+```
+
+## Preview locally before transfer
+
+Use the exact ZIP. Replace `--create` with `--update PUBLIC_ID` for a draft replacement.
+
+```sh
+python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py upload --preview --workspace . --project projects/my_app --package "$PWD/dist/release.zip" --create
+```
+
+Show the user the target, hash, rights and media findings. Resolve outstanding
+issues and repeat preview if the ZIP or destination changes. With authorization,
+follow the [transfer workflow](../.agents/skills/mosaico-ideas-release/references/release-workflow.md)
+to confirm the account and destination and send once. Verify the saved draft,
+gallery order and video playback. Obtain separate approval for submission and publication.
 
 ## Sources of truth
 

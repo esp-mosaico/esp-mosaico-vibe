@@ -146,3 +146,13 @@ def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkey
     result = invoke("--yes", "--create", "--reviewed-sha256", digest)
     assert len(sent) == 1 and result["status"] == "draft"
     assert any("gallery" in r for r in result["reminders"])
+
+
+def test_author_template_matches_utils_schema():
+    from jsonschema import Draft202012Validator
+
+    template = json.loads((ROOT / "docs/templates/mosaico-ideas.json").read_bytes())
+    tools = ROOT / "submodule/esp-mosaico-utils/mosaico-tools"
+    schema = json.loads((tools / "mosaico-ideas.schema.json").read_bytes())
+    Draft202012Validator(schema).validate(template)
+    assert "category_id" not in template["project"]

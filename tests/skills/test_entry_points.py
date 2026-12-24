@@ -38,7 +38,7 @@ def test_documented_cli_examples_parse(monkeypatch):
             except SystemExit:
                 pytest.fail(f"{path}: invalid CLI example: {line}")
             parsed.add(tuple(args[:2]))
-    assert {("project", "sim"), ("game", "sim"), ("project", "init"),
+    assert {("project", "sim"), ("game", "sim"), ("project", "package"), ("project", "validate"),
             ("iris", "system-update")} <= parsed
 
 

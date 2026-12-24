@@ -3,7 +3,6 @@
   "project": {
     "title": "{{应用名称}}",
     "content_type": "software",
-    "category_id": 1,
     "boards": [],
     "tags": [
       "esp-mosaico",

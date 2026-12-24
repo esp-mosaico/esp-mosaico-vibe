@@ -34,10 +34,25 @@
    [中文](templates/README_CN.template.md)与[网站](templates/website-README.template.md)模板。
    替换路径、分类、版本与许可信息。上传草稿前也要确认素材授权。
 3. 构建普通应用的系统更新包，检查固件版本、分区和资源。排除凭据和维护固件。
-4. 按 CLI 文档离线执行 `project package` 和 `project validate`，记录 ZIP 和已验证固件的哈希。
-   如果只要求打包，到这里结束。
-5. 获得上传授权后核对账号与目标项目的公开 ID，上传已验证的 ZIP，确认草稿状态、图库顺序和视频播放。
-   送审和公开发布分别确认。
+4. 在 Vibe 根目录离线打包并校验，记录固件和 ZIP 的哈希。已有 ZIP 只执行校验。
+   如果仅要求打包，到此停止。模板没有默认分类，准备上传时先在 `project.category_id` 填入站点有效分类再打包。
+
+```sh
+python mosaico.py project package --project projects/my_app --output dist/release.zip
+python mosaico.py project validate dist/release.zip --json
+```
+
+## 上传前先做本地预览
+
+用准备发送的 ZIP 预览。替换草稿时将 `--create` 换成 `--update PUBLIC_ID`。
+
+```sh
+python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py upload --preview --workspace . --project projects/my_app --package "$PWD/dist/release.zip" --create
+```
+
+向用户展示目标、哈希、版权和素材提示，解决未确认项。ZIP 或目标变化后重新预览。
+得到授权后按[上传流程](../.agents/skills/mosaico-ideas-release/references/release-workflow.md)核对账号和目标，只发送一次。
+在网站检查草稿、图库顺序及视频播放。送审和公开发布分别确认。
 
 ## 规范来源
 

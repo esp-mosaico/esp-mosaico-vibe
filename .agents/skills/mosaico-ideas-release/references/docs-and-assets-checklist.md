@@ -85,52 +85,12 @@ Use official vendor links for drivers. For authorized companion releases, provid
 checksums and required third-party notices. Report any outstanding source audit
 findings separately from platform package validation.
 
-## Modern Agent API metadata
+## Author metadata
 
-The application config uses `mosaico-ideas/project-release/1`. Choose `project.content_type` and an active integer `category_id` from the target server. The number below is an example.
-
-```json
-{
-  "schema": "mosaico-ideas/project-release/1",
-  "project": {
-    "title": "应用名称",
-    "content_type": "software",
-    "category_id": 29,
-    "external_links": [
-      {
-        "label": "GitHub",
-        "url": "https://github.com/owner/repository",
-        "platform": "github"
-      }
-    ]
-  },
-  "firmware": "build/my_app-system-update.irisfw",
-  "website": {
-    "readme": "website/README.md",
-    "changelog": "website/CHANGELOG.md",
-    "covers": ["website/covers/home.png"]
-  },
-  "device": {
-    "default_locale": "zh-CN",
-    "presentations": {
-      "zh-CN": {
-        "mode": "generate",
-        "name": "应用名称",
-        "description": "简短说明",
-        "font": "device/NotoSansSC-Idea.otf",
-        "icon": "device/icon.png"
-      },
-      "en": {
-        "mode": "generate",
-        "name": "App name",
-        "description": "Short description",
-        "font": "device/NotoSansSC-Idea.otf",
-        "icon": "device/icon.png"
-      }
-    }
-  }
-}
-```
+Use `docs/templates/mosaico-ideas.json` in the selected workspace and check
+`mosaico-tools/mosaico-ideas.schema.json` in its pinned Utils checkout.
+Before packaging for upload, choose an active `project.category_id` for
+the specified content type on the target service.
 
 - The public web editor also provides a dedicated **GitHub project link** field. Use that field when editing a published software listing.
 - Add camera, Ethernet, or battery boards only when appropriate for the app. Keep license statements in the project's license and listing documentation. The current schema uses `category_id` in place of the legacy `categories` field.
