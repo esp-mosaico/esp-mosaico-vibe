@@ -2,12 +2,12 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_DIR="$SCRIPT_DIR/skills"
+SRC_DIR="$SCRIPT_DIR/.agents/skills"
 MASTER_DIR="${HOME}/.agents/skills"
 LINK_TARGETS=("${HOME}/.gemini/config/skills" "${HOME}/.claude/skills")
 
 CORE_SKILLS=(
-  "mosaico-idea-review-release"
+  "mosaico-idea-review"
   "mosaico-ideas-release"
   "mosaico-demo-port"
   "mosaico-frame-perf"
@@ -27,7 +27,7 @@ usage() {
 Usage: ./install_skills.sh [options]
 
 Options:
-  --core-only     Install the 4 core Vibe skills (review-release, ideas-release, demo-port, frame-perf)
+  --core-only     Install the 4 core Vibe skills (review, ideas-release, demo-port, frame-perf)
   --vibe-only     Install the 5 Vibe Idea skills (core 4 + mosaico-idea-icons)
   --copy          Copy into client skill directories instead of symlinking from ~/.agents/skills
   --codex-legacy  Also link/copy into ~/.codex/skills (for older Codex builds that ignore ~/.agents/skills)
@@ -82,7 +82,7 @@ record_source() {
 copy_skill() {
   local name="$1" dst="$2"
   run cp -R "$SRC_DIR/$name" "$dst"
-  if [[ "$name" == "mosaico-idea-review-release" ]]; then
+  if [[ "$name" == "mosaico-idea-review" || "$name" == "mosaico-ideas-release" ]]; then
     run record_source "$dst"
   fi
 }
@@ -128,6 +128,10 @@ attach_target() {
     echo "OK link: $dst -> $master"
   fi
 }
+
+for name in "${SELECTED[@]}"; do
+  [[ -f "$SRC_DIR/$name/SKILL.md" ]] || { echo "Missing Skill: $name" >&2; exit 1; }
+done
 
 for name in "${SELECTED[@]}"; do
   install_master "$name"

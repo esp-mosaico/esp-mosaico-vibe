@@ -18,7 +18,7 @@ class DeliveryPaths(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
         self.checkout = self.base / "任意名称 with spaces"
-        self.scripts = self.checkout / "skills" / SKILL.name / "scripts"
+        self.scripts = self.checkout / ".agents/skills" / SKILL.name / "scripts"
         self.source = self.base / "source"
         self.source.mkdir()
         (self.source / "demo.txt").write_text("demo", encoding="utf-8")
@@ -27,7 +27,7 @@ class DeliveryPaths(unittest.TestCase):
         (self.scripts.parent / "SKILL.md").touch()
         (self.checkout / "install_skills.sh").touch()
         tools = Path("mosaico-ideas-release/scripts/ideas_release_tool.py")
-        target = self.checkout / "skills" / tools
+        target = self.checkout / ".agents/skills" / tools
         target.parent.mkdir(parents=True)
         shutil.copyfile(SKILL.parent / tools, target)
 
@@ -65,7 +65,7 @@ class DeliveryPaths(unittest.TestCase):
 
     def install(self):
         installed = self.base / "home/.agents/skills"
-        shutil.copytree(self.checkout / "skills", installed)
+        shutil.copytree(self.checkout / ".agents/skills", installed)
         self.scripts = installed / SKILL.name / "scripts"
         return self.scripts.parent / ".mosaico-source-root"
 
@@ -89,7 +89,7 @@ class DeliveryPaths(unittest.TestCase):
         self.assertIn(str(custom / "timer"), error)
         self.assertFalse(self.output.exists())
         marker.unlink()
-        paths = self.cli("--slug", "timer", "prepare", cwd=self.checkout / "skills")
+        paths = self.cli("--slug", "timer", "prepare", cwd=self.checkout / ".agents/skills")
         self.assertEqual(Path(paths["root"]), self.output)
 
     def test_invalid_locations_do_not_create_directories(self):

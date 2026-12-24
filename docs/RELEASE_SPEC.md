@@ -1,6 +1,6 @@
 # ESP-Mosaico Release 需求与文档规范
 
-> 本文是通用发布规范。使用 `mosaico-idea-review-release` 完成合入验收时，还须满足该 skill 的双语界面和双语资源内存门禁；本文允许确认后发布中文单语应用的规则不构成合入通过。
+> 本文是通用发布规范。使用 `mosaico-idea-review` 完成合入验收时，还须满足该 skill 的双语界面和双语资源内存门禁；本文允许确认后发布中文单语应用的规则不构成合入通过。
 
 > 协议原文见 `reference/ideas-file-release-protocol.md`；Schema 原文见 `schemas/`；起步模板见 `templates/`。
 
@@ -203,7 +203,7 @@ my-idea/
 
 ### 8.0 开工同步与交付前本地核对
 
-开工时联网同步一次，以 `~/Desktop/esp-mosaico-vibe-official` 当时的官方 main 及其配套提交为准。LOCK 为成果目录内的绝对路径 `deliverables/<idea-slug>/versions.lock.json`，放在 repo 和发布包之外。续做同一任务直接复用，另开任务用新的文件名并保留旧记录。同步失败不得声称已锁定最新版。从合并包根目录运行 `python skills/mosaico-idea-review-release/scripts/refresh_references.py --lock-file "$LOCK"`。已由验收入口执行时直接复用。
+开工时联网同步一次，以 `~/Desktop/esp-mosaico-vibe-official` 当时的官方 main 及其配套提交为准。LOCK 为成果目录内的绝对路径 `deliverables/<idea-slug>/versions.lock.json`，放在 repo 和发布包之外。续做同一任务直接复用，另开任务用新的文件名并保留旧记录。同步失败不得声称已锁定最新版。从合并包根目录运行 `python skills/mosaico-idea-review/scripts/refresh_references.py --lock-file "$LOCK"`。已由验收入口执行时直接复用。
 
 构建后、打包前只在本地对照开工记录。Raylib 项目使用含 PyYAML 的 Python，并加 `--engine-root "<本次使用的引擎缓存目录>"`。缺记录或不一致时停止打包，列出差异并恢复锁定版本。禁止查询远端、刷新锁或因上游变化重编。设置下节变量及实际 IDF_PATH 后执行 `python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"`。
 

@@ -8,7 +8,7 @@ description: >
 
 # Release an ESP-Mosaico IDEA
 
-For a full workflow starting from an existing Idea that needs acceptance review, repairs, bilingual UI, an independent repository, and an offline listing package, use `../mosaico-idea-review-release/SKILL.md`. In that workflow bilingual UI is required, so the Chinese-only warning below does not permit skipping the repair.
+For a full workflow starting from an existing Idea that needs acceptance review, repairs, bilingual UI, an independent repository, and an offline listing package, use `../mosaico-idea-review/SKILL.md`. In that workflow bilingual UI is required, so the Chinese-only warning below does not permit skipping the repair.
 
 Identify the target project, the exact build to release, and the requested stopping point. Treat offline packaging, saving a draft, submitting for review, and public availability as distinct outcomes. The project build and any device writes follow that project's own instructions and the user's authorization.
 
@@ -24,7 +24,7 @@ Use the ID from the existing project page or an authenticated listing. The proje
 
 ## Lock once and verify locally
 
-From this skill directory run `python ../mosaico-idea-review-release/scripts/refresh_references.py --lock-file "$LOCK"` once at task start. Set LOCK to an absolute versions.lock.json beside the delivered repo. Reuse the task lock when resuming or entering from review. Use a new filename for a new task. Use ~/Desktop/esp-mosaico-vibe-official as VIBE. If online sync fails, do not claim current versions.
+From this skill directory run `python ../mosaico-idea-review/scripts/refresh_references.py --lock-file "$LOCK"` once at task start. Set LOCK to an absolute versions.lock.json beside the delivered repo. Reuse the task lock when resuming or entering from review. Use a new filename for a new task. Use ~/Desktop/esp-mosaico-vibe-official as VIBE. If online sync fails, do not claim current versions.
 
 After building and before packaging run `python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"` locally with the release tool. For Raylib use PyYAML and pass --engine-root pointing to the actual engine cache. Stop on missing evidence or drift and restore the locked inputs. Never fetch, relock or rebuild because upstream moved. Use audit-repo without external URL checks for offline delivery.
 

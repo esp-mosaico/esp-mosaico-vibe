@@ -7,7 +7,7 @@ Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill
 ```sh
 # Start once from the release skill directory. Skip this step if the task already has a lock.
 # Set LOCK to an absolute, task-specific path beside the repo.
-python ../mosaico-idea-review-release/scripts/refresh_references.py --lock-file "$LOCK"
+python ../mosaico-idea-review/scripts/refresh_references.py --lock-file "$LOCK"
 # After building, verify locally. For Raylib append --engine-root "$RAYLIB_LITE_ENGINE_ROOT".
 python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"
 # Stop on mismatch. Do not update.

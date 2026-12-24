@@ -14,8 +14,8 @@ def linked(path):
 
 
 def is_checkout(path):
-    return ((path / "skills" / SKILL.name / "SKILL.md").is_file()
-            and ((path / "install_skills.sh").is_file() or (path / ".git").exists()))
+    return ((path / ".agents" / "skills" / SKILL.name / "SKILL.md").is_file()
+            and (path / "install_skills.sh").is_file())
 
 
 def checkout_root():
@@ -25,7 +25,7 @@ def checkout_root():
         if saved.is_absolute() and is_checkout(saved):
             return saved.resolve()
     # A directly invoked checkout follows directory moves and renames.
-    local = SKILL.parent.parent
+    local = SKILL.parents[2]
     if SKILL.parent.name == "skills" and is_checkout(local):
         return local
     # Older/manual copies can still be used from the repository itself.

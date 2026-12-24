@@ -1,5 +1,5 @@
 ---
-name: mosaico-idea-review-release
+name: mosaico-idea-review
 description: 验收并修复已有 ESP-Mosaico Idea，保留原有视觉与交互、补齐中英文、整理独立仓库，验证后生成 mosaico.ai 离线提交包。用于 Idea 合入、规范化整理和官网发布包准备。默认不运行 UI 模拟器。
 ---
 

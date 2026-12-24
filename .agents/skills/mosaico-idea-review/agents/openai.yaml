@@ -1,4 +1,4 @@
 interface:
   display_name: "Mosaico Idea 验收与发布包"
   short_description: "连续验收并修复 Idea，构建独立仓库和官网离线提交包"
-  default_prompt: "使用 $mosaico-idea-review-release 验收这个 Idea，修复问题并生成官网离线提交包。"
+  default_prompt: "使用 $mosaico-idea-review 验收这个 Idea，修复问题并生成官网离线提交包。"
