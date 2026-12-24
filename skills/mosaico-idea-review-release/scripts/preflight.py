@@ -40,6 +40,9 @@ def probe(mode):
         raqm = ctypes.CDLL(lib)
         raqm.raqm_version_string.restype = ctypes.c_char_p
         info["raqm"] = raqm.raqm_version_string().decode()
+        if not hasattr(raqm, "raqm_get_par_resolved_direction"):
+            raise RuntimeError(f"libraqm {info['raqm']} lacks raqm_get_par_resolved_direction; "
+                               "install libraqm >= 0.9 for generated presentations")
         raqm.raqm_create.restype = ctypes.c_void_p
         handle = raqm.raqm_create()
         if not handle:

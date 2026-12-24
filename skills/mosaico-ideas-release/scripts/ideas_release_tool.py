@@ -739,6 +739,30 @@ def cover_errors(project: Path, config: dict) -> list[str]:
     return []
 
 
+def check_source_icon(project: Path, name: str, workspace: str | None) -> None:
+    """Use the same path, byte and image checks as generated_resources in Utils."""
+    configured = workspace or os.environ.get("ESP_MOSAICO_VIBE")
+    root = Path(configured).expanduser().resolve() if configured else next(
+        (p for p in Path(__file__).resolve().parents if (p / ".mosaico.json").is_file()), None)
+    if root is None or not (root / VIBE_CLI).is_file():
+        raise ValueError("Supply --workspace with initialized Utils for icon checks")
+    if not isinstance(name, str) or not name or chr(0) in name:
+        raise ValueError("Expected a project-relative icon path")
+    code = """
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from mosaico_cli.ideas_archive import source_path, read_source, image_check
+source = source_path(Path(sys.argv[2]), sys.argv[3])
+image_check(read_source(source, 10 * 1024 * 1024), sys.argv[3])
+"""
+    proc = subprocess.run([release_python() or sys.executable, "-I", "-B", "-c", code,
+                           str((root / VIBE_CLI).parent / "tools"), str(project), name],
+                          env=uv_env(), text=True, capture_output=True, timeout=30)
+    if proc.returncode:
+        raise ValueError(proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else "Icon check failed")
+
+
 def cmd_audit_repo(args: argparse.Namespace) -> None:
     """Audit ESP-IDF repository conventions, pure split bilingual READMEs & covers,
     component manifests & C++ headers, Markdown links/anchors, version sync,
@@ -1328,22 +1352,9 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
     errors.extend(ip_errors)
     warnings.extend(ip_warnings)
 
-    # 7. mosaico-ideas.json asset sanity (icon 64x64 RGBA non-interlaced, external links)
+    # 7. mosaico-ideas.json asset sanity (source icons, external links)
     urls_to_check: set[str] = set()
     url_re = re.compile(r"https?://[^\s\)\]>\"'`]+")
-    def _png_is_animated(data: bytes) -> bool:
-        pos = 8
-        n = len(data)
-        while pos + 12 <= n:
-            length = struct.unpack(">I", data[pos:pos + 4])[0]
-            ctype = data[pos + 4:pos + 8]
-            if ctype == b"acTL":
-                return True
-            if ctype == b"IEND":
-                break
-            pos += 12 + length
-        return False
-
     for doc_path in {readme_en, readme_cn, web_readme_path, proj / "website/README.md", proj / "website/readme.md"}:
         if doc_path is not None and doc_path.is_file():
             for m in url_re.finditer(_strip_md_code(doc_path.read_text(encoding="utf-8", errors="replace"))):
@@ -1369,24 +1380,10 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
                     )
             icon_rel = item.get("icon")
             if icon_rel:
-                icon_p = (proj / icon_rel).resolve()
-                if not icon_p.is_file():
-                    errors.append(f"Missing device icon for {loc}: {icon_rel}")
-                else:
-                    raw_icon = icon_p.read_bytes()
-                    if len(raw_icon) == 0 or len(raw_icon) > 65536:
-                        errors.append(
-                            f"Device icon {icon_rel} size {len(raw_icon)} bytes must be 1..65536 bytes (<= 64 KiB)."
-                        )
-                    if len(raw_icon) >= 29 and raw_icon[:8] == b"\x89PNG\r\n\x1a\n" and raw_icon[12:16] == b"IHDR":
-                        w, h, depth, color_type, _comp, _filt, interlace = struct.unpack(">IIBBBBB", raw_icon[16:29])
-                        if (w, h) != (64, 64) or depth != 8 or color_type != 6 or interlace != 0:
-                            errors.append(
-                                f"Device icon {icon_rel} must be 64x64 8-bit RGBA non-interlaced PNG "
-                                f"(got {w}x{h}, bit_depth={depth}, color_type={color_type}, interlace={interlace})."
-                            )
-                        elif _png_is_animated(raw_icon):
-                            errors.append(f"Device icon {icon_rel} must be a static PNG (APNG acTL chunk rejected).")
+                try:
+                    check_source_icon(proj, icon_rel, args.workspace)
+                except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+                    errors.append(f"Device source icon for {loc}: {exc}")
 
     # 8. Optional live external URL reachability check (loopback/local preview URLs excluded)
     url_results: dict[str, str] = {}
@@ -1580,6 +1577,7 @@ def main() -> None:
         "audit-repo",
         help="Audit ESP-IDF repo conventions, split README/README_CN, component manifests, links/anchors, and leaks",
     )
+    p_aud.add_argument("--workspace", help="Vibe checkout with pinned Utils for source image validation")
     p_aud.add_argument("--project", default=".", help="Application project directory")
     p_aud.add_argument("--check-urls", action="store_true", help="Also verify external HTTP/HTTPS URLs are reachable")
     p_aud.set_defaults(func=cmd_audit_repo)

@@ -46,6 +46,11 @@ For an existing listing, preserve its category if still active. For CLI drafts u
 
 ## Create or replace an unsubmitted draft
 
+Confirm redistribution rights for all included assets before uploading even a draft.
+A valid ZIP alone does not establish permission. After an authorized upload, confirm
+the intended project, version, draft state and gallery order. For video, check playback
+in the gallery itself. A Markdown download link does not establish playback.
+
 ```sh
 python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
   --server https://mosaico.ai --package "$RELEASE_ZIP" --create --yes
