@@ -59,8 +59,6 @@ def test_workspace_document_links():
             local, _, anchor = url.partition("#")
             target = (path.parent / local).resolve() if local else path
             assert target.is_relative_to(ROOT), (name, url)
-            if target.is_relative_to(ROOT / "submodule"):
-                continue  # CI does not initialize all nested repositories.
             assert target.exists(), (name, url)
             if anchor and target.is_relative_to(DOCS) and target.suffix == ".md":
                 assert anchor in set(heading_ids(target.read_text())), (name, url)
