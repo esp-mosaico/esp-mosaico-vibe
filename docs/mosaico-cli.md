@@ -116,17 +116,24 @@ The standalone low-noise runner uses the same platform default and accepts that
 environment variable for explicit overrides. Disabling configdep retains Ninja
 incremental builds, but configuration changes may recompile more source files.
 
-GSP applications bootstrap the pinned standalone GSPC compiler through utils'
-`shared/gsp` using `esp-gsp-tools` (installed into an isolated Python 3.10+
-environment when needed). An uncached first run needs a download; offline builds
-can set `GSPC_EXECUTABLE` to an absolute path to a compatible compiler without
-installing the manager. Default application versions are pinned in utils
-(`submodule/esp-mosaico-utils/mosaico-tools/.gspc_version`, `gsp-toolchain.json`,
-and the template's `main/idf_component.yml`). CMake selects GSPC from the
-project's `.gspc_version`, a matching installed component, or
-`mosaico-tools/.gspc_version`; the simulator pin remains in
-`mosaico-tools/gsp-toolchain.json`. Vibe Mode uses its own lightweight UI and does
-not require GSP/GSPC.
+### GSP versions
+
+Initialize Utils first. Paths below marked Tools are relative to
+`submodule/esp-mosaico-utils/mosaico-tools/`. App paths start at the selected project.
+
+| Question | Source |
+| --- | --- |
+| Required ESP-GSP component | App `main/idf_component.yml`. Compare `espressif/esp-gsp` with the [Tools template](../submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/main/idf_component.yml). |
+| Resolved ESP-GSP | Check the app's `dependencies.lock` and selected component manifest after reconfigure. |
+| Host simulator | The `sim` field in [Tools gsp-toolchain.json](../submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json). |
+| GSPC compiler | See [Tools CMake selection](../submodule/esp-mosaico-utils/mosaico-tools/cmake/gsp_compiler.cmake) and the [Tools fallback](../submodule/esp-mosaico-utils/mosaico-tools/.gspc_version). |
+
+Unless `MOSAICO_GSPC_VERSION` is set, CMake checks the project's `.gspc_version`,
+then the installed component marker when its version matches `sim`, then the
+Tools fallback. Inspect `GSPC_EXECUTABLE` and the actual CMake cache too.
+Utils uses `shared/gsp` and an isolated Python environment to acquire tools.
+Uncached downloads require network access. For offline builds supply an absolute
+path to a compatible GSPC executable. Vibe Mode uses its own lightweight UI.
 
 Build error summaries include configdep `touch_file` failures and their following
 path details, falling back to `FAILED:` context when the cause is unrecognized.

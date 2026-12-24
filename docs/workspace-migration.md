@@ -79,9 +79,8 @@ release in `main/idf_component.yml`, which conflicts with the updated pins in
 `submodule/esp-mosaico-utils`. Migrate existing applications deliberately rather
 than modifying utils components or `managed_components/`:
 
-1. Align `espressif/esp-gsp` in the application's `main/idf_component.yml` to
-   the pinned version in `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`
-   (matching `mosaico-tools/templates/hello_world/main/idf_component.yml`).
+1. Align the app's `espressif/esp-gsp` dependency with the pinned Hello World
+   manifest and verify [component and tool versions](mosaico-cli.md#gsp-versions).
 2. If the project's root `CMakeLists.txt` does not register its local Iris
    checkout before including `mosaico_idf_project.cmake`, add `MOSAICO_ESP_IRIS_ROOT`
    and append `"${MOSAICO_ESP_IRIS_ROOT}/components/esp_iris"` to

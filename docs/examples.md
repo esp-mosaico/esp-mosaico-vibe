@@ -10,7 +10,7 @@
 | Peripheral wiring and NAND storage | [BSP examples](README.md#upstream-references) |
 
 For Hello Mosaico, check its own README and dependency revisions before building.
-Trace the sleep transition in `components/mosaico_power/factory_power.c` together with
+From the root of that separate repository, trace the sleep transition in `components/mosaico_power/factory_power.c` together with
 `components/app_display/`. Compare display output under load and during idle before
 reusing power settings. For connected apps, [reuse Vibe Mode Wi-Fi](vibe-settings.md).
 Keep example assets and build outputs in the application's own repository.

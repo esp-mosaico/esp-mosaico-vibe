@@ -38,9 +38,9 @@
 
 ## 规范来源
 
-以[固定版本的 Utils 发布协议](README_CN.md#上游参考文档)为准。工作区的
-`submodule/esp-mosaico-utils/mosaico-tools/` 下，作者配置使用
-`mosaico-ideas.schema.json`，打包结果使用 `docs/ideas-file-release/upload-manifest.schema.json`。
+协议由[固定版本的 Utils](README_CN.md#上游参考文档)维护。初始化 Utils 后使用
+[作者配置 Schema](../submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json)
+和 [ZIP 清单 Schema](../submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json)。
 固件另有自己的清单。校验失败时修正输入后重新生成。
 
 需要独立仓库交付记录时，参阅[技能索引](../.agents/skills/README.md)。在外部工程中使用工作区绝对路径。

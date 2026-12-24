@@ -76,8 +76,7 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-`reconfigure` 解析固定版本的 ESP-GSP（定义在 `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`
-及模板 `main/idf_component.yml`）与其他组件依赖，不编译固件。
+`reconfigure` 解析应用的 [ESP-GSP 及工具版本](mosaico-cli_CN.md#gsp-版本)和其他依赖，不编译固件。
 预览会在 `build-sim/` 编译应用的原生 C 后端，并自动获取匹配的 GSP 工具；
 需要 Host C 编译器、CMake，缓存未命中时需要联网。首次预览不要求完整固件构建，
 设备交付时才构建固件。有限时长冒烟检查可将 `--interactive` 换成

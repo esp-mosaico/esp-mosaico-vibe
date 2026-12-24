@@ -65,9 +65,8 @@ CLI 拒绝 schema 1。模板描述仍使用 schema 1，两者独立。显式选�
 `esp_mosaico_gsp_bundle` 和 `esp_mosaico_gsp_iris` 的新版本固定约束冲突。
 请按以下流程显式迁移既有应用，不要修改 utils 内组件清单或 `managed_components/`：
 
-1. 将应用 `main/idf_component.yml` 中的 `espressif/esp-gsp` 对齐到
-   `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json` 记录的固定版本
-   （与 `mosaico-tools/templates/hello_world/main/idf_component.yml` 一致）。
+1. 将应用的 `espressif/esp-gsp` 依赖对齐到固定的 Hello World 模板清单，
+   核对[组件与工具版本](mosaico-cli_CN.md#gsp-版本)。
 2. 若旧工程根 `CMakeLists.txt` 在 `include(.../mosaico_idf_project.cmake)` 前
    尚未注册本地 Iris 目录，按
    `submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/README.md`

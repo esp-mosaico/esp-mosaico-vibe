@@ -9,10 +9,9 @@ description: >
 # GSP application preview
 
 Read the [product preview guide](../../../submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md).
-Check exact pinned ESP-GSP and GSPC versions in
-`submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json` and
-`submodule/esp-mosaico-utils/mosaico-tools/.gspc_version` (initialize utils first
-if absent). Select the existing project. For a new application or first-time
+Follow [GSP version selection](../../../docs/mosaico-cli.md#gsp-versions)
+for the app dependency, resolved component, simulator and compiler.
+Select the existing project. For a new application or first-time
 setup follow [first native preview](../../../docs/project-init.md#first-native-preview).
 A full device build is optional. For connection issues see
 [preview troubleshooting](../../../docs/simulator-preview.md).

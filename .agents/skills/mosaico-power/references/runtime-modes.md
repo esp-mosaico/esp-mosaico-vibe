@@ -52,7 +52,7 @@ USB 的进入条件与验收项见[外设配置](sleep-peripherals.md#usb)；历
 
 ## Hello Mosaico 的低功耗实现
 
-对照 [文档索引中的 Hello Mosaico](../../../../docs/README_CN.md) 的
+以下路径相对于独立的 [Hello Mosaico 参考仓库](../../../../docs/README_CN.md#上游参考文档) 根目录。对照
 `components/mosaico_power/factory_power.c` 和 `components/app_display/`。
 运行时启用 DFS，最低 40 MHz，最高取工程配置，关闭自动 light sleep。
 由应用在外设就绪后主动睡眠。睡眠时钟页在刷新和 MCU 睡眠期间保持面板 Idle/AOD，

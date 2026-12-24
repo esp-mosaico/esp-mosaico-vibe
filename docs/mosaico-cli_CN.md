@@ -115,14 +115,22 @@ JSON 中 `idf.version` 是用于判定的版本，`idf.version_source` 标明来
 独立低噪声脚本采用相同的平台默认值，可通过该环境变量显式覆盖。
 关闭 configdep 仍保留 Ninja 增量构建，但修改配置可能重新编译更多源文件。
 
-GSP 应用通过 utils 的 `shared/gsp` 引导固定版本的独立 GSPC 编译器，默认借助
-`esp-gsp-tools`（必要时在隔离的 Python 3.10+ 环境中自动安装）下载并缓存工具。
-首次无缓存时需要联网下载；离线构建可用 `GSPC_EXECUTABLE` 指定兼容编译器的绝对路径，
-无需安装管理器。应用默认的 GSPC 与 ESP-GSP 版本由 utils 固定（见
-`submodule/esp-mosaico-utils/mosaico-tools/.gspc_version`、`gsp-toolchain.json`
-与模板 `main/idf_component.yml`）；CMake 按工程 `.gspc_version`、已安装组件版本、
-再到 `mosaico-tools/.gspc_version` 的顺序选择 GSPC，模拟器版本固定在
-`mosaico-tools/gsp-toolchain.json`。Vibe Mode 使用自己的轻量 UI，不依赖 GSP/GSPC。
+### GSP 版本
+
+先初始化 Utils。下表的 Tools 指 `submodule/esp-mosaico-utils/mosaico-tools/`，
+应用路径以所选工程为根目录。
+
+| 要确认的版本 | 来源 |
+| --- | --- |
+| ESP-GSP 组件要求 | 应用 `main/idf_component.yml` 中的 `espressif/esp-gsp`，与 [Tools 模板](../submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/main/idf_component.yml)对照。 |
+| 实际解析的 ESP-GSP | 重新配置后检查应用 `dependencies.lock` 和实际选中的组件清单。 |
+| 主机模拟器 | [Tools gsp-toolchain.json](../submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json) 的 `sim` 字段。 |
+| GSPC 编译器 | 见 [Tools CMake 选择逻辑](../submodule/esp-mosaico-utils/mosaico-tools/cmake/gsp_compiler.cmake)及 [Tools 默认值](../submodule/esp-mosaico-utils/mosaico-tools/.gspc_version)。 |
+
+未指定 `MOSAICO_GSPC_VERSION` 时，CMake 依次检查应用的 `.gspc_version`、
+版本与 `sim` 匹配的已安装组件标记、Tools 默认值。还要检查 `GSPC_EXECUTABLE`
+及实际 CMake 缓存。Utils 通过 `shared/gsp` 和隔离 Python 环境获取工具。
+缓存未命中时需要联网，离线构建可以指定兼容 GSPC 的绝对路径。Vibe Mode 使用自己的轻量 UI。
 
 构建错误摘要会包含 configdep 的 `touch_file` 失败原因及后续路径信息；
 无法识别具体原因时回退到 `FAILED:` 上下文。文本错误写入 stderr，JSON 错误

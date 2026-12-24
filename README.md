@@ -52,8 +52,9 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-GSP preview builds the shared native C UI using the pinned ESP-GSP version (see `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`); it does not require
-a complete firmware build. See the [complete first-preview steps](docs/project-init.md#first-native-preview).
+GSP preview builds the app's native C backend without a complete firmware build.
+See [first preview](docs/project-init.md#first-native-preview) and
+[GSP version selection](docs/mosaico-cli.md#gsp-versions).
 After design confirmation, find and fix UI rendering and interaction problems
 in the simulator first, then validate on hardware; see [the workflow](docs/project-init.md).
 For the first installation on a blank or unverified board, run `python mosaico.py recover`,

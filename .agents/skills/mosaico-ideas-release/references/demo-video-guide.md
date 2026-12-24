@@ -28,7 +28,12 @@ production notes only if a video is wanted.
 
 Drive real pointer, key, and sensor/event paths — never fake UI pixels in post:
 
-1. **Native ESP-GSP simulator (`sim_bridge` RPC):** Launch the project simulator backend (`mosaico.py project sim` / `esp-gsp/tools/sim_bridge/rpc_client.py`), wait deterministically for frames and route changes, capture native `480×480` `rgb24` frames into a near-lossless intermediate (`-c:v libx264 -crf 10 -preset ultrafast -pix_fmt yuv444p`) plus a timestamped `meta.jsonl` (chapter, tap coordinates, key presses, hardware events), then resample to exact 1.0× `30 fps` during final composition.
+1. **Native ESP-GSP preview:** From the selected Vibe checkout follow `docs/project-init.md`.
+   Run `python mosaico.py project sim --project "$PROJECT" --interactive`.
+   Verify a live C callback and use the capture facilities actually exposed by that
+   backend. Avoid assuming a particular RPC helper exists. Record native 480×480
+   frames, timestamps and input events, then resample during composition. If the
+   backend lacks capture support, report the gap or use an approved host adapter.
 2. **Host C shared library / custom Canvas simulator:** Step the simulation at fixed `dt = 1000/30 ms` (e.g. via `ctypes` calling `step_rgb24(dt)`), send scripted touches/drags/events, and pipe composited `1280×720` `rgb24` frames directly to `ffmpeg` stdin.
 3. **Hardware-dependent highlights:** Inject camera flip/magnetometer samples, synthetic moving/colored targets, module hot-plug, IMU tilt, PIR/ALS, and `AI`/`BOOT` button presses through simulator mock/event hooks.
 

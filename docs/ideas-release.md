@@ -48,11 +48,10 @@ Use an enabled category ID from the target service. Never guess it from a sample
 
 ## Sources of truth
 
-Read the [pinned Utils release protocol](README.md#upstream-references) under
-`submodule/esp-mosaico-utils/mosaico-tools/`. The author input uses
-`mosaico-ideas.schema.json`. The generated ZIP uses
-`docs/ideas-file-release/upload-manifest.schema.json`. The firmware carries its
-own manifest. Regenerate from inputs when validation fails.
+After initializing [pinned Utils](README.md#upstream-references), use the
+[author schema](../submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json)
+and [ZIP manifest schema](../submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json).
+The firmware carries its own manifest. Regenerate from inputs when validation fails.
 
 Use the [application skills](../.agents/skills/README.md) for optional independent
 repository delivery records. Use an absolute workspace path with external projects.

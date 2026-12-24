@@ -28,8 +28,8 @@ returns the prepared cache root containing these paths:
 | Structure model/view/feedback/module code and declare `game.sim.json` | `docs/game-development.EN.md` |
 | Choose rendering paths and design inputs, feedback and asset manifests | `docs/reference-designs.EN.md` |
 | Check threads, lifecycle, frame ownership, input, audio and saves | `API.md` |
-| Choose public, low-level or Raylib-compatible interfaces | `docs/custom-api.CN.md` |
-| Implement Scene lifecycle, hit testing, multiple pointers and focus | `docs/scene-ui.CN.md` |
+| Choose public, low-level or Raylib-compatible interfaces | `docs/custom-api.CN.md` (Chinese only in the pinned revision) |
+| Implement Scene lifecycle, hit testing, multiple pointers and focus | `docs/scene-ui.CN.md` (Chinese only in the pinned revision) |
 | Configure recorded input, state output and Host options | `host/README.md` |
 | Select a complete reference game | `examples/README.md` |
 

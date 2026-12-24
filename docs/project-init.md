@@ -90,10 +90,8 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-`reconfigure` resolves the pinned ESP-GSP (defined in
-`submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json` and the template's
-`main/idf_component.yml`) and other component dependencies;
-it does not compile the firmware. The preview builds the application's native C
+`reconfigure` resolves the app's [ESP-GSP and tool versions](mosaico-cli.md#gsp-versions)
+and other dependencies. It does not compile the firmware. The preview builds the application's native C
 backend in `build-sim/` and obtains the matching GSP tools automatically. A host C
 compiler, CMake and network access for uncached downloads are required. A full
 firmware build is needed for device delivery, not for this first preview.
