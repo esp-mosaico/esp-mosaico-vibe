@@ -24,7 +24,7 @@ description: >
    modify the BSP to make a single application work.
 5. Without hardware, exercise success, missing-module, timeout and retry paths
    with fixtures. For authorized device checks use only `python mosaico.py`,
-   following `docs/mosaico-cli.md` and `docs/project-gateway.md`. Verify the
+   following `docs/mosaico-cli.md` and `docs/device-operations.md`. Verify the
    intended board, observe real input and output, then check resource release.
 
 Return the capability, required parts, BSP references, conflicts, evidence and

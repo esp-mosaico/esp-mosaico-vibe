@@ -1,6 +1,6 @@
-# 设备模式
+# 设备操作
 
-[English](device-modes.md) | [返回文档索引](README_CN.md)
+[English](device-operations.md) | [返回文档索引](README_CN.md)
 
 **Vibe Mode** 是 ESP-Mosaico 内置的应用安装与设备维护模式。它运行 ESP-Iris，
 提供应用更新、Wi-Fi 配置和 **Download Ideas**。Download Ideas 通过网络获取应用，
@@ -14,7 +14,7 @@
 
 Agent 可连接运行 ESP-Iris 的正常应用或 Vibe Mode。离线、握手失败不代表设备
 处于 ROM 模式或固件损坏；先检查归属、活动操作及连接，遵循
-[实时证据规则](project-gateway_CN.md#实时证据与下一步)。
+[实时证据规则](device-operations_CN.md#实时证据与下一步)。
 
 ## 选择操作
 
@@ -47,6 +47,35 @@ Download Ideas 输入六位应用编号，保留开头的零；先查看名称�
 下载；About 提供需要确认的 Vibe Mode 在线固件更新。下载与安装协议见
 `submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/README.md`（在线链接见[上游参考文档](README_CN.md#上游参考文档)）。
 
-0.2 产品使用 Recovery ABI 2 和保留 test 分区布局；普通应用位于 `main_app`
-（`app/ota_0`）。源码与已审查预构建包分别发布。旧设备或旧工作区使用当前工具前，
-先阅读[迁移说明](workspace-migration_CN.md)。
+## 设备发现与选择
+
+先核对工程和设备。多设备时明确指定目标。其他工程占用时先协调，禁止强停 Gateway 或清除归属。
+只查日志时不要重启、安装或修改设备设置。
+
+### 实时证据与下一步
+
+设备操作前先查看主机归属和被动发现结果：
+
+```sh
+python mosaico.py iris status --all --json
+python mosaico.py iris list --details --json
+```
+
+协调归属后，通过 `iris run --project <project>` 或 `iris claim` 建立实时握手。
+执行 `python mosaico.py iris device-status --project <project> --json`，读取实时
+Device ID、Boot ID、固件模式与 `stale=false`。该命令拒绝将缓存状态当作实时证据。
+离线或握手失败时，不能把旧查询结果当成当前状态。
+
+Agent 使用 CLI JSON 获取状态、日志和操作记录；查看已有操作使用
+`python mosaico.py iris operation-status <operation-id> --project <project> --json`。
+获取设备画面使用 `python mosaico.py iris screenshot device.png --project <project> --json`，
+直接查看保存的图像，并保留返回的身份与操作信息。不要通过截取工作台网页获取设备数据或画面。
+
+
+## 项目历史与证据
+
+写入前确认授权，保存必要的日志和崩溃证据。记录工程、设备与操作 ID。
+中断后先查原操作，结果不明时不要重复写入。重启后检查同一设备的新 Boot ID、
+固件版本、健康状态和目标功能。结束自己的监控，保留其他客户端会话。
+
+配对、接管和会话管理见 [Utils 设备指南](../submodule/esp-mosaico-utils/mosaico-tools/docs/device-operations.md) · [Recovery](../submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md).

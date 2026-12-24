@@ -1,6 +1,6 @@
-# Device modes
+# Device operations
 
-[简体中文](device-modes_CN.md) | [Documentation index](README.md)
+[简体中文](device-operations_CN.md) | [Documentation index](README.md)
 
 **Vibe Mode** is ESP-Mosaico's built-in application installation and device
 maintenance mode. It runs ESP-Iris and provides application updates, Wi-Fi setup
@@ -16,7 +16,7 @@ it does not put the chip in ROM Download Mode.
 Agents can connect to either a normal application with ESP-Iris or Vibe Mode.
 An offline device or failed handshake does not establish ROM mode or damaged
 firmware. Check ownership, active operations and the connection first, following
-the [live evidence rules](project-gateway.md#live-evidence-and-next-steps).
+the [live evidence rules](device-operations.md#live-evidence-and-next-steps).
 
 ## Choose an operation
 
@@ -57,7 +57,41 @@ Vibe Mode firmware update. The download and installation protocol is described i
 `submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/README.md`
 (or [upstream references](README.md#upstream-references)).
 
-The 0.2 product uses Recovery ABI 2 and the retained test-partition layout;
-normal firmware runs in `main_app` (`app/ota_0`). Source updates and reviewed
-prebuilt bundles are released separately. See [migration](workspace-migration.md)
-before using an older device or workspace with these tools.
+## Device discovery and selection
+
+Identify the project and select an explicit target when multiple boards are present.
+Coordinate with an existing owner. Never kill a shared Gateway or clear ownership.
+For logs alone, leave firmware, settings and boot state unchanged.
+
+### Live evidence and next steps
+
+Before device operations, inspect host ownership and passive discovery results:
+
+```sh
+python mosaico.py iris status --all --json
+python mosaico.py iris list --details --json
+```
+
+After coordinating ownership, establish a live handshake with
+`iris run --project <project>` or `iris claim`. Run
+`python mosaico.py iris device-status --project <project> --json` to read live
+Device ID, Boot ID, firmware mode and `stale=false`. This command rejects cached
+status as live evidence. If the device is offline or the handshake failed, old
+query results do not establish its current state.
+
+Agents obtain status, logs and operation records through CLI JSON. Query an existing
+operation with `python mosaico.py iris operation-status <operation-id> --project <project> --json`.
+Capture device visuals with `python mosaico.py iris screenshot device.png --project <project> --json`,
+inspect the saved image directly, and retain its returned identity and operation metadata.
+Do not obtain device data or visuals by screenshotting the workbench page. Share the workbench URL only for human observation.
+
+
+## Project history and evidence
+
+Confirm authorization before writing. Save relevant logs and crash evidence.
+Record project, device and operation IDs. After interruption inspect the original
+operation before retrying. Never repeat a write with an unknown outcome.
+After reboot verify the same device, a new Boot ID, firmware version, health and
+target behavior. Close only your own monitoring client.
+
+For pairing, takeover and session management see the [Utils device guide](../submodule/esp-mosaico-utils/mosaico-tools/docs/device-operations.md) · [Recovery](../submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md).

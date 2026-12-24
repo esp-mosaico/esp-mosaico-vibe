@@ -12,7 +12,7 @@ their own environments. Keep product operations on the following paths.
 | Native GSP preview | [First preview](project-init.md#first-native-preview) with `project sim` |
 | Game tools and preview | [Game guide](game-development.md) with `game prepare` and `game sim`. Use the reported engine root. |
 | Troubleshoot a running preview | [Connection diagnostics](simulator-preview.md) |
-| Device inspection and installation | [Gateway ownership](project-gateway.md) and [update selection](#select-an-update-method). Use `iris system-update` or `iris app-update` as appropriate. |
+| Device inspection and installation | [Gateway ownership](device-operations.md) and [update selection](#select-an-update-method). Use `iris system-update` or `iris app-update` as appropriate. |
 | Ideas artifacts | [Delivery guide](ideas-release.md). Use `project package` and `project validate` locally. Only upload an authorized draft. |
 
 
@@ -52,7 +52,7 @@ You can omit selectors for the sole available USB device or, when USB discovery
 finds no candidate, the sole live paired network device. With multiple devices,
 use `--device-id` or `--endpoint`. Use a Device ID verified through a live
 connection. The automatic selection order, reconnection waits and ownership
-restrictions are described in [Gateway device selection](project-gateway.md#device-discovery-and-selection).
+restrictions are described in [Gateway device selection](device-operations.md#device-discovery-and-selection).
 
 ## Select an update method
 
@@ -65,4 +65,4 @@ restrictions are described in [Gateway device selection](project-gateway.md#devi
 
 ## Debugging and recovery entry points
 
-Check ownership, connectivity and live status before selecting a [device mode](device-modes.md).
+Check ownership, connectivity and live status before selecting a [device mode](device-operations.md).

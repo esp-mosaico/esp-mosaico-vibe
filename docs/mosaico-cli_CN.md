@@ -11,7 +11,7 @@
 | GSP 原生预览 | [首次预览](project-init_CN.md#首次原生预览)，使用 `project sim` |
 | 游戏工具与预览 | [游戏指南](game-development_CN.md)，使用 `game prepare` 和 `game sim`，以命令返回的引擎目录为准 |
 | 已启动但连接失败 | [连接排查](simulator-preview_CN.md) |
-| 设备检查与安装 | [Gateway 归属](project-gateway_CN.md)与[更新选择](#选择更新方式)，按条件选择 `iris system-update` 或 `iris app-update` |
+| 设备检查与安装 | [Gateway 归属](device-operations_CN.md)与[更新选择](#选择更新方式)，按条件选择 `iris system-update` 或 `iris app-update` |
 | Ideas 交付 | [交付指南](ideas-release_CN.md)，用 `project package` 和 `project validate` 离线打包校验，获准后才上传草稿 |
 
 工作区不直接调用 ESP-Iris 脚本、BSP 原生烧录示例或引擎独立 CLI。
@@ -47,7 +47,7 @@ python mosaico.py iris crash --project projects/my_app --archive
 
 只有一块可用 USB 设备时可省略选择器。USB 未发现候选时，也可自动选择唯一在线
 且已配对的网络设备。多设备时使用 `--device-id` 或 `--endpoint`。使用实时确认的 Device ID。自动选择顺序、等待重连和归属限制见
-[Gateway 设备选择](project-gateway_CN.md#设备发现与选择)。
+[Gateway 设备选择](device-operations_CN.md#设备发现与选择)。
 
 ## 选择更新方式
 
@@ -60,4 +60,4 @@ python mosaico.py iris crash --project projects/my_app --archive
 
 ## 调试与恢复入口
 
-先检查设备归属、连接和实时状态，再按[设备模式](device-modes_CN.md)选择操作。
+先检查设备归属、连接和实时状态，再按[设备模式](device-operations_CN.md)选择操作。

@@ -163,7 +163,7 @@ the device adapter; do not assume automatic inheritance or overwrite global pref
 - Follow [AGENTS.md](../../../AGENTS.md) for repository-wide constraints.
   Preserve the Recovery contract and resolve ESP-IDF before running its tools.
 - For device validation, follow the [CLI guide](../../../docs/mosaico-cli.md)
-  and [Gateway evidence checks](../../../docs/project-gateway.md#live-evidence-and-next-steps).
+  and [Gateway evidence checks](../../../docs/device-operations.md#live-evidence-and-next-steps).
 - For new apps, prefer GSP when it fits and start from
   [hello_world](../../../submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/README.md). New apps belong in `projects/`;
   a new page within an existing app inherits its framework and conventions.

@@ -136,7 +136,7 @@ A frame exceeding the stall threshold (e.g. 500 ms) cancels active touches:
 ## Measurement evidence
 
 Start with existing logs. For authorized board access follow the selected
-workspace's `AGENTS.md`, `docs/mosaico-cli.md` and `docs/project-gateway.md`.
+workspace's `AGENTS.md`, `docs/mosaico-cli.md` and `docs/device-operations.md`.
 A profiling request alone does not authorize flashing or takeover. Record
 the verified device, Boot ID, firmware identity, SDK configuration, test
 conditions and failures. Exclude screenshot windows and keep raw logs.

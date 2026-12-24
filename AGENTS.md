@@ -4,7 +4,7 @@ Select task-relevant [skills](.agents/skills/README.md) at the task level.
 User guides start at [docs](docs/README.md).
 
 Use **Vibe Mode** for ESP-Mosaico’s retained firmware and **ROM Download Mode**
-for the chip’s download program. See [device modes](docs/device-modes.md).
+for the chip’s download program. See [device modes](docs/device-operations.md).
 `Recovery` remains in existing component names, commands, protocol fields and ABI.
 
 ## Repository boundaries
@@ -157,7 +157,7 @@ Unless the developer approves another architecture, every application must:
 - Never stop another client's Gateway to obtain a device or open USB/serial directly
   while Gateway owns it.
 - Require live identity/state evidence and intended product behavior for acceptance;
-  follow [evidence checks](docs/project-gateway.md#live-evidence-and-next-steps).
+  follow [evidence checks](docs/device-operations.md#live-evidence-and-next-steps).
 - Preserve structured evidence/raw logs and let `mosaico.py` save valid core dumps
   before destructive operations. Upload, reconnect or reachable Vibe Mode is not acceptance.
 - For provisioning and recovery, follow the device skill and

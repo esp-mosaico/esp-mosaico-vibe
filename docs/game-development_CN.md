@@ -153,4 +153,4 @@ python mosaico.py game build --project projects/my_platformer --target iris
 
 Host 需要 C 编译器和 Pillow，纹理/资源转换工具还需 NumPy。运行设备共用的 C 模型与 RGB565 绘制，不另写浏览器游戏逻辑。按实际玩法检查输入、计分、碰撞、暂停和重开，必要时用录制回放复验；固定帧数运行成功不能替代交互检查。
 
-浏览器应检查实际点击、键盘和缩放后的坐标；本机/SSH 地址与连接问题见[预览排查](simulator-preview_CN.md)。当前 Host 未覆盖所有 Scene、UI、存档和音频模块；触摸、显示、音频与实际性能按[设备验收](project-gateway_CN.md#实时证据与下一步)检查，Host 耗时不作为设备 FPS。
+浏览器应检查实际点击、键盘和缩放后的坐标；本机/SSH 地址与连接问题见[预览排查](simulator-preview_CN.md)。当前 Host 未覆盖所有 Scene、UI、存档和音频模块；触摸、显示、音频与实际性能按[设备验收](device-operations_CN.md#实时证据与下一步)检查，Host 耗时不作为设备 FPS。

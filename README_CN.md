@@ -34,7 +34,7 @@ python mosaico.py project init my_app
 `--dry-run` 不写文件，已有目标不会被覆盖。详见[工程创建](docs/project-init_CN.md)。
 
 设备安装与维护使用 **Vibe Mode**；底层烧录使用 **ROM Download Mode**。
-两者的用途、按键和命令见[设备模式](docs/device-modes_CN.md)。
+两者的用途、按键和命令见[设备模式](docs/device-operations_CN.md)。
 
 联网应用默认[复用 Vibe Mode 配网](docs/vibe-settings_CN.md)。用户只需在 Vibe Mode 配网一次，模板读取配置，应用的网络服务负责连接。
 
@@ -79,4 +79,4 @@ IDF 解析引擎运行时组件；`python mosaico.py game prepare` 下载并校�
 从[文档索引](docs/README_CN.md)开始。Agent 遵循 [AGENTS.md](AGENTS.md) 和
 [技能索引](.agents/skills/README.md)。持续观察时，运行
 `python mosaico.py iris run --project projects/my_app`，打开输出的 Gateway Web
-工作台地址；详见 [Gateway 指南](docs/project-gateway_CN.md)。
+工作台地址；详见 [Gateway 指南](docs/device-operations_CN.md)。

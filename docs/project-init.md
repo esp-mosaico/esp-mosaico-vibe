@@ -86,4 +86,4 @@ only for issues that depend on real hardware or behavior the simulator does not
 cover, and state the remaining validation gaps.
 
 
-For installation and physical checks see [device modes](device-modes.md).
+For installation and physical checks see [device modes](device-operations.md).

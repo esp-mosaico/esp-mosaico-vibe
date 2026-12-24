@@ -60,6 +60,6 @@ For games use `docs/game-development.md` and `python mosaico.py game sim --proje
 Use `docs/simulator-preview.md` only for connection issues. Report coverage gaps.
 
 For authorized device work, follow the selected workspace's `docs/mosaico-cli.md`
-and `docs/project-gateway.md`. Use only `python mosaico.py` for device operations.
+and `docs/device-operations.md`. Use only `python mosaico.py` for device operations.
 Record observed results separately from simulated ones. Return the target path,
 changed features, verified behavior, differences and remaining limitations.

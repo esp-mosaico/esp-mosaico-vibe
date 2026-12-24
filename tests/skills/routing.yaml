@@ -118,7 +118,7 @@
 - prompt: 唤醒黑屏，先只读取指定设备日志
   primary: mosaico-device-operations
   trigger: 日志
-  guide: project-gateway
+  guide: device-operations
   avoid: rebooting, installing a build or changing power settings
 - prompt: 只检查应用双语覆盖，不改界面
   primary: mosaico-idea-review

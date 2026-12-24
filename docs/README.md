@@ -18,8 +18,7 @@
 ## Test and deliver
 
 - [Simulator preview troubleshooting](simulator-preview.md)
-- [Device modes: Vibe Mode and ROM Download Mode](device-modes.md)
-- [Gateways and device ownership](project-gateway.md)
+- [Device operations, ownership and recovery](device-operations.md)
 - [Deliver an Idea](ideas-release.md)
 
 ## Workspace maintenance

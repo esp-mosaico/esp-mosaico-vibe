@@ -36,7 +36,7 @@ quality-check configuration. `--dry-run` writes nothing; existing targets are
 never overwritten. See [project creation](docs/project-init.md).
 
 Use **Vibe Mode** for device installation and maintenance, and **ROM Download Mode**
-for low-level flashing. See [device modes](docs/device-modes.md) for their purposes,
+for low-level flashing. See [device modes](docs/device-operations.md) for their purposes,
 buttons and commands.
 
 For connected apps, [configure Wi-Fi once in Vibe Mode](docs/vibe-settings.md).
@@ -86,4 +86,4 @@ and Cursor to ESP Pilot and the ESP Component Registry.
 Start with the [documentation index](docs/README.md). Agents follow [AGENTS.md](AGENTS.md)
 and the [skill index](.agents/skills/README.md). For ongoing observation,
 `python mosaico.py iris run --project projects/my_app` prints the Gateway Web
-workbench URL; see the [Gateway guide](docs/project-gateway.md).
+workbench URL; see the [Gateway guide](docs/device-operations.md).

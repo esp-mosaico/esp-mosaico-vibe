@@ -31,4 +31,4 @@
 
 先用 [GSP 原生预览](project-init_CN.md#首次原生预览)或[游戏仿真](game-development_CN.md#从空白游戏开始)检查状态与交互。获准上板后验证显示、真实输入、
 持久化、网络重连和多次睡眠唤醒。分别报告固件身份、观察结果与未覆盖项。
-操作前核对[设备归属](project-gateway_CN.md)。
+操作前核对[设备归属](device-operations_CN.md)。

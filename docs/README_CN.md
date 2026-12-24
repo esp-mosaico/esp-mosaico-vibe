@@ -18,8 +18,7 @@
 ## 调试与交付
 
 - [仿真预览连接排查](simulator-preview_CN.md)
-- [设备模式：Vibe Mode 与 ROM 下载模式](device-modes_CN.md)
-- [Gateway 与设备归属](project-gateway_CN.md)
+- [设备操作、归属与恢复](device-operations_CN.md)
 - [交付 Idea](ideas-release_CN.md)
 
 ## 工作区维护
