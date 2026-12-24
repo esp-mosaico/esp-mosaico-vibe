@@ -54,7 +54,9 @@ Use the live category and preserve the existing title, description, assets, atta
 
 ## Transfer and verify
 
-- Confirm the destination, authorization, and target account **before** any cloud write. Always inspect `account-status` (`user_id`) first; if the cached CLI credential belongs to a different account, run `mosaico.py account logout --server https://mosaico.ai` followed by `mosaico.py account login --server https://mosaico.ai` (device authorization at `https://mosaico.ai/device`) and re-verify `user_id` before uploading. Keep credentials and session data outside artifacts and source control.
+- Confirm the destination, authorization and authenticated user ID before any cloud write.
+  Stop on account mismatch. Obtain authorization before logging out or changing accounts.
+  Keep credentials and session data out of artifacts and source control.
 - The Agent API creates or replaces a draft. Use the owner's web editor for a published listing. Use the browser capability available in the current host or hand off the page when needed. Follow the host's approval requirements and obtain any required consent before submission.
 - Verify the result in the editor after saving or submitting. Report drafts and pending reviews as such. Verify the public link and the device download manifest after release approval before reporting the update as live.
 

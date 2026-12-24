@@ -2,7 +2,7 @@
 
 ## Select the application and workspace
 
-Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. It invokes `uv` with Python 3.12 and release dependencies. Use the host's Python launcher and shell quoting.
+Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. For offline use, set `MOSAICO_RELEASE_PYTHON` to the absolute path of a prepared interpreter with Utils Ideas and ESP-Iris host requirements. The audit script needs Pillow for source icons. Without an explicit interpreter, packaging uses uv and may need dependency downloads on first use. Use the host's Python launcher and shell quoting.
 
 ```sh
 # Start once from the release skill directory. Skip this step if the task already has a lock.
