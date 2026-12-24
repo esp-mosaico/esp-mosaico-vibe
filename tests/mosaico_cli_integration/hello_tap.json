@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "timeout_seconds": 20,
+  "steps": [
+    {"action": "wait", "frames": 4},
+    {"action": "screenshot", "file": "before.png"},
+    {"action": "tap", "name": "say_hello", "callbacks": ["say_hello"]},
+    {"action": "wait", "frames": 8},
+    {"action": "screenshot", "file": "after.png"}
+  ]
+}

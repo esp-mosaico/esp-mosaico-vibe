@@ -90,7 +90,15 @@ jobs:
             exit 1
           fi
 
-      - name: Render GSP scene
+      - name: Exercise the native GSP backend and verify the Hello button
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check "Pillow>=10.4,<12"
+          python tests/mosaico_cli_integration/check_hello_preview.py projects/ci_hello \
+            "$RUNNER_TEMP/idf-logs/hello-world/preview"
+
+      - name: Render static GSP scene
         shell: bash
         run: |
           python3 mosaico.py project sim --project projects/ci_hello \
