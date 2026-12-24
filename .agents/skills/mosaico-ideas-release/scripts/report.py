@@ -72,6 +72,7 @@ def report(root, build, notes):
             f'- [版本锁](versions.lock.json) 同步于 {lock["synced_at"]}，[本地核对](evidence/gate.json)通过。',
             *pins, f'- [仓库审计](evidence/audit.json)无错误，{len(audit["warnings"])} 条警告。',
             *["  - " + w for w in audit["warnings"]],
+            *["  - 上传前人工核对：" + item for item in audit.get("review", [])],
             "", "## 固件和离线包", "",
             f'- [固件检查](evidence/inspect.json)通过，芯片 ID {fw["chip_id"]}，未签名。',
             f'- `{copied}`，{fw["size"]} 字节，SHA-256 `{digest}`',

@@ -127,6 +127,8 @@ def cover_errors(project: Path, config: dict) -> list[str]:
     website = config.get("website")
     covers = website.get("covers", []) if isinstance(website, dict) else []
     texts = [p.read_text(encoding="utf-8", errors="replace") for p in (en, zh)]
+    if not isinstance(covers, list):
+        return []
     shared = [c for c in covers if isinstance(c, str) and all(c in text for text in texts)]
     if shared:
         return [
@@ -136,38 +138,49 @@ def cover_errors(project: Path, config: dict) -> list[str]:
     return []
 
 
-def check_source_icon(
+def check_source_icon(project, name, workspace, *, release_python_fn, uv_env_fn):
+    _check_source_image(project, name, workspace, release_python_fn=release_python_fn,
+                        uv_env_fn=uv_env_fn, cover=False)
+
+
+def _check_source_image(
     project: Path,
     name: str,
     workspace: str | None,
     *,
     release_python_fn: Callable[[], str | None],
     uv_env_fn: Callable[[], dict[str, str]],
-) -> None:
-    """Use the same path, byte and image checks as generated_resources in Utils."""
+    cover: bool,
+) -> tuple[int, int]:
+    """Use the pinned Utils decoder for static source images and gallery covers."""
     root = workspace_root(workspace)
     if root is None or not (root / VIBE_CLI).is_file():
-        raise ValueError("Supply --workspace with initialized Utils for icon checks")
+        raise ValueError("Supply --workspace with initialized Utils for image checks")
     if not isinstance(name, str) or not name or chr(0) in name:
-        raise ValueError("Expected a project-relative icon path")
+        raise ValueError("Expected a project-relative image path")
     code = """
 import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 from mosaico_cli import ideas_archive
-if hasattr(ideas_archive, "validate_source_icon"):
-    ideas_archive.validate_source_icon(Path(sys.argv[2]), sys.argv[3])
+from PIL import Image
+if sys.argv[4] == "icon" and hasattr(ideas_archive, "validate_source_icon"):
+    source = ideas_archive.validate_source_icon(Path(sys.argv[2]), sys.argv[3])
 else:
     source = ideas_archive.source_path(Path(sys.argv[2]), sys.argv[3])
     ideas_archive.image_check(ideas_archive.read_source(source, 10 * 1024 * 1024), sys.argv[3])
+with Image.open(source) as image:
+    print(*image.size)
 """
     proc = subprocess.run(
         [release_python_fn() or sys.executable, "-I", "-B", "-c", code,
-         str((root / VIBE_CLI).parent / "tools"), str(project), name],
+         str((root / VIBE_CLI).parent / "tools"), str(project), name, "cover" if cover else "icon"],
         env=uv_env_fn(), text=True, capture_output=True, timeout=30,
     )
     if proc.returncode:
-        raise ValueError(proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else "Icon check failed")
+        raise ValueError(proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else "Image check failed")
+    width, height = map(int, proc.stdout.split())
+    return width, height
 
 
 def _audit_bilingual_docs(proj: Path, cfg_data: dict, errors: list[str], warnings: list[str]) -> Path | None:
@@ -216,8 +229,6 @@ def _audit_bilingual_docs(proj: Path, cfg_data: dict, errors: list[str], warning
         if not re.search(r"Supported Targets|Supported board", "\n".join(en_lines[:15]), re.I):
             warnings.append("README.md is missing top ESP-IDF '| Supported Targets | ESP32-S31 |' header table.")
 
-    if not (proj / "LICENSE").is_file():
-        errors.append("Missing root LICENSE file.")
 
     default_locale = cfg_data.get("device", {}).get("default_locale", "zh-CN")
     proj_title = cfg_data.get("project", {}).get("title", "")
@@ -288,7 +299,9 @@ def _audit_bilingual_docs(proj: Path, cfg_data: dict, errors: list[str], warning
         elif paren_hits:
             warnings.append(f"{zrel} has Chinese+English parenthetical(s): {', '.join(paren_hits)}")
 
-    web_covers = cfg_data.get("website", {}).get("covers", []) if isinstance(cfg_data.get("website"), dict) else []
+    web_covers = cfg_data.get("website", {}).get("covers", [])
+    if not isinstance(web_covers, list):
+        web_covers = []
     video_covers = [c for c in web_covers if isinstance(c, str) and Path(c).suffix.lower() in _VIDEO_EXTS]
     if video_covers:
         errors.append(
@@ -544,12 +557,12 @@ def _list_repo_files(proj: Path) -> list[Path]:
     """Return only files owned by the application repository (excluding submodules/nested repos)."""
     if (proj / ".git").exists():
         ls = subprocess.run(
-            ["git", "--no-optional-locks", "ls-files", "-co", "--exclude-standard"],
+            ["git", "--no-optional-locks", "ls-files", "-z", "-co", "--exclude-standard"],
             cwd=proj, capture_output=True, text=True,
         )
         if ls.returncode == 0:
             files = []
-            for rel in ls.stdout.splitlines():
+            for rel in ls.stdout.split("\0"):
                 if not rel:
                     continue
                 p = proj / rel
@@ -606,20 +619,107 @@ def _audit_hygiene(proj: Path, tracked_or_visible: list[Path], errors: list[str]
         )
 
 
+# Match publication fields in the shipped templates, leaving ordinary code samples alone.
+_TEMPLATE_FIELD = re.compile(r"\{\{\s*(?:[A-Z][A-Z_0-9]*|[\u4e00-\u9fff][^{}\n]{0,100})\s*\}\}")
+_RESTRICTION = re.compile(
+    r"仅供(?:本地|内部)(?:评估|测试|演示|使用)|禁止(?:分发|转载|商用)|不得(?:分发|转载)|"
+    r"\b(?:do not (?:redistribute|distribute)|not for (?:re)?distribution|"
+    r"(?:internal|local|evaluation|non-commercial) (?:use |evaluation )?only)\b", re.I)
+_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".bmp", ".ico"}
+_NOTICE_NAME = re.compile(r"readme|third[_-]party|licen[cs]e|notice|attribution|credits|provenance|asset[_-]manifest", re.I)
+
+
+def review_document(name: str, text: str, errors: list[str], review: list[str]) -> None:
+    """Share checks between author files and the actual listing text in a ZIP."""
+    public_text = _strip_md_code(text) if name.lower().endswith(".md") else text
+    if _TEMPLATE_FIELD.search(public_text) or "github.com/owner/my-idea-repo" in public_text:
+        errors.append(f"{name}: replace unfinished template fields or remove the unused section.")
+    if _RESTRICTION.search(text):
+        review.append(f"{name}: possible distribution restriction. Check context and permission before sharing.")
+
+
+def _audit_sources(project, files, config, fonts, audio, errors, review):
+    website = config.get("website", {})
+    public = {"README.md", "README_CN.md", "mosaico-ideas.json", "website/README.md", "website/readme.md"}
+    public.update(x for x in (website.get("readme"), website.get("changelog")) if isinstance(x, str))
+    images = []
+    credits = []
+    for path in files:
+        if path.is_symlink() or not path.is_file():
+            continue
+        name = path.relative_to(project).as_posix()
+        if path.suffix.lower() in _IMAGE_EXTS:
+            images.append(path)
+            continue
+        notice = _NOTICE_NAME.search(path.name) and path.suffix.lower() in ("", ".md", ".txt", ".json", ".rst")
+        if name not in public and not notice:
+            if path.suffix.lower() in (".md", ".txt", ".rst") and _RESTRICTION.search(
+                    path.read_text(encoding="utf-8", errors="replace")):
+                review.append(f"{name}: possible distribution restriction. Check context and permission before sharing.")
+            continue
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        review_document(name, text, errors, review)
+        if notice:
+            # A Markdown image or download link is not a credit.
+            credits.extend(line for line in text.splitlines() if re.search(
+                r"license|licence|original|copyright|public domain|CC0|CC[- ]BY|SPDX|OFL|"
+                r"授权|原创|自制|许可|来源|作者|署名|版权", line, re.I))
+    uncredited = []
+    for path in sorted(images + fonts + audio):
+        name = path.relative_to(project).as_posix()
+        if not any(name in line or (path.parent != project and path.parent.relative_to(project).as_posix() + "/*" in line)
+                   for line in credits):
+            uncredited.append(name)
+    if uncredited:
+        examples = ", ".join(uncredited[:3])
+        review.append(f"No matching path credits for {len(uncredited)} assets (e.g. {examples}). "
+                      "Check uncredited_assets against source records and redistribution scope.")
+    return len(images), uncredited
+
+
+def _audit_covers(project, config, workspace, errors, warnings, release_python_fn, uv_env_fn):
+    covers = config.get("website", {}).get("covers", [])
+    if not isinstance(covers, list) or len(covers) > 9:
+        errors.append("website.covers must be an array of up to nine images.")
+        return []
+    results = []
+    for index, name in enumerate(covers):
+        if not isinstance(name, str) or not name or chr(0) in name:
+            errors.append(f"website.covers[{index}]: expected an image path.")
+            continue
+        try:
+            width, height = _check_source_image(
+                project, name, workspace, release_python_fn=release_python_fn, uv_env_fn=uv_env_fn,
+                cover=True)
+        except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+            errors.append(f"website.covers[{index}] {name}: {exc}")
+            continue
+        results.append(dict(path=name, width=width, height=height))
+    warn_cover_ratios(results, warnings)
+    return results
+
+
+def warn_cover_ratios(results, warnings):
+    for item in results:
+        name, width, height = item["path"], item["width"], item["height"]
+        if width * 9 != height * 16:
+            warnings.append(f"{name}: {width}x{height}. Prefer 16:9 for new gallery artwork. "
+                            "Preserve square UI proportions and preview the crop.")
+    if len({r["width"] / r["height"] for r in results}) > 1:
+        warnings.append("Gallery covers use different aspect ratios. Preview transitions and thumbnails.")
+
+
 def _audit_ip_and_licenses(
     proj: Path,
     cfg_data: dict,
     tracked_or_visible: list[Path],
-    errors: list[str],
-    warnings: list[str],
+    review: list[str],
     *,
     die_fn: Callable[[str], None],
     find_uv_fn: Callable[[], str],
     release_python_fn: Callable[[], str | None],
     uv_env_fn: Callable[[], dict[str, str]],
 ) -> tuple[list[Path], list[Path]]:
-    ip_errors: list[str] = []
-    ip_warnings: list[str] = []
     font_exts = {".ttf", ".otf", ".ttc", ".woff", ".woff2"}
     audio_exts = {".wav", ".mp3", ".ogg", ".opus", ".flac", ".aac", ".m4a", ".mid", ".midi"}
     font_files = [p for p in tracked_or_visible if p.is_file() and not p.is_symlink() and p.suffix.lower() in font_exts]
@@ -666,7 +766,7 @@ def _audit_ip_and_licenses(
         for rec in json.loads(fp_proc.stdout.strip().splitlines()[-1]):
             rel_f = str(Path(rec["file"]).relative_to(proj))
             if "error" in rec:
-                ip_warnings.append(f"Could not parse font metadata for {rel_f}: {rec['error']}")
+                review.append(f"Could not parse font metadata for {rel_f}: {rec['error']}")
                 continue
             fam = rec.get("family", "")
             cpr = rec.get("copyright", "")
@@ -674,16 +774,16 @@ def _audit_ip_and_licenses(
             lurl = rec.get("license_url", "")
             blob = f"{fam} {cpr} {lic} {lurl}"
             if proprietary_font_re.search(blob):
-                ip_errors.append(
-                    f"PROPRIETARY/RESTRICTED FONT detected: {rel_f} (family={fam!r}, copyright={cpr[:100]!r}). "
-                    "Replace with an explicitly licensed SIL OFL 1.1 font before publishing."
+                review.append(
+                    f"Check font distribution rights: {rel_f} (family={fam!r}, copyright={cpr[:100]!r}). "
+                    "Verify the actual license or replace the font."
                 )
             elif not allowed_font_re.search(blob):
-                ip_warnings.append(
+                review.append(
                     f"Unclear font license metadata in {rel_f} (family={fam!r}, copyright={cpr[:80]!r}); verify provenance."
                 )
             if "reserved font name 'source'" in cpr.lower() and fam.lower().startswith("source "):
-                ip_warnings.append(
+                review.append(
                     f"Font {rel_f} retains Reserved Font Name '{fam}'; if subsetted/modified, rename family or use Noto Sans CJK SC."
                 )
 
@@ -693,26 +793,14 @@ def _audit_ip_and_licenses(
             and any(k in str(p).lower() for k in ("font", "ofl"))
         ]
         if not ofl_files:
-            ip_warnings.append("Bundled font files found, but no OFL/font license text file found in repository.")
+            review.append("Bundled font files found, but no OFL/font license text file found in repository.")
         for lf in ofl_files:
             ltxt = lf.read_text(encoding="utf-8", errors="replace")
             if "SIL OPEN FONT LICENSE" not in ltxt.upper() or len(ltxt) < 2000:
-                ip_warnings.append(
+                review.append(
                     f"Font license file {lf.relative_to(proj)} appears truncated ({len(ltxt)} bytes); "
-                    "SIL OFL 1.1 Condition 2 requires bundling the complete license text."
+                    "Verify the complete applicable license and any required notices."
                 )
-
-    if audio_files:
-        notice_files = [
-            p for p in tracked_or_visible
-            if p.is_file() and re.search(r"(third_party|audio_licen|notice|attribution|credits|readme)", p.name, re.I)
-        ]
-        notice_blob = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in notice_files)
-        if not re.search(r"(cc0|cc-by|public domain|original|synthesiz|freesound|opengameart|kenney|音效.*许可|音频.*许可)", notice_blob, re.I):
-            ip_warnings.append(
-                f"Found {len(audio_files)} audio file(s) (e.g. {audio_files[0].relative_to(proj)}) with no explicit "
-                "audio provenance/license statement (CC0 / CC-BY / original synthesis) in README or THIRD_PARTY_LICENSES."
-            )
 
     copyleft_re = re.compile(r"SPDX-License-Identifier:\s*(GPL|AGPL)|CC-BY-NC|CC-BY-ND", re.I)
     static_lgpl_re = re.compile(r"libusb-1\.0\.a", re.I)
@@ -728,11 +816,11 @@ def _audit_ip_and_licenses(
         except (UnicodeDecodeError, OSError):
             continue
         if copyleft_re.search(txt) and p.name not in ("LICENSE", "ideas_release_tool.py", "audit_repo.py"):
-            ip_errors.append(f"Restrictive/copyleft license tag found in {p.relative_to(proj)} (review compatibility).")
+            review.append(f"Restrictive/copyleft license tag found in {p.relative_to(proj)} (review compatibility).")
         if static_lgpl_re.search(txt):
             uses_static_libusb = True
     if uses_static_libusb and not has_third_party_notice:
-        ip_warnings.append(
+        review.append(
             "Build/packaging scripts statically link LGPL-2.1 libusb-1.0.a, but no THIRD_PARTY_LICENSES.md / NOTICE "
             "file was found to provide the required LGPL-2.1 notice and relinking/source disclosure."
         )
@@ -749,13 +837,11 @@ def _audit_ip_and_licenses(
     for sample in tm_targets:
         tm_hit = trademark_re.search(sample or "")
         if tm_hit:
-            ip_errors.append(
-                f"Potential third-party trademark/IP infringement in project name/title '{sample}' "
-                f"(matched '{tm_hit.group(0)}'). Rename and ensure original art/audio before publishing."
+            review.append(
+                f"Potential third-party name in project name/title '{sample}' "
+                f"(matched '{tm_hit.group(0)}'). Verify context and permission before publishing."
             )
 
-    errors.extend(ip_errors)
-    warnings.extend(ip_warnings)
     return font_files, audio_files
 
 
@@ -785,17 +871,31 @@ def run_audit_repo(
         except json.JSONDecodeError as exc:
             errors.append(f"Invalid JSON in mosaico-ideas.json: {exc}")
 
+    if not isinstance(cfg_data, dict):
+        errors.append("Expected an object in mosaico-ideas.json.")
+        cfg_data = {}
+    for section in ("project", "website", "device"):
+        if section in cfg_data and not isinstance(cfg_data[section], dict):
+            errors.append(f"Expected an object in {section}.")
+            cfg_data[section] = {}
     web_readme_path = _audit_bilingual_docs(proj, cfg_data, errors, warnings)
     ui_i18n = _audit_ui_i18n(proj, warnings)
     component_summary, versions = _audit_components_and_versions(proj, errors, warnings)
     tracked_or_visible = _list_repo_files(proj)
     md_files = _audit_markdown_links(proj, tracked_or_visible, errors)
     _audit_hygiene(proj, tracked_or_visible, errors)
+    review: list[str] = []
+    if not any((proj / name).is_file() for name in ("LICENSE", "LICENSE.md", "LICENSE.txt")):
+        review.append("No root LICENSE found. Confirm code terms before publishing source. "
+                      "Do not assume the project is open source.")
     font_files, audio_files = _audit_ip_and_licenses(
-        proj, cfg_data, tracked_or_visible, errors, warnings,
+        proj, cfg_data, tracked_or_visible, review,
         die_fn=die_fn, find_uv_fn=find_uv_fn,
         release_python_fn=release_python_fn, uv_env_fn=uv_env_fn,
     )
+
+    image_count, uncredited = _audit_sources(proj, tracked_or_visible, cfg_data, font_files, audio_files, errors, review)
+    covers = _audit_covers(proj, cfg_data, args.workspace, errors, warnings, release_python_fn, uv_env_fn)
 
     urls_to_check: set[str] = set()
     url_re = re.compile(r"https?://[^\s\)\]>\"'`]+")
@@ -851,6 +951,10 @@ def run_audit_repo(
         "components": component_summary,
         "fonts_checked": len(font_files),
         "audio_files_found": len(audio_files),
+        "image_files_found": image_count,
+        "uncredited_assets": uncredited,
+        "covers": covers,
+        "review": review,
         "ui_i18n": ui_i18n,
         "urls_checked": len(url_results),
         "errors": errors,
