@@ -99,15 +99,14 @@ def test_engine_reading_list_with_local_fixture(tmp_path):
     check = runpy.run_path(str(Path(__file__).with_name("check_engine_docs.py")))["check"]
     pin = json.loads((TOOLS / "raylib-toolchain.json").read_bytes())
     prepared = dict(toolchain=str(tmp_path), revision=pin["revision"])
-    for name in ("API.md", "examples/README.md", "host/README.md", "docs/custom-api.CN.md",
-                 "docs/scene-ui.CN.md", "docs/game-development.CN.md", "docs/game-development.EN.md",
-                 "docs/reference-designs.CN.md", "docs/reference-designs.EN.md"):
+    for name in ("API.md", "examples/README.md", "docs/game-development.CN.md",
+                 "docs/game-development.EN.md"):
         file = tmp_path / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.touch()
     check(prepared)
-    (tmp_path / "docs/scene-ui.CN.md").unlink()
-    with pytest.raises(ValueError, match="scene-ui"):
+    (tmp_path / "API.md").unlink()
+    with pytest.raises(ValueError, match="API"):
         check(prepared)
     with pytest.raises(ValueError, match="revision"):
         check(dict(prepared, revision="outdated"))

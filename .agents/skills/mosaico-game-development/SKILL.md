@@ -8,13 +8,10 @@ description: >
 
 # Mosaico games
 
-Use the workspace game guide ([English](../../../docs/game-development.md) /
-[简体中文](../../../docs/game-development_CN.md)) as the
-single entry for creation, pinned Engine technical references, simulation,
-Board Manager setup and product builds. Check the pinned Registry version and
-revision in `submodule/esp-mosaico-utils/mosaico-tools/raylib-toolchain.json`
-(initialize utils first if absent). Keep ordinary app manifests pinned; local Engine
-overrides are an explicit development choice.
+Resolve the Vibe root from the workspace or `ESP_MOSAICO_VIBE`.
+Use `docs/game-development.md` or `docs/game-development_CN.md` there.
+Locate Engine references with `python mosaico.py game prepare --json`.
+Use the pinned runtime unless explicitly developing the engine.
 
 User games belong in `projects/`; runtime and reusable reference games belong
 to the Engine. Use shared C gameplay/rendering on Host and device, never a
@@ -22,11 +19,9 @@ separate Python or browser renderer. Inspect real APIs before implementation.
 
 Confirm unsettled visuals and interactions before implementing them. Exercise
 complete gameplay and actual browser input before device delivery; headless
-success alone is insufficient. Follow the guide's preview troubleshooting and
-hardware coverage notes when those paths apply.
+success alone is insufficient. Follow the guide's preview and hardware checks.
 
-For inherited brightness, Wi-Fi or language, follow
-[settings reuse](../../../docs/vibe-settings.md). Product integration must
-preserve the [application contract](../../../submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md).
-Install through the [product CLI](../../../docs/mosaico-cli.md); keep the OTA
-writer in Vibe Mode and mark healthy after the first successful frame.
+Check `docs/vibe-settings.md` for inherited settings and the pinned Utils
+`mosaico-tools/docs/application-integration.md` for product integration.
+Install through the product CLI only when authorized. Keep the OTA writer
+in Vibe Mode and mark healthy after the first successful frame.
