@@ -1,9 +1,11 @@
-# 按项目现有 UI 技术验收
+# Verify the existing UI engine
 
-保留原引擎。按项目实际要求验证本地化和返回路径。使用项目自有或获准分发的素材，在模拟器核对文本、触摸区域和状态恢复，记录无法覆盖的项目。
+Preserve the original engine, language policy and return path. Use app-owned
+or authorized assets. Check text, hit areas and state restoration in the
+simulator. Record missing coverage.
 
-| 引擎 | 检查 |
+| Engine | Checks |
 | --- | --- |
-| GSP | 核对绑定、字符集和编译产生的 `*.execution.json`，检查动态文字实际字号。 |
-| Raylib | 核对渲染使用的帧名、图集和字形，检查资源加载失败后的回退。 |
-| LVGL 等 | 在原引擎中核对控件布局、字体覆盖和语言切换，避免引入其他引擎。 |
+| GSP | Inspect bindings, character sets, compiled `*.execution.json` and actual dynamic font sizes. |
+| Raylib | Match frame names, atlases and glyphs. Test fallback on failed loads. |
+| LVGL or other | Verify native layout, font coverage and language switching without adding another engine. |

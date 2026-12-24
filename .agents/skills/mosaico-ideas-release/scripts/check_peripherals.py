@@ -86,19 +86,19 @@ def validate(record, commit, lock, inputs):
 
 
 def render(review, rows):
-    lines = ["## 外设验证范围", "", "- 固件构建通过，已核对构建产物与交付固件。",
-             "- [外设核对记录](evidence/peripherals.json)包含本轮判断依据。"]
+    lines = ["## Peripheral evidence", "", "- Build output matches the delivered firmware.",
+             "- See the [peripheral record](evidence/peripherals.json) for the assessment."]
     if not rows:
-        lines.append("- 外设迁移与回归不适用。" + review["unchanged"])
+        lines.append("- No peripheral migration or regression required. " + review["unchanged"])
     else:
-        lines.extend(["- 源板级配置 " + review["baseline"]["bsp"],
-                      "- 目标 BSP 见版本锁。差异与处理 " + review["results"]["diff"]])
+        lines.extend(["- Source board configuration — " + review["baseline"]["bsp"],
+                      "- Target BSP recorded in the version lock. " + review["results"]["diff"]])
         if review["host"]:
-            lines.append("- 主机回归命令 " + review["host"]["command"])
+            lines.append("- Host test command — " + review["host"]["command"])
         for key, expected, reason in rows:
-            status = "未运行，" + reason if reason else "通过"
-            lines.append(f"- {key}　静态核对一致（{expected}），主机回归{status}。")
-    lines.extend(["- 本地流程未验证实机表现。实机结论仅以对应固件的单独观察记录为准。", ""])
+            status = "pending — " + reason if reason else "passed"
+            lines.append(f"- {key} matched statically ({expected}). Host regression {status}.")
+    lines.extend(["- Device behavior requires separate observations on the matching firmware.", ""])
     return lines
 
 

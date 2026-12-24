@@ -1,26 +1,44 @@
-# 按内容类型修复
+# Repair by content type
 
-仅修复用户授权的问题，保留原工程布局、测试材料和生成资源。对照项目所用的 Utils 模板检查受保护分区、依赖与 NVS 所有权，遵循[验收标准](review-checks.md)。
+Limit edits to authorized findings. Preserve the layout, test inputs and
+generated resources. Check the Utils template, partition protection, pins
+and NVS ownership against the [acceptance checklist](review-checks.md).
 
-## 可选语言选择页
+## Optional language selector
 
-仅在用户要求且按键可用时接入应用自己的语言页。保留原有的返回路径。
-使用 Boot 入口时，按锁定版本追踪短按从板级采集到应用分发。若新版不再发出旧事件，在应用适配层接入板上可用的按键接口，避免与返回、暂停或系统长按冲突。LVGL 等按 [UI 技术适配](ui-engine-routing.md) 实现。成功后回到原页面并保留业务状态，参考[公共模块](runtime.md)。加载或保存失败时保留原语言，允许重试并记录原因。
+Add the app's own selector only when requested and the input is available.
+Trace BOOT short presses from the pinned board driver to app dispatch.
+If an event disappeared, use the available board interface in the app adapter
+without taking over back, pause or system long presses. Follow the
+[engine guide](ui-engine-routing.md). Preserve the return path and current
+state using the [runtime notes](runtime.md). On failure retain the old
+language, report the reason and allow retry.
 
-## 先区分图片与运行时文字
+## Baked text and dynamic text
 
-从绘制调用、控件绑定和实际显示的图集帧找文案，包括开场标题、备用画面和动态拼接。按 `lang` 补缺失的一侧，保留固定双语语言页和明确要求不译的专名。打开原图确认带字内容，记录路径与 SHA-256。文档宣传图留到发布审计。
+Trace strings through draw calls, widget bindings and selected atlas frames.
+Include splash screens, fallbacks and composed strings. Preserve intentionally
+bilingual controls and proper names. Review listing images separately.
 
-### 图片内文字：保留原图并补另一语言
+For baked text, record the original path and hash. Preserve its pixels. Create
+the other language on the same canvas with matching background, geometry and
+type. Switch both variants using the same language state, updating references,
+atlases and manifests. Do not replace the artwork with runtime labels to
+reduce memory. See the [memory guide](bilingual-memory.md).
 
-原图不重画、不擦字。按同一画布、背景、字体风格和几何关系制作另一语言图片。将两图接到同一 `lang`，更新图集、打包清单和实际绘制引用。烘焙字以图片为准，保留原图校验值。
+For dynamic text, refresh cached titles, labels and values together. Keep
+readable font sizes. Add licensed fallback glyphs at the actual output size.
+Prefer antialiasing or grayscale coverage. For binary alpha, rasterize at
+the target size. Check measured widths and baselines. If a packer trims light
+borders, reserve at least one transparent black pixel around each source
+cell and update crop and draw geometry before packing.
 
-不能为了节省内存把带字原图变成无字底图加文字。容量不足时按 [资源门禁](bilingual-memory.md) 调整资源加载、释放和格式。
-
-### 运行时文字：翻译、字体与布局
-
-将中英文接到同一显示状态，切换时刷新已缓存的标题、标签和动态文字。保留可读的原字体与字号，缺字时用授权兼容的字库补齐。位图字按实际输出像素生成，优先用引擎支持的抗锯齿或灰度覆盖，只有二值透明度时按目标尺寸栅格化。按实际字宽与基线排版。若打包器从图集边缘清除浅色背景，源图每格四周预留至少一像素透明黑边，按格子新尺寸同步裁切和绘制。打包后才加的边距无法保护原图。无法确认的溢出写未验证。
-
-- **GSP：**运行时文字检查 `bind`、`bind_target: text`、`font_charset_file`。图片显示切换检查 `bind_target: visible`。本次 `system-update-bundle` 编译之后，再读 `build/esp-idf/main/gsp_gen_bundle/scene*/` 下的 `*.execution.json`，逐字号确认实际用到的中英字符、数字和标点。不能只看源 `charset.txt`。在模拟器检查实际画面。
-- **Raylib：**绘制帧名与图集一致，字体覆盖实际用字。按打包清单合计注册文件（含图集和声音），按峰值分别配置纹理槽、已加载音频片段和并发声道。以当前引擎配置为准。
-- **其他 UI：**检查原引擎对应的文字控件、字体覆盖和图片显示开关。不要照抄 GSP `bind` 或 Raylib API。
+- GSP: verify `bind`, `bind_target: text` and `font_charset_file`. Use
+  `bind_target: visible` for image switching. Inspect each font size's
+  characters, numbers and punctuation in the current `*.execution.json` under
+  `build/esp-idf/main/gsp_gen_bundle/scene*/` where applicable. Check the
+  actual simulated layout in addition to the source character list.
+- Raylib: compare rendered frame names and generated atlases. Verify glyph
+  coverage and count all registered files, live textures, clips and concurrent
+  audio channels against the engine configuration.
+- Other engines: use their native controls, visibility rules and font mechanisms.

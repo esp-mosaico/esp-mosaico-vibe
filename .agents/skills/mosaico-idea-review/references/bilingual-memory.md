@@ -1,28 +1,36 @@
-# 双语资源的容量与运行内存门禁
+# Bilingual resource and memory checks
 
-仅在分区或引擎容量不足时使用。资源注册表按文件总数计，隐藏或延迟加载已注册的文件不会减少注册项。
+Use these checks when storage or runtime capacity is tight. Registered files
+still count when hidden or lazily loaded. Hiding an image does not guarantee
+that a texture is released. A decoded 480×480 RGB565 image needs 460,800 bytes.
+Two resident images need about 900 KiB before atlas, alignment and buffer costs.
+PNG size alone cannot predict peak RAM. Embedded assets can occupy PSRAM at
+startup under `CONFIG_SPIRAM_XIP_FROM_PSRAM`.
 
-双语图片可能显著增加固件、资源分区、PSRAM 和纹理槽占用；不能假定只切换可见性就释放内存。480×480 RGB565 图片解码后为 460,800 B，两张同时驻留约 900 KiB，尚未包括图集、对齐和缓冲。源 PNG 的压缩大小不是运行时解码大小。启用 `CONFIG_SPIRAM_XIP_FROM_PSRAM` 时，嵌入应用镜像的资源可能在启动时即占 PSRAM。
+| Evidence | What to record |
+| --- | --- |
+| Static | Original hashes, added bytes, font and atlas sizes, partition headroom and live texture count |
+| PC simulation | Changed screens and host memory, with unobserved paths listed |
+| Authorized hardware | Free, minimum free and largest blocks in internal SRAM and PSRAM, peak switch usage, dropped frames and failed loads |
 
-## 三类证据分开记录
+Record both `heap_caps_get_free_size` and `heap_caps_get_largest_free_block`
+on the busiest page and after switching both ways. Do not infer device peaks,
+long-term stability or untested scenes from host results.
 
-| 阶段 | 能确认什么 | 不能冒充什么 |
-| --- | --- | --- |
-| 修改前/中期静态评估 | 原图 SHA-256、图片新增字节、字库/图集大小、固件与资源分区余量、同时需要的纹理数 | 设备运行时 PSRAM 峰值 |
-| 项目 PC 模拟器 | 记录变更页面的画面和模拟器内存，注明未覆盖项 | 真机内部 SRAM 或 PSRAM 峰值，也不能代替新图文件和原图校验值 |
-| 获准装机后的设备 | 内部 SRAM/PSRAM `free`、最低剩余量、最大连续块、切换峰值、加载失败、掉帧和纹理槽状态 | 未运行过的其他页面或长期稳定性 |
+## Resolve resource pressure
 
-未刷机时设备内存标为未验证。已知分区越界或引擎容量不足时不得声称通过。`heap_caps_get_free_size` 的总剩余量不能替代 `heap_caps_get_largest_free_block`；设备测试时两者都记录，并在最繁忙页面和中英双向切换后测量。
+1. Preserve original image hashes, font sizes, coordinates and canvas geometry.
+   Keep the other language visually consistent. Retain baked text where used.
+2. Check where images are stored, embedded, decoded and cached. Try loading
+   only the selected language. Release reconstructible resources when safe,
+   retain rollback information, and review packing and cache policy.
+3. Measure strings, fonts and glyph tables independently. Subset only with
+   full coverage. Warm glyphs only for an actual runtime cache.
+4. If still over budget, report partition sizes, both memory classes, largest
+   blocks, texture counts and visible differences. Present alternatives with
+   comparable costs before making any visual or functional tradeoff.
 
-## 资源冲突处理顺序
-
-1. 保持带字原图的字节、字体、字号、坐标和画布不变；另一语言图片保留相同画布、背景及卡片几何。**不得**把原图改成无字底图加运行时文字，也不得为容量把原有视觉或功能静默删减。
-2. 查明资源实际存放位置、镜像中是否同时嵌入两图、运行时是否同时解码、`hidden` 是否仍占纹理槽或缓存。先尝试只加载当前语言的图片，切换前释放旧语言资源，再核对格式、图集打包和缓存策略。优化后核对带字原图的 SHA-256 未变。
-3. 运行时文字的翻译表、字体文件与字库单独计量。只对子集化后仍能覆盖全部实际字符的字体使用子集；保留原视觉风格。字形预热只在确有运行时 glyph 缓存时执行。
-4. 仍不能满足时，报告固件/资源分区、内部内存、PSRAM、最大连续块、纹理槽、画面差异和至少两个可比较方案；等待真正需要的产品选择，不能自行牺牲原有成品。
-
-## 通过条件
-
-- 原图校验值不变；新制图片打开后文字在画布内。模拟器未运行时，画面运行写未验证。
-- 固件和资源分区未越界；没有已知资源注册、加载或内存分配失败。这里的修改若改变了固件输入，按 [SKILL.md](../SKILL.md) 再重编一次。
-- 报告分开写分区容量、模拟器和实机的通过/未验证状态。只有设备运行过对应版本和场景，才写该版本的真实 SRAM/PSRAM 峰值已验证。不要用统一的固定空闲阈值代替项目实际最大分配需求。
+Rebuild affected firmware inputs. Check hashes and inspect text bounds directly.
+Report partition, simulator and hardware results separately. A known overflow,
+failed registration, load or allocation prevents a pass. Use actual largest
+allocation needs rather than a universal free-memory threshold.

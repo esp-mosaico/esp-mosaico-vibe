@@ -57,31 +57,31 @@ def report(root, build, notes):
     require(words, "Supply the project-specific findings")
     cleaned = safe(root, "evidence/cleanup.json")
     cleanup = load(cleaned)
-    state = f'移出 {len(cleanup["moved"])} 项，列出 {len(cleanup["review_only"])} 项供复核'
+    state = f'Moved {len(cleanup["moved"])} items, flagged {len(cleanup["review_only"])} for review'
     pins = [f"- {k} `{lock[k]}`" for k in ("vibe", "utils", "bsp", "idf")]
     if env["engine"] == "raylib":
         pins.append(f'- Raylib {lock["raylib"]["version"]} `{lock["raylib"]["revision"]}`')
-    components = [f'- {item["file"]} · {item["size"]} 字节 · {item["target_offset"]}'
+    components = [f'- {item["file"]} · {item["size"]} bytes · {item["target_offset"]}'
                   for item in fw["components"]]
     title = load(repo / "mosaico-ideas.json")["project"]["title"]
-    text = [f"# {title} {version} 验收与离线交付", "",
-            f'- 本次输入目录 `{inputs["source"]}`', f"- 独立仓库 `{repo}`",
-            f"- 交付与构建仓库当前提交 `{rev}`", f"- 本地构建副本 `{build}`",
-            f'- 引擎 {env["engine"]}，环境见 [工具及资源记录](evidence/environment.json)',
-            "", "## 依赖与审计", "",
-            f'- [版本锁](versions.lock.json) 同步于 {lock["synced_at"]}，[本地核对](evidence/gate.json)通过。',
-            *pins, f'- [仓库审计](evidence/audit.json)无错误，{len(audit["warnings"])} 条警告。',
+    text = [f"# {title} {version} review and offline delivery", "",
+            f'- Source `{inputs["source"]}`', f"- Delivery repository `{repo}`",
+            f"- Delivery and build commit `{rev}`", f"- Build clone `{build}`",
+            f'- Engine {env["engine"]}, [environment and assets](evidence/environment.json)',
+            "", "## Dependencies and audit", "",
+            f'- [Version lock](versions.lock.json) recorded at {lock["synced_at"]}, [local verification](evidence/gate.json) passed.',
+            *pins, f'- [Repository audit](evidence/audit.json) passed with {len(audit["warnings"])} warnings.',
             *["  - " + w for w in audit["warnings"]],
-            *["  - 上传前人工核对：" + item for item in audit.get("review", [])],
-            "", "## 固件和离线包", "",
-            f'- [固件检查](evidence/inspect.json)通过，芯片 ID {fw["chip_id"]}，未签名。',
-            f'- `{copied}`，{fw["size"]} 字节，SHA-256 `{digest}`',
-            f'- 分区表 SHA-256 `{fw["partition_table_sha256"]}`', *components,
-            f'- [本地打包](evidence/package.json)通过，包内固件、清单及独立副本一致。',
-            f'- `{package}`，{pkg["size"]} 字节，SHA-256 `{pkg["sha256"]}`',
-            f'- [交付清理](evidence/cleanup.json)已{state}。', "",
+            *["  - Review before upload — " + item for item in audit.get("review", [])],
+            "", "## Firmware and offline package", "",
+            f'- [Firmware check](evidence/inspect.json) passed for chip ID {fw["chip_id"]}, unsigned.',
+            f'- `{copied}` · {fw["size"]} bytes · SHA-256 `{digest}`',
+            f'- Partition table SHA-256 `{fw["partition_table_sha256"]}`', *components,
+            f'- [Local packaging](evidence/package.json) passed. Firmware, manifest and separate copy agree.',
+            f'- `{package}` · {pkg["size"]} bytes · SHA-256 `{pkg["sha256"]}`',
+            f'- [Delivery cleanup](evidence/cleanup.json) — {state}.', "",
             *check_peripherals.render(io["review"], rows),
-            "## 项目检查与验证范围", "", words, ""]
+            "## Project findings and verification scope", "", words, ""]
     dest = safe(root, "review-report.md")
     receipt = safe(root, "evidence/receipt.json")
     require(not receipt.exists(), "Preserve the prior receipt")

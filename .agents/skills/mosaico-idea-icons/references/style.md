@@ -1,20 +1,21 @@
-# 当前图标语言与可编辑源
+# Launcher artwork and editable geometry
 
-参考本包 `assets/examples/` 下的可编辑 JSON。此规范针对Idea启动器；系统按钮的透明单色线图标和主页点阵属于其他资源族。
+Use these guidelines for smooth launcher pictograms. System button glyphs and
+the home screen's dot-matrix graphics have different requirements.
 
-| 项目 | 规格 |
+| Element | Guidance |
 | --- | --- |
-| 底板 | `#202326`，纯色圆角正方形，角外透明；无外框、渐变、立体高光或阴影 |
-| 白色主体 | `#F0F2F1`，圆端/圆连接，线条与适量实心形状可混用 |
-| 强调色 | 默认橙 `#FF6439`；信息/时间/感知类可用冰蓝 `#A6CFDB`；选择/计算/收集类可用砂金 `#E3C17B`。每个图标通常选一种，语义优先，非硬性分类规则 |
-| 轮廓 | 通常一件物体或一个动作，避免细碎装饰、文字和照片；用空白区分内部结构 |
-| 108 px | R18；主图形可见跨度约76–84 px，线宽通常4.5–5.5 px；依轮廓做光学居中 |
-| 96 px | R18，保持视觉重量；不要简单把包含底板的108 PNG缩小导致圆角改变 |
-| 64 px | R≈11（`64/6`），`mosaico.ai` 发布协议 `device/icon.png` 硬性要求的精确成品尺寸（8-bit RGBA、非交错 PNG、≤64 KiB） |
-| 56 px | R10，主体关键线约2.4–2.8 px；在实际小尺寸检查，不只看放大图 |
-| 其他尺寸 | 按108基准缩放；512 px封面建议R≈85，仍保持清晰矢量源 |
+| Tile | Solid rounded square `#202326`, transparent corners, no border, shadow or gradient |
+| Foreground | `#F0F2F1`, rounded strokes and joins with selective solid fills |
+| Accent | Orange `#FF6439` by default. Ice `#A6CFDB` for information or sensing and sand `#E3C17B` for selection or calculation are alternatives. |
+| Silhouette | One object or action. Separate parts with negative space. |
+| 108 px | Radius 18, typical visible span 76–84 px and stroke 4.5–5.5 px. Adjust optical centering. |
+| 96 px | Radius 18. Render at the target size to preserve corner shape. |
+| 64 px | Radius about 11. Verify device icon constraints for prebuilt resources. |
+| 56 px | Radius 10, key strokes about 2.4–2.8 px. Check at actual size. |
+| Other sizes | Scale from 108 units. At 512 px try radius 85. |
 
-## 脚本 JSON
+## JSON example
 
 ```json
 {
@@ -27,13 +28,16 @@
 }
 ```
 
-全部几何使用108×108坐标，底板由脚本统一画。支持：
+Use finite coordinates on a 108×108 grid. Keep the stroke envelope within
+4..104 and allow extra margin where possible. The exporter draws the tile
+and composites shapes in order using 4× supersampling.
 
-- `line/polyline/polygon`：`points:[[x,y],...]`；line恰好2点。
-- `circle`：`cx/cy/r`；`ellipse`：`cx/cy/rx/ry`。
-- `rect`：`x/y/w/h/r`，r为圆角半径。
-- 通用：`fill`默认none，`stroke`默认paper，`width`默认4.95。颜色为paper/accent/muted/tile/none；tile可用于图形内的留空。
+- `line`, `polyline` and `polygon` take `points` pairs. A line needs exactly two.
+- `circle` takes `cx/cy/r`, `ellipse` takes `cx/cy/rx/ry`.
+- `rect` uses `x/y/w/h/r` with a corner radius.
+- Defaults are `fill=none`, `stroke=paper` and `width=4.95`. Available colors
+  are `paper`, `accent`, `muted`, `tile` and `none`.
 
-先画底层，再画上层。平滑图形以4倍超采样抗锯齿导出，不能给主页点阵使用此平滑规则。坐标必须有限，描边外缘须留在4..104内；建议主体留白更大，最终以与现有图标并排检查为准。脚本不支持文字、图片引用或脚本化SVG，不负责自动从应用描述推断图形含义。
-
-`assets/examples/focus-timer.json` 和 `smart-plug.json` 展示圆形与矩形轮廓的两种新图标。它们是生成范例，不是已接入设备的应用。SVG保留同样几何；PNG对96/56 px分别使用原生底板圆角。
+Text, images and scripted SVG are outside the exporter's scope.
+See `assets/examples/focus-timer.json` and `assets/examples/smart-plug.json`
+for sample round and rectangular silhouettes.

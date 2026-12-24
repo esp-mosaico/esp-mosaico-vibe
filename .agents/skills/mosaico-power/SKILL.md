@@ -6,32 +6,40 @@ description: >
   driver selection and ordinary rendering optimization.
 ---
 
-# ESP-Mosaico 功耗配置
+# ESP-Mosaico power management
 
-适用 ESP32-S31、CO5300 OLED、CST9217 触摸（BSP 使用 CST9220 驱动接口）；其他硬件先核对型号与驱动。
+Check the selected project, board revision, firmware and display path first.
+This guidance covers ESP32-S31, CO5300 OLED and CST9217 touch through the
+BSP's CST9220 driver interface. Confirm the actual hardware before adapting it.
 
-| 要查什么 | 入口 |
+| Question | Reference |
 | --- | --- |
-| 运行、DFS、light sleep、deep sleep 怎么设置 | [ESP 电源模式](references/runtime-modes.md) |
-| DFS 下显示传输怎么保护 | [DFS 与 DMA](references/dfs-display.md) |
-| 显示、触摸、Wi-Fi、USB 怎么省电和恢复 | [外设配置](references/sleep-peripherals.md) |
-| 各模式电流、亮度与颜色对照 | [功耗数据](references/measurements.md) |
+| Choose fixed frequency, DFS, light or deep sleep | [Runtime modes](references/runtime-modes.md) |
+| Protect display transfers while scaling clocks | [DFS and DMA](references/dfs-display.md) |
+| Prepare display, touch, Wi-Fi and USB for sleep and wake | [Peripheral settings](references/sleep-peripherals.md) |
+| Compare historical current, brightness and color data | [Measurements](references/measurements.md) |
 
-先核对应用实际依赖的固件版本；[Vibe 模式表](references/runtime-modes.md#vibe-实现与版本边界)说明了配置参考与版本边界，不能据此假定已安装设备支持。再选择需要保留的显示、联网与唤醒能力，配置对应模块。临时调暗或睡眠退出后恢复用户亮度；没有画面变化不提交帧，后台任务尽量等待事件。
-遵循工作区固定 SDK、构建和 `mosaico.py` 设备操作规则。
+Confirm which display, network and wake functions must remain available.
+Use the [firmware example](references/runtime-modes.md#firmware-example) only
+when its configuration applies. Restore user brightness after temporary dimming
+or sleep. Skip unchanged frames and block idle tasks on events.
+Follow the workspace SDK and build pins. Use only `python mosaico.py` for
+authorized device operations.
 
-## 按使用场景选策略
+## Select a workload
 
-先明确可接受的唤醒延迟、画面保留要求和必须保持的网络连接。以下是候选方案，按目标工程验证。
+Agree on acceptable wake latency and display retention. Test these candidate
+policies against the target application.
 
-| 场景 | 空闲时 | 进入更深休眠前 |
+| Workload | Idle behavior | Before deeper sleep |
 | --- | --- | --- |
-| 时钟 | 时间字段变化才刷新 | 需要保留画面时评估 AOD，按显示精度安排唤醒并验证走时 |
-| 电子宠物 | 降低非交互动画频率 | 允许暂停时保留静态画面，触摸后恢复原状态 |
-| 天气 | 缓存上次结果，限制重试 | 判断是否允许断网，唤醒后按数据时效刷新 |
-| 游戏 | 暂停时停止无效提交 | 保存进度，确认计时和恢复策略 |
-| 相册 | 静止时停止解码 | 归还采集帧、关闭文件并释放已占用的外设 |
+| Clock | Refresh changed fields | Evaluate AOD, schedule updates at the required precision and check elapsed time |
+| Pet | Reduce noninteractive animation | Keep a static pose if allowed and restore state on touch |
+| Weather | Cache results and bound retries | Confirm whether disconnection is acceptable and refresh stale data after wake |
+| Game | Stop redundant rendering while paused | Save progress and define timer and resume behavior |
+| Gallery | Stop decoding static views | Return frames, close files and release peripherals |
 
-DFS 后花屏或唤醒黑屏时，先核对工程、板卡、时钟和显示路径。
-按工作区 `docs/hardware-integration_CN.md` 检查。没有设备可先核对配置并设计对照，
-不能把模拟器结果当作面板稳定性或电流证据。测量时记录供电、亮度、联网状态、采样区间和固件版本。
+For artifacts under DFS or a black screen after wake, follow the workspace's
+`docs/hardware-integration.md`. Without a board, review configuration and plan
+comparisons. Report actual current and panel stability only for observed hardware.
+Record supply, brightness, connectivity, sample interval and firmware revision.

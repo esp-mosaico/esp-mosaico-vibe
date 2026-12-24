@@ -1,54 +1,59 @@
-# 功耗数据速查
+# Historical current measurements
 
-适用 ESP32-S31 ESP-Mosaico、CO5300 OLED 和板载触摸模组。产品型号与驱动名称见[触摸配置](sleep-peripherals.md#触摸)。下表是已有整板电流记录，**不是各芯片独立电流**。供电电压、USB/充电状态和采样窗口未全部记录，不能跨表相减拆算模块功耗。
+These ESP32-S31 ESP-Mosaico readings include the entire board. See the
+[CO5300 and touch assumptions](sleep-peripherals.md#touch). Firmware, supply
+voltage, USB/charging state and sample windows were not fully recorded.
+Do not subtract rows across tables to infer individual component currents
+or use the measurements as acceptance targets for a new build.
 
-这些历史记录未完整关联到固件版本；仅作条件受限的参考，不能作为当前固件或各独立模块的验收结果。
+## Operating modes
 
-## 各模式与模块
-
-| 模式 / 模块 | 条件 | 电流 |
+| Mode | Conditions | Current |
 | --- | --- | ---: |
-| ESP + 整板，固定 320 MHz | 停动画，面板 80% | 102 mA |
-| ESP + 整板，DFS 下限 160 MHz | 停动画，面板 80% | 85 mA |
-| ESP + 整板，DFS 下限 40 MHz | 停动画，面板 80% | 72 mA |
-| ESP + 整板，DFS 下限 40 MHz | 停动画，面板 20% | 66 mA |
-| ESP + 整板，DFS 下限 40 MHz | 拔屏，显示外设未确认停用 | 51 mA |
-| ESP + 整板，DFS 下限 20 MHz 实验 | 面板 80%，与测流同步的驻留记录不足 | 70 mA |
-| Light sleep + 整板 | 拔屏，其他条件未完整记录 | 2.98 mA |
-| Light sleep + 整板 | 保留显示，其他条件未完整记录 | 12.3 mA |
-| Light sleep + 整板 | 白色大卡片 / 夜间主题，亮度未记录 | 34 / 14 mA |
-| AOD + 整板 | 20% 面板亮度；MCU 状态、供电条件不完整 | 约 10 mA，待复核 |
-| Deep sleep | 无可用的同条件记录 | 未测 |
-| ESP 芯片单独 | 未隔离供电测量 | 未测 |
-| 显示模组单独 | 未隔离供电测量 | 未测 |
-| 板载触摸正常 / 低速扫描 / 休眠 | 无独立测量，低速扫描命令未确认 | 未测 |
-| Wi-Fi / USB 单独 | 无独立测量 | 未测 |
+| Fixed 320 MHz | Animation stopped, panel 80% | 102 mA |
+| DFS minimum 160 MHz | Animation stopped, panel 80% | 85 mA |
+| DFS minimum 40 MHz | Animation stopped, panel 80% | 72 mA |
+| DFS minimum 40 MHz | Animation stopped, panel 20% | 66 mA |
+| DFS minimum 40 MHz | Panel disconnected, peripheral state uncertain | 51 mA |
+| Experimental DFS minimum 20 MHz | Panel 80%, insufficient synchronized residency data | 70 mA |
+| Light sleep | Panel disconnected, other conditions incomplete | 2.98 mA |
+| Light sleep | Display retained, other conditions incomplete | 12.3 mA |
+| White cards / night theme | Brightness unrecorded | 34 / 14 mA |
+| AOD | Panel 20%, MCU and supply state incomplete | About 10 mA, needs confirmation |
+| Deep sleep | No comparable record | Unmeasured |
 
-DFS 表各档 Wi-Fi 开启并使用 modem sleep。夜间主题同时更改颜色、动画及软件压暗，不能把差值全部归到背景。AOD 约 10 mA 缺少完整测量条件，不作为确定收益。
+Wi-Fi used modem sleep for the DFS rows. The night theme changed color,
+animation and software dimming together. The AOD reading cannot establish
+savings on its own. The chip, panel, touch scan modes, Wi-Fi and USB were
+not isolated for measurement.
 
-## 显示颜色
+## Display colors
 
-条件：整板、CPU 固定 320 MHz、PSRAM 250 MHz、Wi-Fi 不初始化、面板亮度约定为 60%、静止画面。灰色精确 RGB 未记录。
+Fixed 320 MHz CPU, 250 MHz PSRAM, Wi-Fi uninitialized, nominal 60% brightness,
+static full screen. The exact gray RGB value was not recorded.
 
-| 全屏颜色 | 整板电流 |
+| Color | Board current |
 | --- | ---: |
-| 黑 | 78 mA |
-| 灰 | 87 mA |
-| 红 | 97 mA |
-| 绿 | 108 mA |
-| 黄 | 124 mA |
-| 蓝 | 125 mA |
-| 品红 | 139 mA |
-| 白 | 160 mA |
-| 青 | 未测 |
+| Black | 78 mA |
+| Gray | 87 mA |
+| Red | 97 mA |
+| Green | 108 mA |
+| Yellow | 124 mA |
+| Blue | 125 mA |
+| Magenta | 139 mA |
+| White | 160 mA |
+| Cyan | Unmeasured |
 
-## 停止 UI 周期任务
+## Periodic UI work
 
-条件：固定 320 MHz、Wi-Fi 关闭、静止画面；阻塞前已等待最后一帧完成。
+Fixed 320 MHz CPU, Wi-Fi disabled, static display. Wait for the final frame
+before blocking the UI task.
 
-| 画面 | UI 周期任务运行 | UI 任务阻塞 |
+| Screen | Periodic UI running | UI blocked |
 | --- | ---: | ---: |
-| 全黑 | 78 mA | 73 mA |
-| 全白 | 160 mA | 157 mA |
+| Black | 78 mA | 73 mA |
+| White | 160 mA | 157 mA |
 
-新增数据只需补充：模式/模块、固件与配置、供电电压、USB/充电状态、画面/亮度、采样窗口和平均/范围。模块未单独测量就保留“未测”。
+For new records include mode, firmware, configuration, supply voltage, USB
+and charging state, scene, brightness, sample window, average and range.
+Leave unmeasured conditions explicit.

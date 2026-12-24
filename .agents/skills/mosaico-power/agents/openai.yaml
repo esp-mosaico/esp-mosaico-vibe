@@ -1,4 +1,4 @@
 interface:
-  display_name: "ESP-Mosaico 功耗适配"
-  short_description: "核对 DFS 显示异常、睡眠唤醒和续航策略"
-  default_prompt: "使用 $mosaico-power 核对当前应用的功耗需求与显示路径，列出配置判断及需要实测的项目。"
+  display_name: "Mosaico Power Management"
+  short_description: "Diagnose DFS display issues, sleep, wake and battery use"
+  default_prompt: "Use $mosaico-power to review the display and power configuration and identify the measurements still needed."

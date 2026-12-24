@@ -6,23 +6,31 @@ description: >
   Excludes feature creation, adding a language, packaging and publishing.
 ---
 
-# 现有应用验收
+# Review an existing application
 
-默认只读。根据工作区 `docs/project-init_CN.md` 选择已有应用。独立安装时以
-`ESP_MOSAICO_VIBE` 指向的工作区为公共文档根目录，参阅 `docs/standalone-app_CN.md`。
-本目录的 `references/`、`scripts/` 和 `assets/` 可独立使用。
+Start read-only. Select the existing project using `docs/project-init.md` in
+the Vibe workspace. For a standalone installation use `ESP_MOSAICO_VIBE`
+and `docs/standalone-app.md`. This directory contains its own references,
+scripts and optional runtime examples.
 
-1. 记录应用版本、板型、依赖、目标行为和已有证据。只要求验收时不改文件、不刷机、
-   不打包、不操作账号或上传。已有工程不明确时先澄清。
-2. 依据[验收清单](references/review-checks.md)检查页面、输入、状态、持久化和外设。
-   移植前后逐项比较插槽、方向、按键和输出。识别成功不能证明输出正确。
-3. 仅在授权整改时使用[修复指引](references/repair-guide.md)，保留用户改动、原有视觉、
-   UI 引擎和按键语义。按产品需求检查语言功能，日常验收不强制新增语言页。
-4. 按需检查[引擎适配](references/ui-engine-routing.md)、[资源](references/runtime.md)
-   和[内存](references/bilingual-memory.md)。已有检查清单时，在本目录运行
-   `python -B scripts/check_ui.py --repo "$PROJECT" --spec "$SPEC"`。
-   GSP 已编译字体检查加 `--build "$BUILD"`，图片对比需要 Pillow。保持系统配置只读。
-5. 按用户范围检查原生交互。对已修改的界面先验证模拟器行为，包括截断、焦点、
-   返回路径和状态恢复。实机操作需有授权，遵循工作区设备规范。
-6. 输出工程路径、版本、问题位置、复现步骤、预期行为、修改与剩余风险。
-   分列源码、主机、仿真、实机结果。缺少条件时标为未验证。另有发布任务时交接版本与证据。
+1. Record the revision, board, dependencies, requested behavior and available
+   evidence. Resolve an ambiguous target first. A review alone does not authorize
+   edits, device writes, packaging, account operations or upload.
+2. Use the [acceptance checklist](references/review-checks.md) for screens,
+   inputs, transitions, persistence and peripherals. Compare slot, orientation,
+   buttons and actual output after a port. Detection alone cannot prove output.
+3. For authorized repairs, follow the [repair guide](references/repair-guide.md).
+   Preserve existing work, design, engine and button semantics. Only introduce
+   language selection when requested and compatible.
+4. Check the [UI engine](references/ui-engine-routing.md), [resources](references/runtime.md)
+   and [memory budget](references/bilingual-memory.md) where applicable. With
+   an explicit inventory, run `python -B scripts/check_ui.py --repo "$PROJECT" --spec "$SPEC"`
+   here. Add `--build "$BUILD"` for compiled GSP fonts. Image comparisons need Pillow.
+   Keep system settings read-only.
+5. For changed UI, exercise native interactions in simulation before authorized
+   device validation. Inspect clipping, focus, return paths and state retention.
+   Mark missing evidence as unverified.
+6. Return the project path, revision, findings with locations, reproduction
+   steps, expectations, changes and remaining risks. Separate source inspection,
+   host tests, simulation and hardware evidence. Hand off the revision and
+   results if a release was also requested.

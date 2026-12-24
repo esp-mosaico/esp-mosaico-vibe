@@ -1,32 +1,49 @@
-# Idea 验收标准
+# Idea acceptance checklist
 
-按 [入口](../SKILL.md) 限定检查范围，记录证据和未验证项。需要修复时参考[修复指引](repair-guide.md)。
+Apply only the checks in the [requested scope](../SKILL.md). Use the
+[repair guide](repair-guide.md) when changes are authorized.
 
-## 项目和外设
+## Application and peripherals
 
-核对实际使用的插槽、引脚、按键、传感器、显示和声音。记录处理输入到输出的完整路径。
-移植时比较源和目标的行为与失败回退。仅在要求独立交付时验证脱离工作区后的可构建性。
-分区和工具链以应用使用的 Utils 的 `mosaico-tools/templates/hello_world/partitions.csv`、
-`product_contract.json` 和 `raylib-toolchain.json` 为准。
+Trace inputs through the application to their outputs. Record slots, pins,
+buttons, sensors, display and audio. After a port compare behavior and
+failure recovery against the original. Verify independent buildability only
+for a standalone handoff. In the selected Utils checkout, use
+`mosaico-tools/templates/hello_world/partitions.csv` and the
+`product_contract.json` and `raylib-toolchain.json` files under `mosaico-tools/`.
 
-## NVS、分区与语言所有权
+## Partitions and settings
 
-- `partitions.csv` 中 `sysmeta`、`vibe_mode`、`nvs` 的名称、类型、偏移和大小与 模板的受保护区域 一致；应用专属分区可因项目而异，整表不得重叠或越过 Flash。
-- 可刷包所用的应用分区名为 `main_app`，类型 `app`、子类型 `ota_0`，不带 flags；核对**编译后的分区表**与 `.irisfw` 清单，不因修正标签擅自挪动偏移。芯片目标 `esp32s31`，打包解释器 `ESP_IRIS_PYTHON` 从独立仓库自身准备；`idf.py build` 不算已生成 `system-update-bundle`。
-- 联网应用优先通过 `app_config_load_wifi()` 或 `mosaico_shared_get()` 只读复用 Vibe Mode 配网。核对切换网络、缺键和离线回退，报告不得含凭据。
-- 不擦除或格式化 `sysmeta`；不因任意 NVS 初始化错误擦除其他 Idea 的数据。应用自有的小量键值放默认 `nvs` 的独立命名空间。
-- 只读取项目实际使用的 `vibe_prefs` 参数。已有界面且应用没有语言覆盖值时开机读取 `lang`，合法值 1 英文、2 简体中文；无效时用应用默认语言直接进主界面，不写回。只有用户明确选择应用语言后，才写默认 NVS 应用命名空间的 `lang`，不得写系统键。
-- 项目使用音量且无平台层接管时，在默认 `nvs` 的**应用专属命名空间**保存 `u32` 0–100；读取函数保持纯只读，无键或越界时返回应用默认值（如 80）而不写回闪存，仅在用户显式调整音量时持久化，避免跨应用相互覆盖。不使用音量时不读写该键。
+- Check labels, types, offsets and sizes of `sysmeta`, `vibe_mode` and `nvs`.
+  Preserve the immutable prefix and check for overlap and flash bounds.
+  App-specific partitions can vary.
+- Check the compiled partition table against the `.irisfw` manifest. Expect
+  `main_app`, type `app`, subtype `ota_0`, no flags, target `esp32s31`. A normal
+  build does not guarantee a current `system-update-bundle`. Confirm the project's
+  `ESP_IRIS_PYTHON`. Never move offsets just to satisfy a label check.
+- Reuse Vibe Mode Wi-Fi through `app_config_load_wifi()` or `mosaico_shared_get()`.
+  Exercise missing keys, network changes and offline fallback. Omit credentials.
+- Never erase or format `sysmeta` or clear other applications' data on NVS errors.
+  Store small overrides in a unique app namespace in default NVS.
+- When needed, read `vibe_prefs/lang` as a system fallback (1 English, 2 Simplified
+  Chinese). On invalid data use the app default without writing it back. Only
+  persist explicit choices in app storage.
+- If the app owns volume, use a per-app `u32` in 0–100. Missing or invalid values
+  return the app default without a write. Save only explicit changes. Skip unused settings.
 
-## 引擎与可选语言页（仅适用于明确要求接入该语言页的项目）
+## UI and optional language selection
 
-- 先按 [UI 技术适配](ui-engine-routing.md) 确认实际引擎。仅 Raylib 项目检查 `espressif2022/raylib-lite-engine` 的 工具链版本、旧子模块 `override_path`、头文件和 Board 路径；其他项目的 Raylib 项记不适用。
-- 开机按已保存语言进入原主界面；通过已确认入口显示语言页。选择成功按需写 `lang` 并返回原页面，保留业务状态并拦截触摸透传。保存或资源加载失败时保留原语言、停留在可操作状态并记录错误。源码能追溯到实际产生短按事件的板级实现，读到偏好只说明开机路径有效。未装机时，双向切换和重启读取写未验证。
+Follow the [engine checks](ui-engine-routing.md). Only Raylib projects need checks
+for the pinned Registry version, stale engine overrides, headers and board paths.
+Preserve the initial scene. Trace the chosen selector from the actual input to
+the handler, prevent touch-through and preserve application state. On save or
+load failure keep the old language usable. Verify restart and both switch
+directions on hardware before claiming device coverage.
 
-## 双语内容清点（适用于双语项目）
-
-- 覆盖首屏标题、隐藏控件、toast、弹层、结果与变化状态。按实际显示处对应中英文及其切换方式，包含英文原文。无界面时不适用，日志和协议字段除外。
-- **图片内文字**　打开原图确认。保留带字原图及 SHA-256，补另一语言图片并由 `lang` 切换。画布、背景、卡片几何和字体风格一致，文字不越界。不得改成运行时叠字，纯装饰图无需副本。
-- **运行时文字**　实际绘制使用当前语言。字符齐全仅说明覆盖范围，新增字形还应匹配显示字号和字宽。已验证且未改的内容沿用原验证，文件无法确认的显示效果写未验证。
-- GSP 动态文字核对 `bind`、`bind_target: text`、`font_charset_file`，图片显示核对 `bind_target: visible`。本次编译生成的 `*.execution.json` 中，对应字号包含实际中英字符、数字和标点，不能只看源 `charset.txt`。Raylib 核对绘制代码引用的帧名与生成帧名一致，并核对字体文件包含所用字符。其他引擎按自身机制给出等效的文件证据。
-- 烘焙在图片里的字按**打开后的图片文件**验收，不用运行时字库覆盖率代替，也不用模拟器帧代替。项目实际引入的字体文件、字库和许可证仍分别检查。
+For bilingual apps inventory titles, hidden states, toasts, overlays, results
+and dynamic strings in both languages. Exclude logs and protocol fields.
+Inspect original and translated images directly, recording original SHA-256,
+dimensions, background, typography, alignment and overflow. Preserve the
+original baked-text design. Decorative images need no duplicate.
+Verify fonts, licenses and actual rendering at each size. Reuse prior evidence
+only for unchanged content. Mark unobserved results explicitly.

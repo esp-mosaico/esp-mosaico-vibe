@@ -1,4 +1,4 @@
 interface:
-  display_name: "Mosaico 应用验收"
-  short_description: "核对已有应用的交互、资源与外设，默认只读"
-  default_prompt: "使用 $mosaico-idea-review 只读验收现有应用，列出问题与未验证项。"
+  display_name: "Mosaico Application Review"
+  short_description: "Check behavior, UI resources and peripheral coverage without edits"
+  default_prompt: "Use $mosaico-idea-review for a read-only review of this application. Report findings and verification gaps."
