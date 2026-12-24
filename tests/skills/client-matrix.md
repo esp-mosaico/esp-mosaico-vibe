@@ -46,3 +46,51 @@ checkout with its own SDK patches and dependencies. Follow the
 check the generated dependency paths, inspect the actual firmware, verify
 the ZIP and stop at offline preview. Record any unresolved metadata, licensing
 and hardware checks. The synthetic test cannot establish these results.
+
+## Blind model routing
+
+From a clean Vibe checkout with PyYAML installed, prepare a prompt outside the
+repository. It contains the current AGENTS.md, tracked skill names and
+descriptions, and numbered requests. Inspect it before sharing.
+
+```sh
+work=$(mktemp -d)
+python tests/skills/route_eval.py > "$work/prompt.md"
+```
+
+Give only `prompt.md` to a fresh model session in an empty workspace without
+tools or repository access. Save its reply as `$work/response.json`, then run
+the following from the same unchanged checkout.
+
+```sh
+python tests/skills/route_eval.py --response "$work/response.json"
+```
+
+Record the model, revision, prompt hash and counts. Primary scores the first
+choice. Required also checks that every expected supporting skill was included.
+Exact additionally excludes extra choices. Compare each boundary manually
+with `avoid` in [routing.yaml](routing.yaml). A short answer may leave a
+constraint unverified. Do not infer tool use, client discovery or hardware
+behavior from this batch classification. Offline CI tests the evaluator only.
+
+### Recorded blind run
+
+Cursor Agent (Gemini Carbon 300K High), one batch of 25 requests and 13 skills.
+The input matches Vibe `230169c`, SHA-256
+`b9d9842c14bcb02892d651284452740d2330a098a30e0736f58c62fb4f8e114d`.
+Replay the [recorded response](carbon-routing.json) with
+`python tests/skills/route_eval.py --response tests/skills/carbon-routing.json`.
+Compare the prompt hash before interpreting results against a later checkout.
+The expected routes come from the original routing.yaml at that revision.
+
+Primary matched 24/25, required coverage 19/25, exact 18/25.
+
+- Cases 1, 2, 9 and 10 omitted `gsp-sim` for UI or mock preview.
+- Case 5 omitted `mosaico-hardware` from power diagnosis.
+- Case 13 added `mosaico-ui` when porting an existing LVGL project.
+- Case 19 chose hardware first for tilt and vibration in a game. Both expected
+  skills were present with primary and supporting roles reversed.
+
+Boundary review also found that case 7 stopped before submission but mentioned
+only local validation before draft upload. Explicit preview remains unverified.
+No task was executed. Route scores do not certify compliance with each boundary.
