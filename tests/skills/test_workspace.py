@@ -313,12 +313,12 @@ def test_upload_accepts_official_app_irisfw_zip(tmp_path):
     (tools / "tools/mosaico_cli/platform_upload.py").write_text('ENDPOINT = "/agent/projects"\n')
     mock_cli = tools / "mosaico.py"
     mock_cli.write_text(
-        "import json, sys\n"
+        "import hashlib, json, sys\n"
         "args = sys.argv[1:]\n"
         "if args[:1] == ['--workspace']:\n"
         "    args = args[2:]\n"
         "if args[:2] == ['project', 'validate']:\n"
-        "    print(json.dumps({'status': 'valid', 'version': '0.1.0', 'sha256': '0'*64, 'files': 2}))\n"
+        "    print(json.dumps({'status': 'valid', 'version': '0.1.0', 'sha256': hashlib.sha256(open(args[2],'rb').read()).hexdigest(), 'files': 2}))\n"
         "elif args[:2] == ['project', 'upload']:\n"
         "    print(json.dumps({'ok': True, 'draft_id': 'mock-123', 'status': 'draft'}))\n"
         "else:\n"

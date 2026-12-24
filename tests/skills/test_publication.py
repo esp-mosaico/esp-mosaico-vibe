@@ -1,0 +1,148 @@
+"""Offline publication checks. Never use an account or issue a network request."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import zipfile
+
+import pytest
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / ".agents/skills/mosaico-ideas-release/scripts"
+sys.path.insert(0, str(SCRIPTS))
+import audit_repo
+import ideas_release_tool as tool
+
+
+def audit(project):
+    result = subprocess.run(
+        [sys.executable, "-B", SCRIPTS / "ideas_release_tool.py", "audit-repo",
+         "--workspace", ROOT, "--project", project], capture_output=True, text=True,
+    )
+    output = json.loads(result.stdout)
+    assert result.returncode == (0 if output["ok"] else 2), result.stderr
+    return output
+
+
+@pytest.fixture
+def app(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOSAICO_RELEASE_PYTHON", sys.executable)
+    (tmp_path / "README.md").write_text("# Timer\n* [中文版](./README_CN.md)\n")
+    (tmp_path / "README_CN.md").write_text("# 时钟\n* [English](./README.md)\n")
+    (tmp_path / "website").mkdir()
+    (tmp_path / "website/page.md").write_text("# 时钟")
+    (tmp_path / "LICENSE").write_text("Example license")
+    config = {"project": {"title": "时钟"}, "website": {"readme": "website/page.md"}}
+    (tmp_path / "mosaico-ideas.json").write_text(json.dumps(config))
+    return tmp_path
+
+
+def test_ratios_apply_to_covers_only(app):
+    website = app / "website"
+    for name, size in [("hero", (1280, 720)), ("square", (480, 480)), ("body", (100, 400))]:
+        Image.new("RGB", size).save(website / f"{name}.png")
+    cfg = app / "mosaico-ideas.json"
+    data = json.loads(cfg.read_text())
+    data["website"].update(covers=["website/hero.png", "website/square.png"],
+                           resources=["website/body.png"])
+    cfg.write_text(json.dumps(data))
+    result = audit(app)
+    assert result["ok"], result["errors"]
+    assert [item["width"] for item in result["covers"]] == [1280, 480]
+    ratios = [w for w in result["warnings"] if "16:9" in w]
+    assert len(ratios) == 1 and "square.png" in ratios[0] and "480x480" in ratios[0]
+    assert any("different aspect ratios" in w for w in result["warnings"])
+    (website / "square.png").write_bytes(b"invalid")
+    assert any("square.png" in e for e in audit(app)["errors"])
+
+
+def test_attribution_is_per_path_and_manual_review_is_nonblocking(app):
+    subprocess.run(["git", "init", "-q", app], check=True)
+    (app / "audio").mkdir()
+    for name in ("audio/bell.wav", "audio/tick.wav", "角色.svg", "logo.svg"):
+        (app / name).touch()
+    notice = app / "NOTICE.md"
+    notice.write_text("audio/bell.wav | original\n角色.svg | 作者与许可\nother-logo.svg | original\n"
+                      "仅供本地评估\nSPDX-License-Identifier: GPL-3.0-only\n")
+    result = audit(app)
+    assert result["ok"], result["errors"]
+    assert set(result["uncredited_assets"]) == {"audio/tick.wav", "logo.svg"}
+    assert any("restriction" in item for item in result["review"])
+    assert any("copyleft" in item for item in result["review"])
+    notice.write_text("audio/* | original\n角色.svg | 作者与许可\nlogo.svg | original\n")
+    assert audit(app)["uncredited_assets"] == []
+
+
+@pytest.mark.parametrize("name", ["README.en.template.md", "README_CN.template.md",
+                                  "website-README.template.md", "mosaico-ideas.json"])
+def test_template_fields_must_be_replaced(name):
+    text = (ROOT / "docs/templates" / name).read_text()
+    assert "Apache-2.0" not in text and "github.com/owner" not in text
+    errors = []
+    audit_repo.review_document(name, text, errors, [])
+    assert errors
+    errors.clear()
+    audit_repo.review_document("page.md", "Example: `{{CODE}}`", errors, [])
+    assert not errors
+
+
+def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkeypatch, capsys):
+    archive = tmp_path / "release.zip"
+    cover = tmp_path / "cover.png"
+    Image.new("RGB", (480, 480)).save(cover)
+
+    def listing(text):
+        with zipfile.ZipFile(archive, "w") as out:
+            out.writestr("manifest.json", json.dumps({
+                "firmware": {"path": "firmware/app.irisfw"},
+                "website": {"readme": {"path": "page.md"}, "covers": [{"path": "cover.png"}]},
+            }))
+            out.writestr("page.md", text)
+            out.write(cover, "cover.png")
+        return hashlib.sha256(archive.read_bytes()).hexdigest()
+
+    sent = []
+
+    def fake_cli(info, project, args):
+        if args[:2] == ["project", "validate"]:
+            return {"status": "valid", "sha256": hashlib.sha256(archive.read_bytes()).hexdigest()}
+        assert args[:2] == ["project", "upload"]
+        before = json.loads(capsys.readouterr().err)
+        assert any("authorization" in r for r in before["reminders"])
+        sent.append(args)
+        return {"ok": True, "status": "draft"}
+
+    monkeypatch.setattr(tool, "run_mosaico", fake_cli)
+    monkeypatch.setattr(tool, "detect_cli", lambda *args: {})
+
+    def invoke(*args):
+        monkeypatch.setattr(sys, "argv", ["tool", "upload", "--project", str(tmp_path),
+                                         "--package", str(archive), *args])
+        tool.main()
+        return json.loads(capsys.readouterr().out)
+
+    listing("{{应用名称}}")
+    with pytest.raises(SystemExit):
+        invoke("--yes", "--create")
+    assert "template" in capsys.readouterr().err
+    previous = listing("仅供本地评估")
+    first = invoke("--preview", "--create")
+    assert first["sha256"] == previous and first["review"] and first["warnings"]
+    assert any("16:9 video" in r for r in first["reminders"])
+    patch = invoke("--preview", "--update", "existing")
+    assert not any("16:9 video" in r for r in patch["reminders"])
+    major = invoke("--preview", "--update", "existing", "--release-kind", "major")
+    assert any("16:9 video" in r for r in major["reminders"])
+    with pytest.raises(SystemExit):
+        invoke("--yes", "--create")
+    assert "--reviewed-sha256" in capsys.readouterr().err
+    digest = listing("Revised terms. Internal use only.")
+    with pytest.raises(SystemExit):
+        invoke("--yes", "--create", "--reviewed-sha256", previous)
+    assert "changed" in capsys.readouterr().err
+    assert not sent
+    result = invoke("--yes", "--create", "--reviewed-sha256", digest)
+    assert len(sent) == 1 and result["status"] == "draft"
+    assert any("gallery" in r for r in result["reminders"])

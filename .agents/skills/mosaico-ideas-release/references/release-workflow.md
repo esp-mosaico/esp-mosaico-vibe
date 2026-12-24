@@ -45,6 +45,24 @@ Check `version`, `firmware_entry`, `firmware_sha256`, archive `sha256`, `status:
 
 For an existing listing, preserve its category if still active. For CLI drafts use `project.external_links` with `label`, `url`, and `platform: "github"`. Use an isolated packaging copy if the application repository still uses a legacy metadata schema. Keep any Git commits and pushes within the user's requested scope.
 
+## Preview before sending
+
+Use the intended ZIP and project. For a ZIP-only handoff, run from a clean
+directory without an unrelated author configuration. This preview calls the
+official local validator and does not upload or log in.
+
+```sh
+python3 "$TOOL" upload --preview --project "$PROJECT" --workspace "$VIBE" \
+  --package "$RELEASE_ZIP" --create
+```
+
+Use `--update "$PUBLIC_ID"` for an existing draft. The default reminder is for a
+new listing on create or a small patch on update. Pass `--release-kind major`
+for substantial changes. This option also works with audit and package.
+Resolve `review` findings with the user. Review `uncredited_assets` from
+`audit-repo` in groups. A missing path match is a prompt to inspect the source
+records, not a conclusion about the license. Do not infer clearance from an empty list.
+
 ## Create or replace an unsubmitted draft
 
 Only for authorized online work, check the current category and account:
@@ -55,6 +73,11 @@ python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server
 ```
 
 Confirm the intended account. Stop on mismatch and obtain permission before changing logins.
+If the ZIP preview reports possible distribution restrictions, the helper pauses
+before transfer. Only after confirmation of the actual rights, add
+`--reviewed-sha256 "$REVIEWED_ZIP_SHA256"` to the authorized command using
+the preview hash. This binds the acknowledgment to these bytes. It does not
+verify ownership. Never discard a restriction to make the check pass.
 
 ```sh
 python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \

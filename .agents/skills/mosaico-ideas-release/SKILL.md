@@ -51,6 +51,14 @@ infer clearance from technical validation. Keep a local-only request offline.
 
 ## Transfer and verify
 
+- Start with `upload --preview` using the intended ZIP and target. This only
+  validates locally. Read the report to the user before sending files. Resolve
+  issues from both the source audit and ZIP preview. A path match or ZIP hash
+  is not evidence of permission. Never supply a review acknowledgment automatically.
+- Use `--release-kind new` for first listings, `major` for substantial changes
+  and `patch` for small updates. Reuse current media and prior decisions if valid.
+  Offer a [video](references/demo-video-guide.md) only when appropriate.
+
 - Confirm the destination, authorization and authenticated user ID before any cloud write.
   Stop on account mismatch. Obtain authorization before logging out or changing accounts.
   Keep credentials and session data out of artifacts and source control.

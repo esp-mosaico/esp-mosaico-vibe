@@ -17,14 +17,28 @@ from refresh_references import workspace_root
 VIBE_CLI = Path("submodule/esp-mosaico-utils/mosaico-tools/mosaico.py")
 DEFAULT_UV_PYTHON = "3.12"
 
-_DEMO_VIDEO_REMINDER = (
-    "Before submitting this IDEA on mosaico.ai (new listing or major UI/feature update), "
-    "prompt the user to record a dynamic demo video via the PC simulator (default pure English, "
-    "1280x720@30fps H.264 yuv420p +faststart MP4, ~20-50s, showing real motion/key highlights; "
-    "keep in gitignored dist/build and upload to the web editor Images gallery slot 2 behind the "
-    "static cover — CLI ZIP website.covers forbids video and mosaico.ai rejects .gif). "
-    "See references/demo-video-guide.md."
-)
+
+def publication_reminders(stage: str, kind: str | None) -> list[str]:
+    if stage == "draft":
+        return [
+            "Reopen the draft. Verify project, version, credits, card crop and gallery order. "
+            "Play any video in the gallery itself.",
+            "Resolve privacy and rights issues before submission. A saved draft is not a public release.",
+        ]
+    reminders = [
+        "Confirm original authors, code terms, attribution and rights for artwork, fonts and audio "
+        "including assets embedded in firmware. A valid ZIP does not establish permission.",
+        "Review screenshots, video and metadata for credentials, QR codes, location and personal data. "
+        "Keep the 480x480 UI intact in gallery layouts.",
+    ]
+    if stage == "upload":
+        reminders.append("A draft sends files to the server. Confirm account, destination and authorization first.")
+    if kind in ("new", "major"):
+        reminders.append("If no current demo exists, consider a 16:9 video in the web gallery after the static cover.")
+    elif kind == "patch":
+        reminders.append("Reuse accurate listing material and review changed assets, credits and release notes.")
+    return reminders
+
 
 # Common technical acronyms/proper nouns allowed inside Chinese titles/prose without triggering
 # mixed-language title/parenthetical flags.
@@ -622,7 +636,7 @@ def _audit_hygiene(proj: Path, tracked_or_visible: list[Path], errors: list[str]
 # Match publication fields in the shipped templates, leaving ordinary code samples alone.
 _TEMPLATE_FIELD = re.compile(r"\{\{\s*(?:[A-Z][A-Z_0-9]*|[\u4e00-\u9fff][^{}\n]{0,100})\s*\}\}")
 _RESTRICTION = re.compile(
-    r"仅供(?:本地|内部)(?:评估|测试|演示|使用)|禁止(?:分发|转载|商用)|不得(?:分发|转载)|"
+    r"仅(?:供|限)(?:本地|内部)(?:评估|测试|演示|使用|分发)?|禁止(?:分发|转载|商用)|不得(?:分发|转载)|"
     r"\b(?:do not (?:redistribute|distribute)|not for (?:re)?distribution|"
     r"(?:internal|local|evaluation|non-commercial) (?:use |evaluation )?only)\b", re.I)
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".bmp", ".ico"}
@@ -632,8 +646,14 @@ _NOTICE_NAME = re.compile(r"readme|third[_-]party|licen[cs]e|notice|attribution|
 def review_document(name: str, text: str, errors: list[str], review: list[str]) -> None:
     """Share checks between author files and the actual listing text in a ZIP."""
     public_text = _strip_md_code(text) if name.lower().endswith(".md") else text
+    if re.search(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", text):
+        errors.append(f"{name}: possible private key in publication material. Remove it before distribution.")
     if _TEMPLATE_FIELD.search(public_text) or "github.com/owner/my-idea-repo" in public_text:
         errors.append(f"{name}: replace unfinished template fields or remove the unused section.")
+    check_restriction(name, text, review)
+
+
+def check_restriction(name: str, text: str, review: list[str]) -> None:
     if _RESTRICTION.search(text):
         review.append(f"{name}: possible distribution restriction. Check context and permission before sharing.")
 
@@ -653,9 +673,8 @@ def _audit_sources(project, files, config, fonts, audio, errors, review):
             continue
         notice = _NOTICE_NAME.search(path.name) and path.suffix.lower() in ("", ".md", ".txt", ".json", ".rst")
         if name not in public and not notice:
-            if path.suffix.lower() in (".md", ".txt", ".rst") and _RESTRICTION.search(
-                    path.read_text(encoding="utf-8", errors="replace")):
-                review.append(f"{name}: possible distribution restriction. Check context and permission before sharing.")
+            if path.suffix.lower() in (".md", ".txt", ".rst"):
+                check_restriction(name, path.read_text(encoding="utf-8", errors="replace"), review)
             continue
         text = path.read_text(encoding="utf-8-sig", errors="replace")
         review_document(name, text, errors, review)
@@ -667,8 +686,11 @@ def _audit_sources(project, files, config, fonts, audio, errors, review):
     uncredited = []
     for path in sorted(images + fonts + audio):
         name = path.relative_to(project).as_posix()
-        if not any(name in line or (path.parent != project and path.parent.relative_to(project).as_posix() + "/*" in line)
-                   for line in credits):
+        candidates = [name]
+        if path.parent != project:
+            candidates.append(path.parent.relative_to(project).as_posix() + "/*")
+        reference = re.compile(r"(?<![\w./-])(?:" + "|".join(map(re.escape, candidates)) + r")(?![\w./-])")
+        if not any(reference.search(line) for line in credits):
             uncredited.append(name)
     if uncredited:
         examples = ", ".join(uncredited[:3])
@@ -959,7 +981,7 @@ def run_audit_repo(
         "urls_checked": len(url_results),
         "errors": errors,
         "warnings": warnings,
-        "reminders": [_DEMO_VIDEO_REMINDER] if cfg_path.is_file() else [],
+        "reminders": publication_reminders("audit", args.release_kind),
     }
     if args.check_urls:
         result["url_results"] = url_results

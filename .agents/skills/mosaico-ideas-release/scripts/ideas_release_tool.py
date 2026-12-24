@@ -26,7 +26,9 @@ import zipfile
 from pathlib import Path
 
 from audit_repo import (
-    _DEMO_VIDEO_REMINDER,
+    publication_reminders,
+    review_document,
+    warn_cover_ratios,
     check_source_icon as _check_source_icon,
     cover_errors,
     run_audit_repo,
@@ -700,9 +702,50 @@ print(json.dumps(result))
     return json.loads(result.stdout.strip().splitlines()[-1])
 
 
+def publication_check(package: Path, project: Path, stage: str, kind: str | None) -> dict:
+    """Inspect the validated archive itself, including when no source checkout is available."""
+    errors, review, warnings, covers = [], [], [], []
+    with zipfile.ZipFile(package) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        review_document("manifest.json", json.dumps(manifest.get("project", {}), ensure_ascii=False),
+                        errors, review)
+        website = manifest.get("website", {})
+        for field in ("readme", "changelog"):
+            if website.get(field):
+                name = website[field]["path"]
+                review_document(name, archive.read(name).decode("utf-8-sig"), errors, review)
+        for item in website.get("covers", []):
+            name = item["path"]
+            try:
+                from PIL import Image
+            except ImportError:
+                warnings.append("Install Pillow in the helper environment to preview ZIP cover dimensions.")
+                break
+            with Image.open(io.BytesIO(archive.read(name))) as image:
+                covers.append(dict(path=name, width=image.width, height=image.height))
+    warn_cover_ratios(covers, warnings)
+    # Check source-only notices too, but never require a source tree for a ZIP handoff.
+    if (project / "mosaico-ideas.json").is_file():
+        for name in ("README.md", "README_CN.md", "LICENSE", "NOTICE", "NOTICE.md",
+                     "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_LICENSES.txt"):
+            path = project / name
+            if path.is_file() and not path.is_symlink():
+                review_document(name, path.read_text(encoding="utf-8", errors="replace"), errors, review)
+    if errors:
+        die(" ".join(errors))
+    return {"covers": covers, "warnings": warnings, "review": review,
+            "reminders": publication_reminders(stage, kind)}
+
+
 def cmd_package(args: argparse.Namespace) -> None:
     proj = Path(args.project).expanduser().resolve()
     cli_info = detect_cli(proj, args.cli, args.workspace)
+    config = proj / "mosaico-ideas.json"
+    if config.is_file():
+        errors = []
+        review_document(config.name, config.read_text(encoding="utf-8-sig"), errors, [])
+        if errors:
+            die(" ".join(errors))
     fw_info = inspect_irisfw(proj, args.bundle, cli_info["selected_cli"], cli_info["workspace"])
     if args.expect_sha256 and fw_info["sha256"] != args.expect_sha256.lower():
         die(f"Firmware SHA-256 differs from the tested artifact. Observed {fw_info['sha256']}.")
@@ -753,6 +796,7 @@ def cmd_package(args: argparse.Namespace) -> None:
                run_mosaico(cli_info, proj, ["project", "validate", str(staged_zip), "--json"]))
         if val.get("status") != "valid":
             die(f"Post-rename validation failed: {json.dumps(val, ensure_ascii=False)}")
+        findings = publication_check(staged_zip, proj, "package", args.release_kind)
         staged_zip.replace(out_zip)
     finally:
         staged_zip.unlink(missing_ok=True)
@@ -771,7 +815,7 @@ def cmd_package(args: argparse.Namespace) -> None:
         "cli_used": cli_info["selected_cli"],
         "project_pinned_outdated": cli_info["project_pinned_outdated"],
         "unbundled_app_data_partitions": fw_info["unbundled_app_data_partitions"],
-        "reminders": [_DEMO_VIDEO_REMINDER],
+        **findings,
     }, ensure_ascii=False, indent=2))
 
 
@@ -794,15 +838,30 @@ def cmd_upload(args: argparse.Namespace) -> None:
     if not pkg.is_file():
         die(f"Release ZIP not found: {pkg}")
 
-    with zipfile.ZipFile(pkg, "r") as zf:
-        manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
-    fw_entry = manifest.get("firmware", {}).get("path", "")
-
     cli_info = detect_cli(proj, args.cli, args.workspace)
     val = run_mosaico(cli_info, proj, ["project", "validate", str(pkg), "--json"])
     if val.get("status") != "valid":
         die(f"Offline validation failed before upload: {json.dumps(val, ensure_ascii=False)}")
 
+    digest = hashlib.sha256(pkg.read_bytes()).hexdigest()
+    if val.get("sha256") != digest:
+        die("ZIP differs from the archive validated by Utils. Validate again.")
+    kind = args.release_kind or ("new" if args.create else "patch")
+    findings = publication_check(pkg, proj, "upload", kind)
+    with zipfile.ZipFile(pkg) as archive:
+        fw_entry = json.loads(archive.read("manifest.json"))["firmware"]["path"]
+    preview = dict(command="upload-preview", sha256=digest, target=args.update or "create",
+                   release_kind=kind, **findings)
+    if args.preview:
+        print(json.dumps(preview, ensure_ascii=False, indent=2))
+        return
+    # Keep stdout machine-readable and flush the checklist before any cloud write.
+    print(json.dumps(preview, ensure_ascii=False), file=sys.stderr, flush=True)
+    if args.reviewed_sha256 is not None and args.reviewed_sha256.lower() != digest:
+        die("The ZIP changed since review. Preview it again before upload.")
+    if findings["review"] and not args.reviewed_sha256:
+        die("Review distribution notices before uploading. After confirming permission, "
+            "pass --reviewed-sha256 with the previewed ZIP hash.")
     up_args = ["project", "upload", str(pkg), "--server", server, "--json"]
     if args.create:
         up_args.append("--create")
@@ -813,7 +872,7 @@ def cmd_upload(args: argparse.Namespace) -> None:
 
     res = run_mosaico(cli_info, proj, up_args)
     res["firmware_entry"] = fw_entry
-    res["reminders"] = [_DEMO_VIDEO_REMINDER]
+    res["reminders"] = publication_reminders("draft", kind)
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
@@ -1027,7 +1086,13 @@ def main() -> None:
     target = p_up.add_mutually_exclusive_group(required=True)
     target.add_argument("--create", action="store_true")
     target.add_argument("--update", metavar="PUBLIC_ID")
-    p_up.add_argument("--yes", action="store_true", required=True)
+    action = p_up.add_mutually_exclusive_group(required=True)
+    action.add_argument("--yes", action="store_true", help="Send the authorized draft after checking the ZIP")
+    action.add_argument("--preview", action="store_true", help="Check local ZIP, rights and media without uploading")
+    p_up.add_argument("--reviewed-sha256", help="Reviewed ZIP hash after resolving distribution notices")
+    for command in (p_aud, p_pkg, p_up):
+        command.add_argument("--release-kind", choices=("new", "major", "patch"),
+                             help="Tailor reminders to a first listing, major change or minor update")
     p_up.add_argument("--server", default=None, help="HTTPS origin (default: env or https://mosaico.ai)")
     p_up.add_argument("--cli", help="Explicit mosaico.py path override")
     p_up.add_argument("--allow-default-fw-name", action="store_true", help=argparse.SUPPRESS)
