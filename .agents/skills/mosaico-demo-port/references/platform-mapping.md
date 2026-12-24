@@ -9,6 +9,7 @@ and a separate device check.
 | --- | --- |
 | JS timers or desktop event loop | Keep state transitions independent of frame rate. Inject a monotonic clock and define pause/resume behavior. |
 | DOM, CSS or Canvas | Recreate layout and draw order with native widgets or a drawing surface. Map coordinates once, including cropping and rotation. |
+| Existing multi-board ESP-IDF firmware | Add a Mosaico board adapter and preserve shared application logic and other targets. Check partitions, boot and device services against the pinned Utils `mosaico-tools/docs/application-integration.md` and `mosaico-tools/product_contract.json`. Reuse device settings and BSP drivers. Verify the new target separately through the Vibe CLI. |
 | Existing LVGL app | Keep compatible widgets and app logic. Replace the board display and input adapter after checking ownership. Avoid two display owners. |
 | Game engine | Reuse portable simulation. Map rendering, assets and controls to the chosen native engine. |
 | Keyboard, hover, mouse drag | Map actions to reachable controls, preserve capture until release or cancellation and handle missing hover explicitly. |
