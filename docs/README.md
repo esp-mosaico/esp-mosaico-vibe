@@ -17,7 +17,7 @@
 
 ## Test and deliver
 
-- [Simulator preview troubleshooting](simulator-preview.md)
+- [Simulator preview troubleshooting](preview-troubleshooting.md)
 - [Device operations, ownership and recovery](device-operations.md)
 - [Deliver an Idea](ideas-release.md)
 

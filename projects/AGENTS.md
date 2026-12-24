@@ -81,7 +81,7 @@ template-owned settings and keep application-specific policy in the application.
   `submodule/esp-mosaico-utils/` or edit `managed_components/` in place.
 - Do not silently rewrite an existing application's dependency pins. Explain the
   conflict and the target pinned version from
-  `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`; once the user
+  `submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/main/idf_component.yml`; once the user
   confirms (or the current task explicitly authorizes upgrading/fixing the
   existing project's build), follow
   [Upgrading existing GSP applications](../docs/workspace-migration.md#upgrading-existing-gsp-applications)

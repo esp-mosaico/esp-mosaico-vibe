@@ -202,7 +202,7 @@ use recorded input for repeatable checks. A fixed frame count alone does not
 establish interactive behavior.
 
 Check actual browser clicks, keyboard input and coordinates at the displayed size.
-See [preview troubleshooting](simulator-preview.md) for local/SSH connections.
+See [preview troubleshooting](preview-troubleshooting.md) for local/SSH connections.
 Host does not cover every Scene, UI, save or audio module. Validate touch,
 display, audio and performance through the [device evidence workflow](device-operations.md#live-evidence-and-next-steps);
 Host timings are not device FPS.

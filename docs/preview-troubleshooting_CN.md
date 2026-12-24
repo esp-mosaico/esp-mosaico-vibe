@@ -1,6 +1,6 @@
 # 仿真预览连接排查
 
-[English](simulator-preview.md) | [返回索引](README_CN.md)
+[English](preview-troubleshooting.md) | [返回索引](README_CN.md)
 
 启动步骤见 [GSP 原生预览](project-init_CN.md#首次原生预览)或[游戏仿真](game-development_CN.md#从空白游戏开始)。
 本页仅用于启动后的连接排查。

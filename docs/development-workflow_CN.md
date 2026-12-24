@@ -21,7 +21,7 @@
 ## 预览与交付
 
 1. **预览。** GSP 走[首次原生预览](project-init_CN.md#首次原生预览)，游戏走[游戏仿真](game-development_CN.md#从空白游戏开始)。
-   服务已启动但打不开时再查[连接问题](simulator-preview_CN.md)。
+   服务已启动但打不开时再查[连接问题](preview-troubleshooting_CN.md)。
    可以说“验证点击、长按和返回路径，先别装到板子上”。
 2. **按需安装。** 可以说“装到已选设备，帮我确认启动是否正常”。核对[目标设备](mosaico-cli_CN.md#选择工程与设备)
    和[更新方式](mosaico-cli_CN.md#选择更新方式)。确认应用身份、画面和真实输入，失败时保留日志。

@@ -62,7 +62,7 @@ python mosaico.py project sim --project projects/my_app --interactive
 需要 Host C 编译器、CMake，缓存未命中时需要联网。首次预览不要求完整固件构建，
 设备交付时才构建固件。有限时长冒烟检查可将 `--interactive` 换成
 `--headless --duration 3`，此方式执行 C 回调，不等同于纯场景渲染。
-本机与 SSH 浏览器访问见[预览排查](simulator-preview_CN.md)。
+本机与 SSH 浏览器访问见[预览排查](preview-troubleshooting_CN.md)。
 
 UI 类应用优先使用 GSP。设计确认后，先在仿真器中暴露并修复布局、裁切、资源显示、
 点击反馈、页面切换、计时器和状态变化问题，复验受影响的流程后再进入真机验证。

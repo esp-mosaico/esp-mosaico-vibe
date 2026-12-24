@@ -42,21 +42,12 @@ def test_documented_cli_examples_parse(monkeypatch):
             ("iris", "system-update")} <= parsed
 
 
-def test_gsp_modes_and_manifests(monkeypatch):
-    sim = json.loads((TOOLS / "gsp-toolchain.json").read_bytes())["sim"]
-    template = TOOLS / "templates/hello_world/main/idf_component.yml"
-    assert yaml.safe_load(template.read_text())["dependencies"]["espressif/esp-gsp"] == f"=={sim}"
-    assert (TOOLS / ".gspc_version").read_text().strip()
-    monkeypatch.setattr(sys, "path", sys.path.copy())
-    use_backend = runpy.run_path(str(TOOLS / "tools/gsp-sim/run.py"))["requests_sim_bridge"]
-    settings = dict(scene=Path("main.json"), pc=Path("host"), scene_only=False,
-                    dump_ppm=None, extra=[], frames=None, fps=None)
-    assert use_backend(**settings)
-    for override in ({"scene_only": True}, {"dump_ppm": Path("out.ppm")}, {"frames": 1}, {"fps": 30}):
-        assert not use_backend(**{**settings, **override})
-    for page in [SKILLS / "gsp-sim/SKILL.md", DOCS / "project-init.md", DOCS / "project-init_CN.md"]:
-        for flag in ("--scene", "--scene-only", "--dump-ppm", "--frames", "--fps"):
-            assert f"`{flag}`" in page.read_text(), (page, flag)
+def test_gsp_preview_entry():
+    help_text = subprocess.check_output(
+        [sys.executable, "mosaico.py", "project", "sim", "--help"], cwd=ROOT, text=True)
+    assert all(flag in help_text for flag in ("--interactive", "--headless", "--duration"))
+    for page in (DOCS / "project-init.md", DOCS / "project-init_CN.md"):
+        assert "project sim --project" in page.read_text()
 
 
 def test_bsp_discovery():

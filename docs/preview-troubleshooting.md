@@ -1,6 +1,6 @@
 # Simulator preview connection troubleshooting
 
-[简体中文](simulator-preview_CN.md) | [Documentation index](README.md)
+[简体中文](preview-troubleshooting_CN.md) | [Documentation index](README.md)
 
 For startup use [native GSP preview](project-init.md#first-native-preview)
 or [game simulation](game-development.md#start-with-a-blank-game).

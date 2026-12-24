@@ -17,7 +17,7 @@
 
 ## 调试与交付
 
-- [仿真预览连接排查](simulator-preview_CN.md)
+- [仿真预览连接排查](preview-troubleshooting_CN.md)
 - [设备操作、归属与恢复](device-operations_CN.md)
 - [交付 Idea](ideas-release_CN.md)
 

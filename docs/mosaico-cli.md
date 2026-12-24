@@ -11,7 +11,7 @@ their own environments. Keep product operations on the following paths.
 | --- | --- |
 | Native GSP preview | [First preview](project-init.md#first-native-preview) with `project sim` |
 | Game tools and preview | [Game guide](game-development.md) with `game prepare` and `game sim`. Use the reported engine root. |
-| Troubleshoot a running preview | [Connection diagnostics](simulator-preview.md) |
+| Troubleshoot a running preview | [Connection diagnostics](preview-troubleshooting.md) |
 | Device inspection and installation | [Gateway ownership](device-operations.md) and [update selection](#select-an-update-method). Use `iris system-update` or `iris app-update` as appropriate. |
 | Ideas artifacts | [Delivery guide](ideas-release.md). Use `project package` and `project validate` locally. Only upload an authorized draft. |
 

@@ -75,7 +75,7 @@ compiler, CMake and network access for uncached downloads are required. A full
 firmware build is needed for device delivery, not for this first preview.
 For a bounded smoke run, replace `--interactive` with `--headless --duration 3`.
 This runs C callbacks; scene-only rendering is not equivalent.
-For local/SSH browser access, see [preview troubleshooting](simulator-preview.md).
+For local/SSH browser access, see [preview troubleshooting](preview-troubleshooting.md).
 
 Prefer GSP for UI applications. After design confirmation, use the simulator to
 find and fix layout, clipping, resource display, click feedback, page transitions,

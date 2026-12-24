@@ -23,7 +23,7 @@ projects or boards could match, identify the target before any change or write.
 
 1. **Preview.** For GSP follow [first native preview](project-init.md#first-native-preview).
    Use [game simulation](game-development.md#start-with-a-blank-game) for games.
-   If a running preview cannot be reached, check [connections](simulator-preview.md).
+   If a running preview cannot be reached, check [connections](preview-troubleshooting.md).
    Try “Verify taps, long presses and return paths. Do not install anything on the board.”
 2. **Install when requested.** Try “Install this version on the selected device
    and verify startup.” Follow [device selection](mosaico-cli.md#select-a-project-and-device)
