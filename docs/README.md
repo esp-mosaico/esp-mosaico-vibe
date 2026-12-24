@@ -2,6 +2,7 @@
 
 [简体中文](README_CN.md)
 
+- [Deliver an Idea](ideas-release.md)
 - [Device modes: Vibe Mode and ROM Download Mode](device-modes.md)
 - [Project creation and selection](project-init.md)
 - [Reusing Vibe Mode settings](vibe-settings.md)

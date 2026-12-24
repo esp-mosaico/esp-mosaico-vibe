@@ -36,7 +36,7 @@
 | `release.zip` 根 `manifest.json` | 官方兼容打包工具生成的网站和设备下载清单；必须位于 ZIP 根 |
 | `.irisfw` 内 `manifest.json` | 固件版本、芯片、Flash、分区表及写入计划的来源 |
 
-不要手工把这三份清单的字段互相复制，也不要把账号、APP ID、六位安装码或 `release_id` 写入上传包。`website.readme` 必须指向实际页面；正文引用的本地图片按 schema 声明为封面或资源，避免漏包或重复打包。`website.covers` 只放协议允许的静态单帧图；演示视频不进源码 Git 或 ZIP。设备 `presentations` 必须同时有 `zh-CN` 与 `en`，每种语言按 schema 选择 `generate` 或 `prebuilt` 单一模式并提供完整字段；`generate` 模式的名称和字体必填，不能把中文文案标为英文。缺少图标时按 schema 选择生成模式或补资源；成品图标必须通过工具的尺寸、RGBA、非交错和体积检查。当前路径、文件数、大小和设备展示图尺寸限制一律以同包规范与 schema 校验为准。
+不要手工把这三份清单的字段互相复制，也不要把账号、APP ID、六位安装码或 `release_id` 写入上传包。`website.readme` 必须指向实际页面；正文引用的本地图片按 schema 声明为封面或资源，避免漏包或重复打包。`website.covers` 只放协议允许的静态单帧图；演示视频不进源码 Git 或 ZIP。设备 `presentations` 必须同时有 `zh-CN` 与 `en`，每种语言按 schema 选择 `generate` 或 `prebuilt` 单一模式并提供完整字段；`generate` 模式的名称和字体必填，不能把中文文案标为英文。缺少图标时按 schema 选择生成模式或补资源；成品图标必须通过工具的尺寸、RGBA、非交错和体积检查。当前路径、文件数、大小和设备展示图尺寸限制一律以当前 Utils 协议与 schema 校验为准。
 
 ## 仓库、固件和包的离线门禁
 
@@ -45,4 +45,4 @@
 3. **可刷包：**用独立仓库固定的 `ESP-IDF`，显式 `IDF_TARGET=esp32s31` 和本仓库准备的 `ESP_IRIS_PYTHON` 构建 `system-update-bundle`；`idf.py build` 单独通过不代表 `.irisfw` 已生成。分区表应用项须为 `main_app`、`app/ota_0`、无 flags；偏移和实际数据分区按当前合同核对。运行 `inspect-fw`，确认芯片、无签名、编译后分区表、构建出的数据镜像和固件 SHA-256；包不得包含 bootloader、Vibe/recovery、`sysmeta`、凭据或受保护 NVS。
 4. **打包** 构建后、打包前只在本地对照开工记录。Raylib 项目使用含 PyYAML 的 Python，并加 `--engine-root "<本次使用的引擎缓存目录>"`。缺记录或不一致时停止打包，列出差异并恢复锁定版本。禁止查询远端、刷新锁或因上游变化重编。执行 check-vibe 后按入口要求打包。
 
-默认只交付离线包。用户另行要求官网上传时，才核对站点账号与目标 IDEA，区分保存草稿、提交审核和公开状态；动态演示视频通过网页端图库处理，不在离线 ZIP 中伪装成静态封面。原 `idea-merge-review1.1` 的 GitHub 网址登记和 Notion 写入不是本合并流程的默认终点。
+默认只交付离线包。用户另行要求官网上传时，才核对站点账号与目标 IDEA，区分保存草稿、提交审核和公开状态；动态演示视频通过网页端图库处理，不在离线 ZIP 中伪装成静态封面。
