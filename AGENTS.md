@@ -65,6 +65,9 @@ checks; remote recommendations do not override this repository's workflows.
 
 ## Application development
 
+- For board integration, follow [hardware integration](docs/hardware-integration.md).
+  Resolve drivers from the pinned BSP and verify effective project configuration.
+
 - For apps that use Wi-Fi, default to [Vibe Mode configuration](docs/vibe-settings.md).
   Reuse saved credentials through the template adapter. Avoid separate provisioning
   flows unless the product requires one. Keep offline apps independent of Wi-Fi.

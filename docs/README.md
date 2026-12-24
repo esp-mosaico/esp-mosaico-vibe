@@ -2,6 +2,7 @@
 
 [简体中文](README_CN.md)
 
+- [Hardware integration](hardware-integration.md)
 - [Application examples](examples.md) · [Contributing](../CONTRIBUTING.md)
 - [Deliver an Idea](ideas-release.md)
 - [Device modes: Vibe Mode and ROM Download Mode](device-modes.md)

@@ -4,6 +4,9 @@ These rules supplement the [repository rules](../AGENTS.md) for applications in
 `projects/`. Apply them to new or changed application-owned ESP-IDF modules;
 preserve existing public API compatibility and dependency-owned code conventions.
 
+For display, input, power and peripheral changes, follow the
+[hardware integration guide](../docs/hardware-integration.md).
+
 ## Shared device configuration
 
 For networked apps, reuse Vibe Mode Wi-Fi via the template's `app_config_load_wifi()`
