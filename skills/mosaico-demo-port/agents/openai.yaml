@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Demo Port"
+  short_description: "Port a generated demo package onto the ESP-Mosaico GSP framework and run it on an S31 board"
+  default_prompt: "Use $mosaico-demo-port to move this demo package onto the Mosaico GSP framework as its own project, then take it through device build, host tests, the PC simulator and the board."

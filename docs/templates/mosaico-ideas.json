@@ -1,0 +1,47 @@
+{
+  "schema": "mosaico-ideas/project-release/1",
+  "project": {
+    "title": "应用中文名称",
+    "content_type": "software",
+    "category_id": 1,
+    "boards": [],
+    "tags": [
+      "esp-mosaico",
+      "tools"
+    ],
+    "external_links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/owner/my-idea-repo",
+        "platform": "github"
+      }
+    ]
+  },
+  "firmware": "build/my_app-system-update.irisfw",
+  "website": {
+    "readme": "website/README.md",
+    "changelog": "website/CHANGELOG.md",
+    "covers": [
+      "website/covers/cover-hero.png"
+    ]
+  },
+  "device": {
+    "default_locale": "zh-CN",
+    "presentations": {
+      "zh-CN": {
+        "mode": "generate",
+        "name": "应用中文名称",
+        "description": "用一两句话概括核心功能与使用方式（基于真实实现，不超过 512 UTF-8 字节）。",
+        "font": "device/NotoSansSC-Idea.otf",
+        "icon": "device/icon.png"
+      },
+      "en": {
+        "mode": "generate",
+        "name": "App English Name",
+        "description": "Summarize the core features and usage in one or two sentences based on actual behavior.",
+        "font": "device/NotoSansSC-Idea.otf",
+        "icon": "device/icon.png"
+      }
+    }
+  }
+}

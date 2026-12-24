@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Frame Performance"
+  short_description: "Raise an ESP32-S31 GSP app's frame rate and remove stutter with pixel-identical output"
+  default_prompt: "Use $mosaico-frame-perf to measure this Mosaico app's frame pipeline on the board and make it faster without changing its output."
