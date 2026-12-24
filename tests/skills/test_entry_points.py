@@ -95,7 +95,7 @@ def test_upstream_links_match_gitlinks():
         r"https://github.com/esp-mosaico/(esp-mosaico-(?:utils|bsp))/(?:tree|blob)/"
         r"([a-f0-9]{40})(/[^)#\s]*)?"
     )
-    for folder in (ROOT, DOCS):
+    for folder in (DOCS,):
         for page in ("README.md", "README_CN.md"):
             matches = pattern.findall((folder / page).read_text())
             assert {repo for repo, _, _ in matches} == {"esp-mosaico-utils", "esp-mosaico-bsp"}

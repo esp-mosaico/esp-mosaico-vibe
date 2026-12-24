@@ -32,7 +32,7 @@ projects or boards could match, identify the target before any change or write.
    does not prove the application works.
 3. **Tune against a baseline.** Try “Reduce idle current without losing touch wake.”
    Specify responsiveness and display requirements. Compare frame intervals and
-   measured current under matching conditions. See [application examples](examples.md).
+   measured current under matching conditions. See [application examples](README.md#upstream-references).
 4. **Choose the output.** Try “Give me only the test firmware” or “Prepare an
    offline Ideas ZIP and list unresolved credits.” Follow [delivery options](ideas-release.md#choose-the-deliverable).
    A local artifact request stops before an upload.

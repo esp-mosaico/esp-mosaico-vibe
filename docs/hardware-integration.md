@@ -49,7 +49,7 @@ removal before reporting success.
   rotation and byte order. Measure actual frame intervals, including the worst.
 - When diagnosing stripes, compare fixed frequency and DFS, direct PSRAM DMA
   and SRAM staging, full and partial frames, and TE on and off. Change one
-  variable at a time. Keep shared BSP sources intact. See [examples](examples.md).
+  variable at a time. Keep shared BSP sources intact. See [examples](README.md#upstream-references).
 - Before manual light sleep, stop accepting new builds. Finish or cancel the
   current build, commit the final view and check that all invalidations succeeded.
   Wait for presentation and the last DMA completion before releasing buffers or

@@ -62,8 +62,8 @@ GSP 预览编译应用的原生 C 后端，无需先完成固件构建。
 | 来源 | 接入方式 | 维护内容 |
 | --- | --- | --- |
 | 本工作区 | 当前仓库 | 入口、配置、Agent 工作流、消费者集成验证 |
-| [utils](https://github.com/esp-mosaico/esp-mosaico-utils/tree/6dd96954673960832a04c0d0b315a72cff4a69e6) | 固定版本子模块 | CLI、Recovery 固件获取与暂存、公共应用组件、Hello World 模板 |
-| [BSP](https://github.com/esp-mosaico/esp-mosaico-bsp/tree/92216013548b15d39ee760a7fe7cd3d86a55f2f3) | 固定版本子模块 | 产品板级支持和外设示例 |
+| [utils](docs/README_CN.md#上游参考文档) | 固定版本子模块 | CLI、Recovery 固件获取与暂存、公共应用组件、Hello World 模板 |
+| [BSP](docs/README_CN.md#上游参考文档) | 固定版本子模块 | 产品板级支持和外设示例 |
 | [Raylib Lite Engine](https://github.com/espressif2022/raylib-lite-engine) | 固定版本 Registry 组件（见 utils 的 `raylib-toolchain.json`）；Host 工具与示例按需下载 | 游戏运行时、完整参考游戏、Board 适配器和 Host 模拟器 |
 
 游戏优先使用 Raylib Lite Engine，从空白模板或引擎示例创建，先在仿真器中验证
