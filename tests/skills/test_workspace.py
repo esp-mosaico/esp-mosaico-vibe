@@ -117,3 +117,48 @@ def test_generated_icon_uses_utils(tmp_path):
     assert not accepts(source.name)
     Image.new("RGB", (64, 64)).save(source, save_all=True, append_images=[Image.new("RGB", (64, 64), "red")])
     assert not accepts(source.name)
+
+
+def test_local_version_lock_and_custom_projects(tmp_path):
+    def git(path, *args):
+        return subprocess.check_output(["git", "-C", str(path), "-c", "user.name=Test",
+                                        "-c", "user.email=test@example.org", "-c", "commit.gpgSign=false",
+                                        *args], text=True).strip()
+
+    def init(path):
+        path.mkdir(parents=True, exist_ok=True)
+        git(path, "init", "-q")
+        git(path, "add", ".")
+        git(path, "commit", "--allow-empty", "-qm", "fixture")
+        return git(path, "rev-parse", "HEAD")
+
+    idf = tmp_path / "idf"
+    version = init(idf)
+    root = tmp_path / "workspace"
+    root.mkdir()
+    (root / "AGENTS.md").write_text(f"ESP-IDF at exactly `{version}`")
+    (root / "mosaico.py").touch()
+    (root / ".mosaico.json").write_text(json.dumps({"workspace": {"projects_dir": "apps"}}))
+    init(root)
+    for name in ("utils", "bsp"):
+        path = root / "submodule" / f"esp-mosaico-{name}"
+        if name == "utils":
+            tools = path / "mosaico-tools"
+            tools.mkdir(parents=True)
+            (tools / "raylib-toolchain.json").write_text("{}")
+        revision = init(path)
+        git(root, "update-index", "--add", "--cacheinfo", f"160000,{revision},{path.relative_to(root)}")
+    git(root, "commit", "-qm", "pin dependencies")
+    app = root / "apps/demo"
+    expected = init(app)
+    lock = tmp_path / "versions.lock.json"
+    common = ["--workspace", str(root), "--lock-file", str(lock)]
+    record = [sys.executable, "-B", RELEASE / "refresh_references.py", *common]
+    check = [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "check-vibe",
+             "--project", app, "--idf-path", idf, *common]
+    subprocess.run(record, check=True)
+    assert subprocess.run(record, capture_output=True).returncode != 0
+    assert json.loads(subprocess.check_output(check))["commit"] == expected
+    git(idf, "commit", "--allow-empty", "-qm", "drift")
+    bad = subprocess.run(check, capture_output=True, text=True)
+    assert bad.returncode and not json.loads(bad.stdout)["ok"]

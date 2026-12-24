@@ -1499,7 +1499,11 @@ def cmd_check_vibe(args: argparse.Namespace) -> None:
             compare(key, value, lock[key])
         compare("ESP-IDF", git(Path(args.idf_path), "rev-parse", "HEAD"), lock["idf"])
         compare(str(project), git(project, "status", "--porcelain", "--ignore-submodules=none"), "")
-        in_workspace = project.is_relative_to(vibe / "projects")
+        workspace_config = read(vibe / ".mosaico.json")
+        project_dir = (vibe / workspace_config["workspace"]["projects_dir"]).resolve()
+        if not project_dir.is_relative_to(vibe):
+            raise ValueError("Workspace project directory escapes the checkout")
+        in_workspace = project != project_dir and project.is_relative_to(project_dir)
         for key in ("utils", "bsp"):
             rel = "submodule/esp-mosaico-" + key
             if not git(project, "ls-tree", "HEAD", rel) and not (project / rel).exists():
