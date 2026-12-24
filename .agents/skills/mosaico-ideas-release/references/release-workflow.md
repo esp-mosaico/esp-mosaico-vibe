@@ -3,16 +3,39 @@
 Follow the [publication checklist](docs-and-assets-checklist.md) before packaging
 and before uploading, including for an existing ZIP.
 
+## Select the current state
+
+Use the actual account and service state. Do not store cloud status in the repo.
+The public project ID identifies the listing. A six-digit device installation
+code cannot be substituted for it.
+
+| Observed state | Action |
+| --- | --- |
+| Local files only | Validate offline. No account, upload or submission. |
+| Confirmed first listing | Use `--create` for an authorized draft. |
+| Existing unsubmitted draft | Compare current and proposed metadata before `--update PUBLIC_ID`. This replaces **all** draft metadata. |
+| Published listing | Use the owner's Edit page for that project. Preserve unrelated fields. |
+| Under review | Inspect the pending revision. Avoid competing writes. |
+| Returned for changes | Read the feedback, fix only the intended scope and recheck the editable state before resubmission. |
+| Unknown project, account or lost response | Resolve identity and check the website first. Never create a second listing as a fallback. |
+
+For a firmware-only change, compare category, titles, descriptions, covers,
+gallery order, videos, attachments and external links. Verify how web-only
+media will be retained. If existing content cannot be inspected or preserved,
+explain the replacement risk and stop before writing. A patch reminder does
+not turn replacement into a partial update.
+
 ## Select the application and workspace
 
 Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. For offline use, set `MOSAICO_RELEASE_PYTHON` to the absolute path of a prepared interpreter with Utils Ideas and ESP-Iris host requirements. The audit script needs Pillow for source icons. Without an explicit interpreter, packaging uses uv and may need dependency downloads on first use. Use the host's Python launcher and shell quoting.
 
 ```sh
-# Start once from the release skill directory. Skip this step if the task already has a lock.
+# Reproducible source builds only. Finalize release inputs before starting.
+# Run from this skill directory. Skip lock creation for a resumed task.
 # Set LOCK to an absolute, task-specific path beside the repo.
 python scripts/refresh_references.py --workspace "$VIBE" --lock-file "$LOCK"
 # Keep the original ESP-IDF build tree. For a custom build path add --build-dir "$BUILD".
-# After building, verify locally. For Raylib append --engine-root "$RAYLIB_LITE_ENGINE_ROOT".
+# Build the target using its documented workflow before continuing. Then verify locally. For Raylib append --engine-root "$RAYLIB_LITE_ENGINE_ROOT".
 python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"
 # Stop on mismatch. Do not update.
 
@@ -46,6 +69,11 @@ Check `version`, `firmware_entry`, `firmware_sha256`, archive `sha256`, `status:
 For an existing listing, preserve its category if still active. For CLI drafts use `project.external_links` with `label`, `url`, and `platform: "github"`. Use an isolated packaging copy if the application repository still uses a legacy metadata schema. Keep any Git commits and pushes within the user's requested scope.
 
 ## Preview before sending
+
+For a ZIP-only request, skip all source preparation, locking and build steps.
+Set TOOL, VIBE and RELEASE_ZIP to absolute paths and PROJECT to an existing
+clean directory when no source is available. Check the active category before
+any upload. ZIP validity does not guarantee a valid upload category.
 
 Use the intended ZIP and project. For a ZIP-only handoff, run from a clean
 directory without an unrelated author configuration. This preview calls the

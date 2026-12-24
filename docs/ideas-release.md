@@ -2,6 +2,36 @@
 
 [简体中文](ideas-release_CN.md) · [CLI commands](mosaico-cli.md#ideas-file-releases)
 
+## Choose the deliverable
+
+| Request | What to do |
+| --- | --- |
+| Test firmware | Use the app's `system-update-bundle` target where available. Inspect the `.irisfw`, report the hash and stop. Installation is separate. |
+| Existing ZIP | Run `python mosaico.py project validate dist/release.zip --json`. No source rebuild or Git history is needed. |
+| First Ideas ZIP | Gather the app's verified description, resources and device presentations. Firmware alone cannot supply these. Follow the flow below. |
+| Publish source | Check the actual license, third-party notices, history and reproducibility separately. A ZIP request does not authorize pushing source. |
+
+For a reproducible build, finalize the materials and obtain authorization for
+any necessary Git commit first. Record dependency pins outside the app, build,
+verify and package. A generated app has no initial commit. A local ZIP can be
+validated without claiming clean-source provenance.
+
+## Choose the destination
+
+For an authorized upload check the service account and live project status.
+Use an enabled category ID from the target service. Never guess it from a sample.
+
+- Create only for a new listing. For an unsubmitted draft use its public ID,
+  distinct from the six-digit device code. **Updating replaces all metadata.**
+  Compare the current listing, covers, links and gallery before replacement.
+- For a published app use the owner's Edit page. Preserve unchanged content.
+  For a pending update check its status. For returned work read the feedback first.
+- If the target is unclear or the upload response was lost, inspect the site
+  before retrying. Do not create another project. Preview the draft and obtain
+  the requested scope before submission or publication.
+
+## Prepare a new package
+
 1. Record the app revision, workspace pins and test evidence. A functional review
    covers behavior. Packaging consumes an existing build and leaves app code alone.
 2. Start with the [author configuration](templates/mosaico-ideas.json) and adapt the

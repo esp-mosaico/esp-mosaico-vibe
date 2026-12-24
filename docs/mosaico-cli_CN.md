@@ -77,6 +77,11 @@ mosaico.py
 ```sh
 python mosaico.py project package --project projects/my_app --output dist/release.zip
 python mosaico.py project validate dist/release.zip --json
+```
+
+仅在已获上传授权时登录，以下上传命令**二选一**。替换草稿会覆盖全部元数据。
+
+```sh
 python mosaico.py account login
 python mosaico.py project upload dist/release.zip --create --yes --json
 # 使用目标云端项目的公开 ID

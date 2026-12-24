@@ -12,25 +12,26 @@ For a separately installed copy, resolve workspace documents from the selected
 Vibe root (`ESP_MOSAICO_VIBE`). See `docs/standalone-app.md` there for external
 projects. Paths under `references/`, `scripts/` or `assets/` belong to this skill.
 
-Package an existing project without modifying application code, inserting language pages or changing dependencies. For optional standalone delivery records see [automation](references/automation.md).
+## Choose the stopping point
 
-Identify the target project, the exact build to release, and the requested stopping point. Treat offline packaging, saving a draft, submitting for review, and public availability as distinct outcomes. The project build and any device writes follow that project's own instructions and the user's authorization.
+Start with [release preparation](references/release-preparation.md). Identify
+the supplied files, target project and requested outcome. Distinguish local
+firmware, a validated Ideas ZIP and source publication. For an existing ZIP,
+go directly to official validation. For new materials, prepare the missing
+listing inputs before locking a source build.
 
-## Choose the release path
+Use the [release workflow](references/release-workflow.md) for commands and
+state selection. A request to package **and upload** covers both actions when
+the target, account, rights and scope are clear. Always preview before transfer.
+Ask only for unresolved decisions. Do not infer installation, submission for
+review or publication from draft creation.
 
-| Request | Path |
-| --- | --- |
-| Prepare or validate a release | Inspect the firmware and build a locally validated archive. |
-| Create an IDEA or replace an unsubmitted draft | Use the supported Agent API CLI with the confirmed target and release archive. |
-| Update a published IDEA | Use the existing project's **Edit** page with its owner or an authorized editor. Update the requested fields and verify the review state. |
+## Reproducible builds
 
-Use the ID from the existing project page or an authenticated listing. The project's public ID and the device's six-digit IDEA code serve different purposes. Reuse the existing listing for an update.
-
-## Lock once and verify locally
-
-Use the existing Vibe workspace with initialized Utils and BSP. Set VIBE to its absolute path. Run `python scripts/refresh_references.py --workspace "$VIBE" --lock-file "$LOCK"` from this directory before building. Keep the task lock outside the app repository. Resume with the existing lock. This records local versions only.
-
-After building and before packaging run `python "$TOOL" check-vibe --project "$PROJECT" --workspace "$VIBE" --idf-path "$IDF_PATH" --lock-file "$LOCK"` locally with the release tool. It supports workspace projects (`projects/<name>`), standalone repositories with embedded `submodule/esp-mosaico-{utils,bsp}`, and standalone repositories consuming an external locked Vibe workspace (such as Hello Mosaico via `ESP_MOSAICO_VIBE` / `--workspace` and optional `--utils-root` / `--bsp-root` or `MOSAICO_UTILS_ROOT` / `MOSAICO_BSP_ROOT`). For Raylib use PyYAML and pass `--engine-root` pointing to the actual engine cache. Stop on missing evidence, incomplete IDF checkout, or drift and restore the locked inputs. Never fetch, relock or rebuild because upstream moved. Use `audit-repo` without external URL checks for offline delivery.
+For source-backed delivery, finalize the app revision and materials, then
+record the local dependency lock outside the project before building. Reuse
+existing evidence for a frozen build. Report absent provenance. Do not
+recreate the lock just to clear a mismatch. Keep local work offline.
 
 ## Verify the firmware
 

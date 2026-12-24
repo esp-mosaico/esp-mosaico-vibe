@@ -79,6 +79,11 @@ content, firmware and Chinese/English device presentation resources:
 ```sh
 python mosaico.py project package --project projects/my_app --output dist/release.zip
 python mosaico.py project validate dist/release.zip --json
+```
+
+Only for an authorized upload, log in and choose **one** command. Replacing a draft overwrites all metadata.
+
+```sh
 python mosaico.py account login
 python mosaico.py project upload dist/release.zip --create --yes --json
 # Use the target cloud project’s public ID:
