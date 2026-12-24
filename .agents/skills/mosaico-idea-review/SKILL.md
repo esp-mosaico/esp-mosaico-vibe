@@ -8,6 +8,10 @@ description: >
 
 # Review an existing Idea
 
+Resolve the app using the selected workspace's `docs/project-init.md`.
+Record the evidence for each requested stage. Report unavailable hardware
+checks as unverified and keep packaging outside the review.
+
 Start read-only. Record the app revision, target board, workspace dependencies,
 requested checks and behavior that must survive. Report blockers with file paths,
 reproduction steps and expected results. Keep a review request free of edits,

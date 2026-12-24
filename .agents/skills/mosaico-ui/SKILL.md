@@ -19,6 +19,13 @@ For multilingual pages, check `docs/localization.md` in the Vibe workspace.
 
 ## Choose the entry point
 
+For a new device UI, confirm the design and use the [project guide](../../../docs/project-init.md)
+to create it with `python mosaico.py project init <name>`. For GSP use the
+[first native preview](../../../docs/project-init.md#first-native-preview) and
+`python mosaico.py project sim --project <path> --interactive`. Plan for
+[Vibe Mode Wi-Fi](../../../docs/vibe-settings.md) before designing network settings.
+Use fixture data when the device or service is unavailable.
+
 Identify the target page, the user's goal, and any existing design or runtime
 evidence. For an existing UI, inspect its implementation and reproduce the
 relevant state or input sequence when possible. Preserve its project,

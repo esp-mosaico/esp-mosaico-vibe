@@ -35,7 +35,10 @@ To enter existing Vibe Mode from a reachable application, use
    ```
 
    `status` is passive. `list` may start/reuse the selected project Gateway but
-   does not claim/connect a device; create an application first in an empty workspace.
+   does not claim or connect a device. Reuse the selected external project if present.
+   For an existing `.irisfw` check `iris system-update --help` for bundle and
+   project requirements. Do not scaffold an unrelated project for a bundle,
+   status check or recovery request.
    A discovery-only request can end here, labeling cached
    or unverified records as such. Live device claims require the next step.
 4. If another project owns the device, follow [handoff rules](../../../docs/project-gateway_CN.md#跨项目协调).

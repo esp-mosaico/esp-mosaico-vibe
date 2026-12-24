@@ -51,8 +51,10 @@ for a native implementation. Port the remaining paths in small increments.
 
 Use the [parity checklist](references/parity-checklist.md) to compare the source
 and target. Run applicable existing tests. For changed native UI, use the
-workspace simulator before device checks. Follow `docs/simulator-preview.md`
-or the game's documented preview path. Explain any missing simulator coverage.
+workspace simulator before device checks. For GSP use the first native preview
+in `docs/project-init.md` and `python mosaico.py project sim --project <path> --interactive`.
+For games use `docs/game-development.md` and `python mosaico.py game sim --project <path>`.
+Use `docs/simulator-preview.md` only for connection issues. Report coverage gaps.
 
 For authorized device work, follow the selected workspace's `docs/mosaico-cli.md`
 and `docs/project-gateway.md`. Use only `python mosaico.py` for device operations.

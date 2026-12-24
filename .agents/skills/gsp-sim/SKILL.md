@@ -12,9 +12,10 @@ Read the [product preview guide](../../../submodule/esp-mosaico-utils/mosaico-to
 Check exact pinned ESP-GSP and GSPC versions in
 `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json` and
 `submodule/esp-mosaico-utils/mosaico-tools/.gspc_version` (initialize utils first
-if absent). Create an application with `python mosaico.py project init <name>`;
-the template is owned by utils, and there is no pre-created Hello World in this
-workspace.
+if absent). Select the existing project. For a new application or first-time
+setup follow [first native preview](../../../docs/project-init.md#first-native-preview).
+A full device build is optional. For connection issues see
+[preview troubleshooting](../../../docs/simulator-preview.md).
 
 After the first application build/reconfigure resolves the pinned ESP-GSP component:
 

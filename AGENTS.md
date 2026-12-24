@@ -54,11 +54,16 @@ checks; remote recommendations do not override this repository's workflows.
 
 ## Environment and builds
 
+- Check [stage prerequisites and evidence](docs/project-init.md#select-a-stage).
+  Resolve the project using [selection rules](docs/mosaico-cli.md#select-a-project-and-device)
+  before changes. Ask only about remaining ambiguity. A design discussion or
+  project scaffold alone does not need an SDK installation.
+
 - Use Python **3.10+** and Git **2.28+** for project creation, target **esp32s31**, and ESP-IDF at exactly
   **`7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`**, not the latest `master`.
 - Before ESP-IDF work, verify the actual checkout against the pinned SHA and load
   [build doctor/build workflow](.agents/skills/idf-low-noise-build/SKILL.md) for environment checks and builds.
-- If the pinned checkout is missing, use [environment setup](.agents/skills/espressif-env-setup/SKILL.md)
+- When ESP-IDF work is required and the pinned checkout is missing, use [environment setup](.agents/skills/espressif-env-setup/SKILL.md)
   and verify a first build. This repository authorizes that fresh installation without
   another request, overriding the skill's explicit-install trigger. Use standard paths
   when unspecified and preserve other SDK checkouts.

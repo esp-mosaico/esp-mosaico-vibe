@@ -55,6 +55,27 @@ are resolved relative to the calling directory. You can invoke the entry point
 from any nested directory in the workspace, or select a workspace with
 `--workspace PATH`.
 
+## Select a stage
+
+Reuse the selected project and engine. Resolve ambiguous targets before changes.
+Run `python mosaico.py doctor` for host diagnostics when needed. Report the
+first missing prerequisite for the requested stage and what still works offline.
+
+| Goal | Minimum path | Evidence |
+| --- | --- | --- |
+| Agree on design | Reference, mockup or existing design | Approved appearance and interaction, no build claim |
+| Create an app | Python, Git and Utils | New project path, no device required |
+| Test portable logic | Existing host tests and fixtures | Inputs and expected state, including failure paths |
+| Preview GSP | [First native preview](#first-native-preview) below | Native frames and actual callbacks |
+| Preview gameplay | [Game guide](game-development.md#start-with-a-blank-game) | Game simulation and browser input |
+| Build firmware | Pinned IDF, target dependencies and assets | Build result, version and image identity |
+| Verify hardware | [Selected device](mosaico-cli.md#select-a-project-and-device) and authorization | Live identity, real input/output, sleep or display behavior |
+
+Without hardware, use fixtures for sensor, camera and network input. Mark each
+applicable check as passed, failed, unverified or not applicable. Do not claim
+physical touch, power, radio or DMA results from simulation. With an empty
+cache and no network, identify missing tools and continue available checks.
+
 ## First native preview
 
 Activate ESP-IDF at exactly `7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe` for

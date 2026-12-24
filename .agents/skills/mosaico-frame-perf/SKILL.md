@@ -8,6 +8,10 @@ description: >
 
 # Frame Rate & Stutter on ESP-Mosaico (ESP32-S31 GSP)
 
+Use the project selection and verification stages in the workspace's
+`docs/project-init.md`. Confirm GSP Canvas is in use before profiling.
+Without a board, label timings as host-only and defer device measurements.
+
 Optimize any C-rendered GSP Canvas app (draw callback + GSP timer tick) — pets, clocks, games, visualizers — without changing output pixels or dropping features.
 
 ## Ground Rules
