@@ -1,9 +1,9 @@
 ---
 name: mosaico-ui
 description: >
-  Create or change native Mosaico screens, layout, interaction or in-app language
-  switching (界面、天气时钟、增加中英文切换). Includes the device UI of a web port. Excludes browser-only
-  work, game mechanics, read-only review, frame profiling and hardware faults.
+  Design or change native device screens and interactions (界面、天气时钟、设计稿、增加中英文切换).
+  Includes implementing approved references on the device. Excludes web-only work, game
+  mechanics, read-only review, frame profiling and board faults.
 ---
 
 # Mosaico UI

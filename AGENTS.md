@@ -79,14 +79,22 @@ Do not use a historical engine checkout or cached version as the project pin.
 
 Choose the requested outcome, target runtime and stopping point first. Reuse
 the user's project, design and device selections. Compose only the applicable
-rows here. Keep skills independently usable.
+rows here. Keep skills independently usable. Resolve overlap by stage:
+
+- A visual concept starts with UI design. For an existing implementation,
+  select the native preview by runtime. An existing web app to convert starts
+  with source mapping, then uses the target engine for implementation.
+- For stutter identify the engine before profiling. For corruption triggered
+  by DFS or wake, start with power and display configuration. Add hardware
+  integration for driver or wiring issues. A request for live logs alone
+  starts with device operations. Never treat a symptom as write authorization.
 
 | User goal | Primary route | Boundary |
 | --- | --- | --- |
 | New device page, layout, interaction or in-app localization | [mosaico-ui](.agents/skills/mosaico-ui/SKILL.md) | For a language change follow [localization](docs/localization.md). Checking translations alone is review. |
-| Native GSP preview on a PC | [gsp-sim](.agents/skills/gsp-sim/SKILL.md) | Use for GSP UI validation. Stop before device access for preview-only requests. |
+| Native GSP preview on a PC | [gsp-sim](.agents/skills/gsp-sim/SKILL.md) | Requires an existing implementation. A design sketch needs no simulator. |
 | Gameplay, levels, physics, score or Raylib performance | [mosaico-game-development](.agents/skills/mosaico-game-development/SKILL.md) | An animated decoration alone is UI. |
-| Existing web or board app converted to a device app | [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md) | Add the target UI or game route. A reference image alone is design input. |
+| Source mapping for an existing web, desktop or board app | [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md) | Add the target UI or game route. A reference image alone is design input. |
 | GSP Canvas frame time or rendering memory | [mosaico-frame-perf](.agents/skills/mosaico-frame-perf/SKILL.md) | Check the engine first. Diagnose before redesigning. |
 | Camera, NAND, audio, haptics, IMU, expansion slots or board faults | [mosaico-hardware](.agents/skills/mosaico-hardware/SKILL.md) | Check module feasibility first. Add UI, game or power work as needed. Live checks require device ownership. |
 | Battery, DFS artifacts, display sleep or wake failure | [mosaico-power](.agents/skills/mosaico-power/SKILL.md) | Start with the power and display path. Add profiling only for measured rendering problems. |

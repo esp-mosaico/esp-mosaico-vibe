@@ -1,0 +1,4 @@
+interface:
+  display_name: "GSP App Preview"
+  short_description: "Run an existing GSP project on a PC with native callbacks"
+  default_prompt: "Use $gsp-sim to preview the selected GSP app on the PC and report which callbacks ran."

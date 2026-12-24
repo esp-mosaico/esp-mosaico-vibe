@@ -1,10 +1,9 @@
 ---
 name: mosaico-hardware
 description: >
-  Identify and integrate Mosaico board peripherals and expansion modules. Use for
-  camera capture, NAND storage, IMU, buttons, audio, vibration, slot discovery
-  and peripheral faults (拍照、相册、存文件、扩展板、传感器、麦克风、振动).
-  Excludes visual-only mockups, game rules and installation-only requests.
+  Identify board capabilities, select BSP examples and integrate Mosaico peripherals
+  (拍照、相册、NAND 存储、IMU、扩展板、传感器、麦克风、振动). Use for wiring, ownership and driver issues.
+  Excludes live log collection alone, sleep policy and layout-only work.
 ---
 
 # Mosaico hardware integration

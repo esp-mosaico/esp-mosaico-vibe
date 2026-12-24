@@ -1,9 +1,9 @@
 ---
 name: gsp-sim
 description: >
-  Preview and exercise a GSP device app on a PC using the pinned native C backend
-  (模拟器、电脑上预览、先看效果、不烧录调试). Use after selecting the project. Excludes game-engine previews,
-  static design approval and physical-device acceptance.
+  Exercise a selected GSP app on a PC with its native C backend (GSP
+  模拟器、电脑上预览已有工程、不烧录调试). Requires an implementation to run. Excludes concept mockups,
+  game simulation and physical-device acceptance.
 ---
 
 # GSP application preview

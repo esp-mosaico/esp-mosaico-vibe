@@ -1,4 +1,4 @@
 interface:
   display_name: "Mosaico Hardware"
-  short_description: "Map peripherals to pinned BSP drivers, examples and hardware checks"
-  default_prompt: "Use $mosaico-hardware to check which board functions and modules my application needs and how to verify them."
+  short_description: "Check module feasibility, slot conflicts and BSP driver integration"
+  default_prompt: "Use $mosaico-hardware to check feasibility, dependencies and conflicts for my board and modules."

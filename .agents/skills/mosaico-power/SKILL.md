@@ -1,9 +1,9 @@
 ---
 name: mosaico-power
 description: >
-  Analyze Mosaico power use, DFS display corruption, AOD and wake behavior
-  (续航、低功耗、降频花屏、唤醒黑屏). Use for configuration review or device measurements. Excludes
-  ordinary layout and purely cosmetic animation changes.
+  Analyze battery use, DFS-related panel artifacts, AOD, sleep transitions and wake
+  failures (续航、低功耗、降频花屏、唤醒黑屏). Start from configuration. Excludes generic logging,
+  driver selection and ordinary rendering optimization.
 ---
 
 # ESP-Mosaico 功耗配置

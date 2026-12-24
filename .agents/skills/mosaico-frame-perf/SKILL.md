@@ -1,9 +1,9 @@
 ---
 name: mosaico-frame-perf
 description: >
-  Profile GSP Canvas frame time, rendering stalls and memory use on ESP32-S31
-  (掉帧、卡顿、帧率优化). Use with measured rendering issues in an existing GSP project. Excludes
-  Raylib or LVGL profiling, visual redesign and DFS-related panel corruption.
+  Diagnose rendering stalls, frame times and memory use in existing GSP Canvas
+  applications (掉帧、卡顿、帧率优化). Excludes Raylib and LVGL profiling, visual design and panel
+  glitches tied to power transitions.
 ---
 
 # Frame Rate & Stutter on ESP-Mosaico (ESP32-S31 GSP)

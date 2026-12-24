@@ -1,9 +1,9 @@
 ---
 name: mosaico-game-development
 description: >
-  Create, port, preview and debug Mosaico games with Raylib Lite Engine
-  (新建游戏、贪吃蛇、体感滚球、碰撞、关卡、计分). Use for game loops and gameplay performance. Excludes
-  decorative animations and ordinary UI pages.
+  Create, simulate and debug Mosaico gameplay with Raylib Lite Engine
+  (新建游戏、贪吃蛇、体感滚球、碰撞、关卡、计分). Includes Raylib frame pacing. Excludes decorative UI
+  animation and source-platform migration analysis.
 ---
 
 # Mosaico games

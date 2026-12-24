@@ -1,9 +1,9 @@
 ---
 name: mosaico-device-operations
 description: >
-  Diagnose a live Mosaico, inspect logs, install an app or recover a device with
-  mosaico.py (烧录、刷机、下载固件、真机日志、恢复设备). Excludes build-only requests, offline review and PC
-  previews.
+  Inspect live Mosaico state, logs or screenshots and perform requested installation or
+  recovery through mosaico.py (烧录、刷机、下载固件、真机日志、恢复设备). Excludes offline configuration
+  review, implementation and PC previews.
 ---
 
 # Mosaico Device Operations

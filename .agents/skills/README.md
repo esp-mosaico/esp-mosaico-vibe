@@ -12,19 +12,19 @@ Developer-facing guides start at the [documentation index](../../docs/README.md)
 
 | Skill | Purpose |
 |-------|---------|
-| [`mosaico-ui`](mosaico-ui/SKILL.md) | Implement native screens, interactions and in-app language switching, including device targets of web ports. |
+| [`mosaico-ui`](mosaico-ui/SKILL.md) | Design or implement native screens, interactions and in-app language switching. |
 | [`espressif-env-setup`](espressif-env-setup/SKILL.md) | Install a fresh ESP-IDF, ESP-AT, or ESP-ADF environment and verify the first build. |
 | [`idf-low-noise-build`](idf-low-noise-build/SKILL.md) | Run low-noise ESP-IDF builds with complete logs and focused failure diagnostics. |
-| [`mosaico-device-operations`](mosaico-device-operations/SKILL.md) | Diagnose live devices, install/update applications, or recover through mosaico.py with identity and outcome verification. |
-| [`gsp-sim`](gsp-sim/SKILL.md) | Preview GSP apps on PC with the pinned sim_bridge by default. |
-| [`mosaico-hardware`](mosaico-hardware/SKILL.md) | Identify peripherals and module requirements, map to BSP examples and verify input/output. |
+| [`mosaico-device-operations`](mosaico-device-operations/SKILL.md) | Inspect live devices, install or recover with verified ownership. |
+| [`gsp-sim`](gsp-sim/SKILL.md) | Run an existing GSP project on a PC with native callbacks. |
+| [`mosaico-hardware`](mosaico-hardware/SKILL.md) | Check module feasibility, slot conflicts and BSP driver integration. |
 | [`mosaico-power`](mosaico-power/SKILL.md) | Adapt and measure device power: DFS, display transfers, OLED colors/brightness, light sleep and wake behavior. |
-| [`mosaico-game-development`](mosaico-game-development/SKILL.md) | Prefer Raylib Lite Engine for games; validate visuals and gameplay in the simulator before device validation. |
-| [`mosaico-demo-port`](mosaico-demo-port/SKILL.md) | Port an existing demo while preserving behavior and matching workspace integration rules. |
-| [`mosaico-frame-perf`](mosaico-frame-perf/SKILL.md) | Profile GSP Canvas frame time, rendering and memory use with comparable measurements. |
+| [`mosaico-game-development`](mosaico-game-development/SKILL.md) | Build, simulate and profile Raylib Lite gameplay. |
+| [`mosaico-demo-port`](mosaico-demo-port/SKILL.md) | Map existing application behavior to Mosaico and compare parity. |
+| [`mosaico-frame-perf`](mosaico-frame-perf/SKILL.md) | Profile frame time, stalls and memory use in existing GSP Canvas apps. |
 | [`mosaico-idea-icons`](mosaico-idea-icons/SKILL.md) | Design launcher artwork and export editable and raster assets. |
 | [`mosaico-idea-review`](mosaico-idea-review/SKILL.md) | Review an existing application and report functional gaps. Repair only on request. |
-| [`mosaico-ideas-release`](mosaico-ideas-release/SKILL.md) | Validate an existing build, package offline and manage authorized draft submissions. |
+| [`mosaico-ideas-release`](mosaico-ideas-release/SKILL.md) | Prepare and validate an Ideas ZIP or manage an authorized draft. |
 
 ## Independent repositories
 

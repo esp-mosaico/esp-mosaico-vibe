@@ -1,9 +1,9 @@
 ---
 name: mosaico-ideas-release
 description: >
-  Prepare an Ideas listing, assemble or validate a release ZIP and manage authorized
-  drafts and updates (首次发布、打包上架、上传草稿、更新已发布应用). Excludes building a test firmware alone,
-  flashing a device and translating in-app UI.
+  Prepare listing materials, validate an Ideas ZIP or manage authorized drafts and
+  updates (首次发布、打包上架、上传草稿、更新已发布应用). Excludes test firmware alone, hardware installation
+  and translating the running app.
 ---
 
 # Release an ESP-Mosaico IDEA

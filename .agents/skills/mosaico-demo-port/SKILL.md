@@ -1,10 +1,9 @@
 ---
 name: mosaico-demo-port
 description: >
-  Migrate an existing HTML/Canvas prototype, desktop app, LVGL project or other board
-  firmware to a Mosaico device (网页转设备应用、移植、功能还原). Use for source mapping and parity.
-  Excludes new designs from screenshots, consulting a BSP example and dependency-only
-  upgrades.
+  Map an existing HTML/Canvas, desktop, LVGL or other board application to Mosaico
+  (网页转设备应用、移植、功能还原). Use for source analysis, platform mapping and parity. Excludes
+  designs from screenshots alone, BSP example lookup and dependency-only upgrades.
 ---
 
 # Port an existing application
