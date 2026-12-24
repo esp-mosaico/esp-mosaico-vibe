@@ -11,6 +11,26 @@
 | 实际生效的配置 | 生成的 `sdkconfig`、CMake 缓存和构建日志。区分 Kconfig 默认值与模板覆盖值。 |
 | 性能预期 | 在目标工程实测，记录版本、CPU 和总线频率、内存路径、负载及显示模式。案例数据仅供比较。 |
 
+## 按需求查找能力
+
+在 `submodule/esp-mosaico-bsp/examples/` 查看[固定版本的 BSP 示例](README_CN.md#上游参考文档)。
+按实际板卡版本核对示例 README 和驱动声明。复用示例的集成方法，设备操作统一走 `mosaico.py`。
+
+| 用户目标 | 需要确认的硬件 | BSP 示例或接口 |
+| --- | --- | --- |
+| 触屏、AI 或 BOOT 输入 | 板载显示、触摸和按键 | `hmi_demo`、`button_led_test` |
+| 倾斜、翻转、晃动 | 板载 IMU | `imu_gesture` |
+| 麦克风、扬声器、振动 | 板载 Codec 和马达 | `audio_loopback`、`bsp_motor_set_strength` |
+| 保存文件或照片 | 板载 NAND，拍照另需左槽摄像头 | `mosaico_nand_storage`、`camera_photo_app` |
+| 摄像头取景 | 左槽摄像头和兼容的通信路径 | `camera_lcd_preview` |
+| 靠近或移动检测 | 测距用 ToF，人体感应用带 PIR 的交互模块 | `tof_distance`、`interaction_board_demo` |
+| 热成像或点阵灯 | 对应的扩展模块 | `thermal_camera`、`matrix_rgb_led` |
+| 识别未知模块 | 实际插槽、描述符与驱动支持 | `module_slot_scan` |
+| 多设备互动 | 板卡数量、磁吸布局和设备通信 | `magnetic_interaction_demo`、`espnow_chat` |
+
+矩阵灯板不一定带按键。分别核对行列数、灯光和输入输出映射。不要为了识别模块改写 EEPROM。
+缺少设备时记录缺项，用模拟数据验证业务逻辑。相机相册还要覆盖采集失败、空间不足、重试和拔出。
+
 ## 显示与功耗
 
 - CO5300 使用 SPI3 QSPI。局部刷新需要 X 起点和宽度都按 4 像素对齐。例如将左闭右开区间

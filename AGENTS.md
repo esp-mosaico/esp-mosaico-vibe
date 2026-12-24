@@ -81,6 +81,7 @@ rows here. Keep skills independently usable.
 | Gameplay, levels, physics, score or Raylib performance | [mosaico-game-development](.agents/skills/mosaico-game-development/SKILL.md) | An animated decoration alone is UI. |
 | Existing web or board app converted to a device app | [mosaico-demo-port](.agents/skills/mosaico-demo-port/SKILL.md) | Add the target UI or game route. A reference image alone is design input. |
 | GSP Canvas frame time or rendering memory | [mosaico-frame-perf](.agents/skills/mosaico-frame-perf/SKILL.md) | Check the engine first. Diagnose before redesigning. |
+| Camera, NAND, audio, haptics, IMU, expansion slots or board faults | [mosaico-hardware](.agents/skills/mosaico-hardware/SKILL.md) | Check module feasibility first. Add UI, game or power work as needed. Live checks require device ownership. |
 | Battery, DFS artifacts, display sleep or wake failure | [mosaico-power](.agents/skills/mosaico-power/SKILL.md) | Start with the power and display path. Add profiling only for measured rendering problems. |
 | Launcher artwork | [mosaico-idea-icons](.agents/skills/mosaico-idea-icons/SKILL.md) | Export assets without changing a listing unless requested. |
 | Functional acceptance or bilingual checks | [mosaico-idea-review](.agents/skills/mosaico-idea-review/SKILL.md) | Read-only by default. No edits, device writes or packaging. |

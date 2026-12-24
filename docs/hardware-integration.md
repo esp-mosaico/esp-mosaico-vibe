@@ -12,6 +12,31 @@ module slots, target application and required wake sources. Record what you test
 | Which settings actually took effect? | Generated `sdkconfig`, CMake cache and build logs. Kconfig defaults and template overrides can differ. |
 | What performance should I expect? | Measure the target build. Record revision, CPU and bus clock, memory path, workload and display mode. Treat example timings as observations. |
 
+## Find a capability
+
+Check the [pinned BSP examples](README.md#upstream-references) under
+`submodule/esp-mosaico-bsp/examples/`. Read the selected example's README and
+driver declarations for the actual board revision. Reuse integration patterns,
+keeping workspace device operations under `mosaico.py`.
+
+| User goal | Hardware to confirm | BSP example or API |
+| --- | --- | --- |
+| Touchscreen, AI or BOOT input | Onboard display, touch and buttons | `hmi_demo`, `button_led_test` |
+| Tilt, flip or shake | Onboard IMU | `imu_gesture` |
+| Microphone, speaker, vibration | Onboard codec and motor | `audio_loopback`, `bsp_motor_set_strength` |
+| Save files or photos | Onboard NAND, left-slot camera for capture | `mosaico_nand_storage`, `camera_photo_app` |
+| Live camera preview | Left-slot camera and compatible transport | `camera_lcd_preview` |
+| Proximity or motion | ToF for range, Interaction module for PIR | `tof_distance`, `interaction_board_demo` |
+| Thermal image or LED matrix | Corresponding expansion module | `thermal_camera`, `matrix_rgb_led` |
+| Identify an unknown module | Actual slot, descriptor and driver support | `module_slot_scan` |
+| Multi-board interaction | Board count, magnetic arrangement and peer link | `magnetic_interaction_demo`, `espnow_chat` |
+
+A matrix display does not imply a keypad. Confirm rows, columns, LEDs and
+input-to-output mapping separately. Never program EEPROM merely to identify
+a module. With no device, record the missing part and test model behavior with
+fixtures. For a camera album, test capture failure, full storage, save retry and
+removal before reporting success.
+
 ## Display and power
 
 - The CO5300 panel uses SPI3 QSPI. For partial refresh, align both X origin and
