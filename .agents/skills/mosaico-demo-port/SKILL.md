@@ -9,6 +9,10 @@ description: >
 
 # Port an existing application
 
+For a separately installed copy, resolve workspace documents from the selected
+Vibe root (`ESP_MOSAICO_VIBE`). See `docs/standalone-app.md` there for external
+projects. Paths under `references/`, `scripts/` or `assets/` belong to this skill.
+
 Start from a working reference and preserve its observable behavior. Stop at the
 requested deliverable. A port alone does not authorize board writes or publishing.
 

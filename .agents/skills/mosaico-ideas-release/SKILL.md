@@ -8,6 +8,10 @@ description: >
 
 # Release an ESP-Mosaico IDEA
 
+For a separately installed copy, resolve workspace documents from the selected
+Vibe root (`ESP_MOSAICO_VIBE`). See `docs/standalone-app.md` there for external
+projects. Paths under `references/`, `scripts/` or `assets/` belong to this skill.
+
 Package an existing project without modifying application code, inserting language pages or changing dependencies. For optional standalone delivery records see [automation](references/automation.md).
 
 Identify the target project, the exact build to release, and the requested stopping point. Treat offline packaging, saving a draft, submitting for review, and public availability as distinct outcomes. The project build and any device writes follow that project's own instructions and the user's authorization.

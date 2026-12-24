@@ -3,6 +3,7 @@
 [简体中文](README_CN.md)
 
 - [Hardware integration](hardware-integration.md)
+- [Independent applications](standalone-app.md)
 - [Application services](application-services.md)
 - [Application localization](localization.md)
 - [Application examples](examples.md) · [Contributing](../CONTRIBUTING.md)

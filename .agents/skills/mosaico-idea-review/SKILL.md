@@ -8,6 +8,10 @@ description: >
 
 # Review an existing Idea
 
+For a separately installed copy, resolve workspace documents from the selected
+Vibe root (`ESP_MOSAICO_VIBE`). See `docs/standalone-app.md` there for external
+projects. Paths under `references/`, `scripts/` or `assets/` belong to this skill.
+
 Resolve the app using the selected workspace's `docs/project-init.md`.
 Record the evidence for each requested stage. Report unavailable hardware
 checks as unverified and keep packaging outside the review.

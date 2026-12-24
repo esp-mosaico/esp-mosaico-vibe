@@ -95,6 +95,9 @@ For review plus release, hand off the project revision and evidence.
 
 ## Application development
 
+- For an existing [independent app](docs/standalone-app.md), preserve its repository
+  layout and select the workspace and external project explicitly.
+
 - Follow [hardware integration](docs/hardware-integration.md) and use the pinned BSP.
 - For networked apps default to [Vibe Mode configuration](docs/vibe-settings.md).
   Reuse the template adapter and keep offline apps independent of Wi-Fi.

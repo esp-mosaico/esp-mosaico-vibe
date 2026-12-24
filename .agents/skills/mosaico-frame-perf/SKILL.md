@@ -8,6 +8,10 @@ description: >
 
 # Frame Rate & Stutter on ESP-Mosaico (ESP32-S31 GSP)
 
+For a separately installed copy, resolve workspace documents from the selected
+Vibe root (`ESP_MOSAICO_VIBE`). See `docs/standalone-app.md` there for external
+projects. Paths under `references/`, `scripts/` or `assets/` belong to this skill.
+
 Use the project selection and verification stages in the workspace's
 `docs/project-init.md`. Confirm GSP Canvas is in use before profiling.
 Without a board, label timings as host-only and defer device measurements.

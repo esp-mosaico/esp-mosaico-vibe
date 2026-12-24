@@ -28,6 +28,8 @@ Developer-facing guides start at the [documentation index](../../docs/README.md)
 
 ## Independent repositories
 
+For external paths, prerequisites and handoff see [independent applications](../../docs/standalone-app.md).
+
 The workspace reads this directory directly. For apps opened separately, run
 `bash install_skills.sh --dry-run` from the Vibe root, then `bash install_skills.sh`.
 The optional pack includes the five application skills at the end of the table.
