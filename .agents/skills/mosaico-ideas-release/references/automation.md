@@ -60,12 +60,12 @@ python -B scripts/check_peripherals.py --delivery "$D" --baseline "$BASELINE" --
 python -B scripts/delivery.py --delivery "$D" scan
 python -B scripts/delivery.py --delivery "$D" scan --apply
 python -B scripts/report.py --delivery "$D" --build "$PROJECT" --notes "$NOTES"
-python -B scripts/verify_deliverables.py --root "$DELIVERABLES" --slug "$SLUG" --strict
+python -B scripts/verify_deliverables.py --root "$DELIVERABLES" --slug "$SLUG" --workspace "$VIBE" --strict
 ```
 
 - scan 默认只读。清点包括 Git 忽略项，跳过 .git、子模块、链接和嵌套仓库。只对本次 init 的干净仓库执行 --apply。原输入、跟踪文件和硬链接受保护。先核对包内外固件，再将已忽略的 Python 字节码、重复固件和能对应已跟踪 WAV 的生成声音移到 `evidence/recovered/`，保留相对路径和哈希。需要主机缓存、按项目路径刷机或用户要求保留时用 `--record-only` 代替 --apply。未知临时文件、旧测试、疑似重复资源只列清单，不自动删。保留独立构建克隆供后续使用。
 - `NOTES` 是按[报告模板](report-template.md)撰写的项目专有检查结果，写明真实构建来源提交、命令、资源、修复、例外、清理决定和未验证范围。脚本汇总已留证据，交叉核对版本、提交、固件与 ZIP，生成 `review-report.md` 和 `evidence/receipt.json`。核对时的 HEAD 与固件来源提交可能因纯文档更改而不同。报告及记录已有时保留历史，禁止无条件覆盖。
-- `DELIVERABLES` 是 `D` 的父目录，`SLUG` 是单层目录名。严格校验检查 Git、整包和证据哈希。旧版无回执时沿用基础校验，说明范围。发现影响编译或打包的改动应重新生成相应证据，不通过修改校验值消除差异。
+- `DELIVERABLES` 是 `D` 的父目录，`SLUG` 是单层目录名。严格校验用当前 Python 或 MOSAICO_RELEASE_PYTHON 调用工作区 Utils 校验 ZIP，再检查 Git、整包和证据哈希。使用已安装发布依赖的解释器。旧版无回执时沿用基础校验，说明范围。发现影响编译或打包的改动应重新生成相应证据，不通过修改校验值消除差异。
 
 新版报告和严格校验都会复核外设证据及其绑定的输入、锁和提交。严格校验的 `host_pending` 列出未做主机回归的用例。`device: unverified` 只说明本地校验不证明实机表现。旧版收据仍按原范围核验，输出 `legacy_not_assessed`，不得宣称补做过外设检查。
 

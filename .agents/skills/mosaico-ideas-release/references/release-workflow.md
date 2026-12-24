@@ -17,19 +17,9 @@ python3 "$TOOL" audit-repo --workspace "$VIBE" --project "$PROJECT"
 # Note: if `ui_i18n.status` is "chinese_only", prompt the user to consider adding English UI support
 # (the project localization policy + sysmeta/vibe_prefs 'lang') before proceeding as Chinese-only.
 python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
-python3 "$TOOL" categories --server https://mosaico.ai --group software
-python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server https://mosaico.ai
 ```
 
 The helper also accepts `ESP_MOSAICO_VIBE` for the workspace and `MOSAICO_TOOLS_CLI` for the utilities entry point. It checks actual CLI support for Agent API uploads and reports the selected path. When a project's pinned CLI is older, choose a compatible utilities checkout for the release work.
-
-**Verify the authenticated `user_id` before any upload**: `account-status` reads the cached CLI credential (`credential.json`). If `user_id` does not match the intended publishing account, revoke it first and re-authorize in the browser logged into the right account:
-
-```sh
-mosaico.py account logout --server https://mosaico.ai
-mosaico.py account login --server https://mosaico.ai
-# Complete device code entry at https://mosaico.ai/device, then re-run account-status to confirm user_id.
-```
 
 ## Package the tested firmware
 
@@ -50,6 +40,15 @@ Confirm redistribution rights for all included assets before uploading even a dr
 A valid ZIP alone does not establish permission. After an authorized upload, confirm
 the intended project, version, draft state and gallery order. For video, check playback
 in the gallery itself. A Markdown download link does not establish playback.
+
+Only for authorized online work, check the current category and account:
+
+```sh
+python3 "$TOOL" categories --server https://mosaico.ai --group software
+python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server https://mosaico.ai
+```
+
+Confirm the intended account. Stop on mismatch and obtain permission before changing logins.
 
 ```sh
 python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \

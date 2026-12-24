@@ -85,6 +85,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slug", required=True)
     parser.add_argument("--root", type=Path, help="User-selected deliverables root")
+    parser.add_argument("--workspace", type=Path, help="Vibe workspace for official validation")
     parser.add_argument("--strict", action="store_true", help="Require a report receipt and clean Git checkout")
     args = parser.parse_args()
 
@@ -107,6 +108,15 @@ def main():
         raise SystemExit("Missing in " + str(target) + ": " + ", ".join(missing))
 
     try:
+        if args.strict:
+            from ideas_release_tool import VIBE_CLI, offline_project
+            from refresh_references import workspace_root
+            cli = workspace_root(args.workspace) / VIBE_CLI
+            if not cli.is_file():
+                raise ValueError("Initialize the workspace Utils checkout")
+            validated = offline_project({"selected_cli": str(cli)}, repo, package)
+            if validated["status"] != "valid" or validated["sha256"] != digest(package):
+                raise ValueError("Official archive verification failed")
         copied_hash = verify_archive(package, firmware[0])
         peripherals = verify_receipt(target, args.strict)
     except (KeyError, OSError, TypeError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:

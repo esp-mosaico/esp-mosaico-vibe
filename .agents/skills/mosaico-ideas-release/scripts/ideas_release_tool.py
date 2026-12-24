@@ -552,8 +552,9 @@ def cmd_subset_font(args: argparse.Namespace) -> None:
 def offline_project(cli_info, proj, path, bundle=None):
     """Call the selected official archive implementation without allocating CLI run directories."""
     interpreter = release_python()
-    if not interpreter:
+    if not interpreter and bundle:
         die("--in-place requires MOSAICO_RELEASE_PYTHON")
+    interpreter = interpreter or sys.executable
     script = """
 import json, sys
 from pathlib import Path
@@ -616,9 +617,9 @@ def cmd_package(args: argparse.Namespace) -> None:
             offline_project(cli_info, proj, staged_zip, fw_info["bundle"])
         else:
             run_mosaico(cli_info, proj, [
-            "project", "package", "--project", str(proj), "--bundle", fw_info["bundle"],
-            "--output", str(staged_zip), "--json",
-        ])
+                "project", "package", "--project", str(proj), "--bundle", fw_info["bundle"],
+                "--output", str(staged_zip), "--json",
+            ])
         rewrite_zip_firmware_path(staged_zip, fw_entry)
         with zipfile.ZipFile(staged_zip) as archive:
             if hashlib.sha256(archive.read(fw_entry)).hexdigest() != fw_info["sha256"]:
@@ -752,9 +753,12 @@ def check_source_icon(project: Path, name: str, workspace: str | None) -> None:
 import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
-from mosaico_cli.ideas_archive import source_path, read_source, image_check
-source = source_path(Path(sys.argv[2]), sys.argv[3])
-image_check(read_source(source, 10 * 1024 * 1024), sys.argv[3])
+from mosaico_cli import ideas_archive
+if hasattr(ideas_archive, "validate_source_icon"):
+    ideas_archive.validate_source_icon(Path(sys.argv[2]), sys.argv[3])
+else:
+    source = ideas_archive.source_path(Path(sys.argv[2]), sys.argv[3])
+    ideas_archive.image_check(ideas_archive.read_source(source, 10 * 1024 * 1024), sys.argv[3])
 """
     proc = subprocess.run([release_python() or sys.executable, "-I", "-B", "-c", code,
                            str((root / VIBE_CLI).parent / "tools"), str(project), name],
