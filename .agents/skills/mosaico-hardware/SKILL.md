@@ -16,8 +16,7 @@ description: >
    modules. Reuse known board revision, slot and model information. Ask only
    when missing details change the implementation or device operation.
 3. Check bus, pin, power, transport and slot ownership before enabling drivers.
-   For camera capture, check the left slot, USB Serial/JTAG conflicts and frame
-   return path. Use the BSP NAND storage component and never format on failure.
+   Check the selected driver’s transport conflicts and buffer lifetime. Use the BSP NAND storage component and never format on failure.
    A sensor reading does not prove an actuator works.
 4. For implementation, put driver lifetime and cleanup in the board adapter.
    Send bounded events to the app model. Keep slow I/O off the UI thread.

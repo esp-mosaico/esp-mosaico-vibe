@@ -59,17 +59,11 @@ def test_gsp_modes_and_manifests(monkeypatch):
             assert f"`{flag}`" in page.read_text(), (page, flag)
 
 
-def test_bsp_example_navigation():
-    bsp = ROOT / "submodule/esp-mosaico-bsp"
-    if not (bsp / "README.md").is_file():
-        pytest.skip("Initialize the pinned BSP to check examples")
-    api = {"bsp_motor_set_strength", "mosaico_nand_storage"}
+def test_bsp_discovery():
+    index = ROOT / "submodule/esp-mosaico-bsp/README.md"
+    assert index.is_file()
     for page in ("hardware-integration.md", "hardware-integration_CN.md"):
-        table = (DOCS / page).read_text().split("## ")[1]
-        examples = set(re.findall(r"`([a-z0-9_]+)`", table)) - api
-        assert examples
-        for name in examples:
-            assert (bsp / "examples" / name / "README.md").is_file(), (page, name)
+        assert "../submodule/esp-mosaico-bsp/README.md" in (DOCS / page).read_text()
 
 
 def test_agent_metadata_and_external_references():
