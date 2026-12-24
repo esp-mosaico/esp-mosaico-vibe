@@ -107,10 +107,18 @@ Tick order:
 3. Frame cap: the timer now fires every poll_ms, so only step the app once `period_ms` (minus half a poll)
    has passed since the last step — otherwise an unchanging app steps at 100 Hz.
 4. Step the app exactly as the synchronous tick did (clock, consume queued commands/IMU, advance, view).
-5. Validate the view synchronously (`view_valid`), publish whatever the synchronous path published after
-   a successful prepare (e.g. a sleep-ready serial — withdrawn again in collect if the build fails),
-   poll effects.
-6. Copy the view into the adapter, `start()` the build; if start refuses, build and collect inline.
+5. Clear any earlier sleep serial before advancing the model. Validate the view,
+   deliver non-sleep effects and copy the view into the adapter. Keep the serial
+   clear while the build runs. If `start()` refuses, use the same build and collect
+   sequence inline.
+6. After a successful commit or an unchanged frame, merge pending damage.
+   Implement `retry(v)` as a boolean operation. Return true only when all dirty
+   regions have been accepted or none are pending. Retain unsent regions on
+   failure and keep the sleep serial clear. Apply the same rule to synchronous frames.
+7. Publish the frame serial only on success. The power owner must prevent new
+   submissions, verify the current request, wait for presentation and drain LCD
+   DMA before sleeping. Coordinate via the render task rather than reading its
+   private fields across tasks. Cancel sleep on failure, timeout or new input.
 
 Stop order: set `stopping` → delete the timer → remove observers → canvas stop → **flush** (retires the
 timer on the render task) → `finished(timeout)` for a build still running (it uses the stage the caller
@@ -230,8 +238,8 @@ produce: the "saved" toast comes from the write's result, not from the button pr
 - Frame cap with a fast poll timer (see §3.3) — or the app steps at 100 Hz when nothing changes.
 - Accumulated time: step with the real elapsed time since the last *step*, keep the old >250 ms
   resynchronisation behaviour (it cancels a held touch).
-- Anything the sleep/power path reads (e.g. a sleep-ready serial) must keep its old meaning; decide
-  whether it becomes valid at hand-over or at commit, and withdraw it on failure.
+- Test rejection of the last dirty rectangle, a failed build, a delayed final
+  DMA completion and input during sleep preparation. None may permit early sleep.
 - Profiler arrays and stats getters: read and reset only while no build is running.
 - Symbol renames in tests that compile a second copy of the stage (`#define stage_build test_stage_build`)
   must include every new public function, or the link fails with duplicate symbols.

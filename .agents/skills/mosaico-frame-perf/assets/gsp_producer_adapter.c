@@ -39,6 +39,20 @@ static void build_job(void *arg)                         /* producer task */
     v->build_result = (int)app_stage_build(v->stage, &v->building, false);
 }
 
+/* Render task only. Implement retry() in the app to return true only when
+ * every pending dirty region is accepted, including the no-damage case.
+ * Retain rejected regions for retry. Acceptance is not DMA completion. */
+static void queue_frame(app_gsp_app_t *v, const app_view_t *view)
+{
+    app_damage_merge(&v->pending, app_stage_damage(v->stage));
+    if (!retry(v)) {
+        atomic_store(&v->valid_sleep_serial, 0);
+        v->errors++;
+        return;
+    }
+    atomic_store(&v->valid_sleep_serial, view->device.ready_serial);
+}
+
 /* Render task, once the build of v->building has returned. */
 static void collect(app_gsp_app_t *v)
 {
@@ -55,10 +69,7 @@ static void collect(app_gsp_app_t *v)
         return;
     }
     v->frames++;
-    app_damage_merge(&v->pending, app_stage_damage(v->stage));
-    retry(v);                                            /* esp_gsp_canvas_invalidate_dirty per rect */
-    /* Publish sleep-ready only after commit + invalidation succeeded (caller still drains DMA). */
-    atomic_store(&v->valid_sleep_serial, v->building.device.ready_serial);
+    queue_frame(v, &v->building);
 }
 
 static void tick(esp_gsp_handle_t ui, void *ctx)
@@ -106,9 +117,7 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
 
     /* ---- synchronous path, unchanged (host tests and the fallback use it) ---- */
     if (!app_stage_prepare(v->stage, &state, false)) { v->errors++; app_damage_all(&v->pending); publish_effects(v); return; }
-    app_damage_merge(&v->pending, app_stage_damage(v->stage));
-    retry(v);
-    atomic_store(&v->valid_sleep_serial, state.device.ready_serial);
+    queue_frame(v, &state);
     publish_effects(v);
     v->ticks++;
 }
@@ -141,6 +150,7 @@ esp_gsp_err_t app_gsp_app_stop(app_gsp_app_t *v, uint32_t ms)
         if (!v->producer.finished(v->producer.user, ms)) return ESP_GSP_ERR_TIMEOUT;
         v->build_busy = false;
     }
+    atomic_store(&v->valid_sleep_serial, 0);
     /* ... cancel a held touch, mark not live ... */
     return ESP_GSP_OK;
 }
