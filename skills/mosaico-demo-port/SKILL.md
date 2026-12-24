@@ -1,7 +1,7 @@
 ---
 name: mosaico-demo-port
 description: >
-  Port a standalone or web demo package onto ESP-Mosaico (ESP32-S31 / esp-mosaico-vibe 0.2) —
+  Port a standalone or web demo package onto ESP-Mosaico (ESP32-S31 / esp-mosaico-vibe) —
   project layout, IDF build traps, host probes, native 480x480 simulator parity, IMU orientation,
   board-only runtime pitfalls (SRAM/PSRAM, stack, fonts, touch, audio/haptics, NAND, radios), and
   cutting a clean standalone release repo. Use workspace `mosaico-device-operations` for flashing.
@@ -16,7 +16,7 @@ project layout -> device build -> host tests & probes -> PC simulator -> board v
      §1               §2–§3              §4                   §5              §6–§7             §8
 ```
 
-> **Toolchain precedence:** If any command here differs from the target `esp-mosaico-vibe` checkout's `AGENTS.md` or `.agents/skills/mosaico-device-operations`, follow the workspace. Legacy 0.1 flows (`mosaico.py install`, shared `127.0.0.1:8443`, `/v1/*` HTTP APIs, `gsp_hello`, `fetch_gspc.py`) are retired.
+> **Toolchain precedence:** If any command here differs from the target `esp-mosaico-vibe` checkout's `AGENTS.md` or `docs/mosaico-cli.md`, follow the workspace. Legacy 0.1 flows (`mosaico.py install`, shared `127.0.0.1:8443`, `/v1/*` HTTP APIs, `gsp_hello`, `fetch_gspc.py`) are retired.
 
 ## §0 Ground Rules
 
@@ -28,28 +28,23 @@ project layout -> device build -> host tests & probes -> PC simulator -> board v
 - **Sim-first, native 480×480 frames only.** Walk every UI/interaction change through the PC simulator before flashing. Measure pixels and hit rectangles only on the simulator's native 480×480 PNG/RGB565 output — never on a scaled browser-pane screenshot.
 - **Turn "feel" requests into metrics** ("倾斜太慢", "指针不跟手", "容易误触"): define a metric + host probe (§4), tune, and report before/after numbers.
 
-## §1 Project Layout & Integration (`esp-mosaico-utils` 0.2+)
+## §1 Project Layout & Integration
 
-`esp-mosaico-vibe` ships no example apps. Bootstrap from the official template into a scratch workspace or `projects/<name>` and diff against your app:
+Use the workspace's pinned Utils template and integration contract. The CLI version, Vibe Mode firmware version and workspace Git revision are independent. Record the workspace commit and submodule revisions. Read the product contract and toolchain manifests from `submodule/esp-mosaico-utils/mosaico-tools/`.
+
+For a new GSP app, follow `docs/project-init.md` and run from the workspace root:
 
 ```bash
-python3 mosaico.py project init <name>
+git submodule update --init submodule/esp-mosaico-utils
+python3 mosaico.py project init my_app --dry-run
+python3 mosaico.py project init my_app
 ```
 
-- **Build standalone against `ESP_MOSAICO_VIBE` (or inside `projects/<name>`):**
-  - Top `CMakeLists.txt` order:
-    1. Resolve `ESP_MOSAICO_VIBE` (CMake var -> env -> workspace fallback), set `ENV{ESP_MOSAICO_VIBE}`, `MOSAICO_UTILS_ROOT=$ESP_MOSAICO_VIBE/submodule/esp-mosaico-utils`, `MOSAICO_BSP_ROOT=$ESP_MOSAICO_VIBE/submodule/esp-mosaico-bsp`.
-    2. `include(${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/gsp_compiler.cmake)`.
-    3. Add to `EXTRA_COMPONENT_DIRS`: `mosaico-tools/components/esp_mosaico_app_recovery` and `mosaico-tools/components/esp_mosaico_gsp_bundle`. Add `esp_mosaico_gsp_iris` **only** if the app has no mirror of its own (it keeps a 460 KB shadow copied every repaint).
-    4. `include(${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/mosaico_idf_project.cmake)` instead of IDF's `project.cmake` (provides Recovery-contract defaults and BSP boot-splash handoff).
-    5. `project(<name> VERSION x.y.z)`, then `include(${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/system_update.cmake)`.
-  - `main/CMakeLists.txt`: `include(${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/gsp_bundle.cmake)` and `mosaico_gsp_add_ui_bundle(${COMPONENT_LIB} "../ui/main.json")`.
-  - Keep Recovery-contract defaults in `esp_mosaico_app_recovery/sdkconfig.defaults`; put only app-specific lines in `sdkconfig.application.defaults`.
-  - Use `override_path: ${ESP_MOSAICO_VIBE}/submodule/...` in `main/idf_component.yml`. Do **not** commit `dependencies.lock` when it embeds relative `override_path` escapes across machines — pin registry deps with `==` instead (if a standalone repo pins only registry deps, keep `dependencies.lock` tracked and diff it on every update).
-  - Keep `build*/`, `managed_components/`, `.codex-runs/` out of package manifests.
-  - If a shared `vibe` checkout is dirty, build against a `git archive` export of the pinned commit and refresh `dependencies.lock`.
+- Preserve the generated CMake integration, SDK defaults, partition prefix and project dependency paths. Port application code into this scaffold. For games, follow `docs/game-development.md` and use `python3 mosaico.py game create`.
+- For an existing app, confirm migration before editing. Follow `docs/workspace-migration.md` and compare with `mosaico-tools/templates/hello_world/`. Resolve BSP and Utils from one pinned checkout. Before including `mosaico_idf_project.cmake`, set `MOSAICO_ESP_IRIS_ROOT` to `${MOSAICO_UTILS_ROOT}/ESP-Iris` and append `"${MOSAICO_ESP_IRIS_ROOT}/components/esp_iris"` to `EXTRA_COMPONENT_DIRS`.
+- Match the template's ESP-GSP dependency. Preserve lockfiles and review dependency changes. Never patch Utils or managed components to bypass pin conflicts. Reconfigure, rebuild firmware and resources, then verify rendering and input in the simulator before device validation.
 - **ESP-GSP version:** Workspace pins `esp-gsp` (read exact pinned versions from `$MOSAICO_UTILS_ROOT/mosaico-tools/gsp-toolchain.json` and `.gspc_version`). A stale `pc/` build dir caches the old `GSPC_EXECUTABLE` (`incompatible GSPC GMD minor`); reconfigure or pass the matching `gspc` after upgrading.
-- **Multi-screen / magnetic-wall apps:** Take `mosaico_wall_link` (+ `mosaico_wall_layout`, `mosaico_wall_touch`, `mosaico_peer_link`, `mosaico_network`) from **one** `esp-mosaico-bsp` checkout (`ESP_MOSAICO_BSP` resolved before `project()`). Mixing two BSP checkouts triggers duplicate-component errors. Call `wall_sensor_bus_init()` first in `app_main`, include `mosaico_wall_link/cmake/i2c_bus_recovery.cmake` and `native_i2c_recovery.cmake` after `project()`, enable `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, choose a service ID whose low byte is not `'Q'`/`'L'` and register it in `mosaico_wall_link/PROTOCOL.md`, and customize via `wall_link_config_t` hooks rather than patching component sources. Delete `dependencies.lock` after repointing `ESP_MOSAICO_BSP`.
+- **Multi-screen / magnetic-wall apps:** Take `mosaico_wall_link` (+ `mosaico_wall_layout`, `mosaico_wall_touch`, `mosaico_peer_link`, `mosaico_network`) from **one** `esp-mosaico-bsp` checkout (`ESP_MOSAICO_BSP` resolved before `project()`). Mixing two BSP checkouts triggers duplicate-component errors. Call `wall_sensor_bus_init()` first in `app_main`, include `mosaico_wall_link/cmake/i2c_bus_recovery.cmake` and `native_i2c_recovery.cmake` after `project()`, enable `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, choose a service ID whose low byte is not `'Q'`/`'L'` and register it in `mosaico_wall_link/PROTOCOL.md`, and customize via `wall_link_config_t` hooks rather than patching component sources. Review the resolved dependency changes after repointing `ESP_MOSAICO_BSP`.
 
 ## §2 Five Recurring Package Breakages (Check First)
 
@@ -59,7 +54,7 @@ python3 mosaico.py project init <name>
 4. **Host code meets `-Werror`.** Target GCC treats `int32_t`/`uint32_t` as `long` (use `PRIi32`/`PRIu32`, not `%d`/`%u`), and flags `-Werror=misleading-indentation` and `-Werror=format-truncation` (which host Clang accepts). Fix the line; never suppress per component.
 5. **Missing host adapter (`components/<name>/host/` or `pc/`).** Keep board/FreeRTOS/Iris out of portable C UI code; `sim_bridge` links against your host adapter.
 
-Harmless warning: `WARNING: 1/2 app partitions are too small` when apps exceed 1.75 MiB (`factory` = Vibe Mode; apps install to `ota_0` at `0x210000`).
+For partition-size warnings, check the actual image against the generated application slot. The template reserves `vibe_mode` (app/test) and installs normal apps in `main_app` (app/ota_0). Preserve the immutable prefix.
 
 ## §3 Build Environment & Traps
 
@@ -104,7 +99,7 @@ Harmless warning: `WARNING: 1/2 app partitions are too small` when apps exceed 1
 
 ## §5 PC Simulator
 
-- Use the official workspace simulator (see workspace `.agents/skills/gsp-sim`):
+- Use the official workspace simulator (see `docs/simulator-preview.md`):
   ```bash
   python3 mosaico.py project sim --project projects/<name> --interactive
   python3 mosaico.py project sim --project projects/<name> --headless --duration 3
@@ -114,11 +109,11 @@ Harmless warning: `WARNING: 1/2 app partitions are too small` when apps exceed 1
 - **Rebuild the simulator native library after every C edit** (`cmake --build <dir>` or fresh dir); wrappers that only build when missing silently test stale code.
 - **Loopback console (for custom Canvas apps):** Expose `/input`, `/orientation`, `/gesture`, `/imu`, `/state`, and a 480×480 frame endpoint only as additive diagnostics (never in product UI). Keep socket I/O non-blocking so a 460 KB frame send never stalls the bridge thread and cancels active touches. Confirm what was actually grabbed in `/state` before measuring a gesture.
 - **Check for lingering listeners** after stopping a preview (`lsof -nP -iTCP:<port> -sTCP:LISTEN`) and stop only your own process.
-- **Bilingual UI & release demo video:** Release `audit-repo` flags Chinese-only app UIs (wire `sysmeta/vibe_prefs` `lang` and `references/i18n.md` early when targeting bilingual releases). For `mosaico.ai` submissions, reuse this simulator to record a dynamic 16:9 MP4 showcase (see `mosaico-ideas-release/references/demo-video-guide.md`).
+- **Bilingual UI & release demo video:** Release `audit-repo` flags Chinese-only app UIs (wire `sysmeta/vibe_prefs` `lang` and `references/i18n.md` early when targeting bilingual releases). For `mosaico.ai` submissions, reuse this simulator to record a dynamic 16:9 MP4 showcase.
 
-## §6 Installing & Verifying on the Board (0.2 Flow)
+## §6 Installing & Verifying on the Board
 
-Use workspace `.agents/skills/mosaico-device-operations` and `python3 mosaico.py` — **never** run `idf.py flash`, `idf.py app-flash`, or raw `esptool` writes unless explicitly authorized for recovery:
+Follow `docs/mosaico-cli.md` and `docs/project-gateway.md`. Use only `python3 mosaico.py` for device operations, including recovery. Confirm ownership and target identity before connecting. Preserve diagnostic evidence before writes.
 
 | Situation | Command |
 | --- | --- |
@@ -175,7 +170,7 @@ Use workspace `.agents/skills/mosaico-device-operations` and `python3 mosaico.py
 
 ## References
 
-- `references/device-bringup.md` — 0.2 build/install commands, boot-log contract, first-run checklist, ROM detection.
+- `references/device-bringup.md` — build/install commands, boot-log contract, first-run checklist, ROM detection.
 - `references/ui-parity-and-orientation.md` — design-to-native-frame checklist, parity, interaction matrix, IMU orientation.
 - `references/interaction-audit.md` — host mis-tap audit, 480×480 layout rules, board tour notes.
 - `references/web-parity-port.md` — pixel-exact web page porting.

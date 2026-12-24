@@ -1,8 +1,8 @@
 # Persistent storage (Vibe Mode NVS / SPI NAND), photos and hardware JPEG
 
-Distilled from ESP32-S31 ports and the `esp-mosaico-utils` 0.2 product contract (`mosaico_recovery_contract.h`, `product_contract.json`, `esp-mosaico-vibe/docs/vibe-settings.md`). Decoding JPEG *assets* (and the decoder's colour traps) is in the `mosaico-frame-perf` skill, `references/assets-and-rgb565.md`.
+Distilled from ESP32-S31 ports and the `esp-mosaico-utils` product contract (`mosaico_recovery_contract.h`, `product_contract.json`, `esp-mosaico-vibe/docs/vibe-settings.md`).
 
-## Choose the right storage tier (ABI 2 / layout 5)
+## Choose the right storage tier
 
 To keep data alive across **reboots** and **switching to another Idea**, pick the tier that matches ownership and size:
 

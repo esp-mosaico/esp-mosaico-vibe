@@ -1,6 +1,6 @@
-# Device bring-up (mosaico-tools 0.2 workflow)
+# Device bring-up with the pinned workspace
 
-> Always defer to the workspace's `AGENTS.md` and `.agents/skills/mosaico-device-operations/SKILL.md` for live command flags and ownership rules. Gateway API 0.1 (`127.0.0.1:8443`, `/v1/*`, `mosaico.py install`, manual maintenance leases) was removed in 0.2.
+> Follow the workspace AGENTS.md, docs/mosaico-cli.md and docs/project-gateway.md. Check the installed CLI flags with `--help`. Preserve the selected device identity through reconnection.
 
 ## 1. Environment and build
 
@@ -69,7 +69,7 @@ Manual ROM entry is the last resort (only when `recover` asks for it or the boar
 - Power off → hold **BOOT** (left of USB-C) → press **POWER** → release BOOT (black screen is normal).
 - On macOS, detect ROM mode with `ioreg -p IOUSB -w0 -l` (`idVendor 12346` / `0x303a`, `idProduct 32` / `0x0020`, serial = MAC) or pyserial `list_ports.comports()`. `system_profiler SPUSBDataType` can return empty in non-interactive shells.
 - A board in ROM mode vanishes from normal Iris lists; that is expected, not a Gateway fault.
-- If probing with `esptool`, always pass `--after no-reset` so it does not trigger a watchdog reset out of ROM mode.
+- Use only `python3 mosaico.py recover` for provisioning or recovery. Follow the reviewed bundle selection in `docs/mosaico-cli.md`.
 - Treat an unreadable status query as `UNKNOWN`, never "idle" or "disconnected".
 
 ## 5. Essential boot logs and first-run checklist
