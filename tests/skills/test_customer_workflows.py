@@ -64,11 +64,24 @@ def test_hello_listing_offline(tmp_path):
     for path in ("components/mosaico_power/factory_power.c", "components/app_display/README.md"):
         assert (app / path).is_file()
     deps = json.loads((app / "tools/dependency-versions.json").read_bytes())
+    # Hello is an independent consumer. Verify its original framework lock and
+    # the checkout under test separately before exercising today's packaging CLI.
+    framework = deps["framework"]["commit"]
+    assert re.fullmatch(r"[0-9a-f]{40}", framework)
     for name in ("utils", "bsp"):
-        pin = subprocess.check_output(
-            ["git", "rev-parse", f"HEAD:submodule/esp-mosaico-{name}"], cwd=ROOT, text=True
+        path = f"submodule/esp-mosaico-{name}"
+        original, current = subprocess.check_output(
+            ["git", "rev-parse", f"{framework}:{path}", f"HEAD:{path}"],
+            cwd=ROOT, env=env, text=True,
+        ).splitlines()
+        assert deps[name]["commit"] == original, f"Hello {name} differs from its framework"
+        actual = subprocess.check_output(
+            ["git", "-C", path, "--git-dir=.git", "rev-parse", "HEAD"],
+            cwd=ROOT, env=env, text=True,
         ).strip()
-        assert deps[name]["commit"] == pin, f"Review Hello's {name} compatibility"
+        assert actual == current, f"Initialize the pinned {name} checkout"
+        if original != current:
+            print(f"Offline consumer check only: Hello {name} {original}, Vibe {current}")
 
     # Keep CLI run records inside the temporary directory too.
     (tmp_path / ".mosaico.json").write_bytes((ROOT / ".mosaico.json").read_bytes())

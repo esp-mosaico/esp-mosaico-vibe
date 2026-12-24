@@ -23,7 +23,9 @@ unverified. Do not collect secrets, credentials or complete session transcripts.
 ## External application regression
 
 The opt-in Hello Mosaico check reads the Git revision linked from both documentation
-indexes. Supply an existing checkout containing that commit. The test exports
+indexes. Supply an existing checkout containing that commit. The Vibe checkout
+needs the framework commit recorded in Hello's dependency lock in its local history.
+The test exports
 tracked files to a temporary directory. It needs the pinned Utils Ideas and
 ESP-Iris Python dependencies, Pillow, pytest, jsonschema, FreeType and a compatible
 libraqm. It does not clone, fetch, edit the reference app or use a board.
@@ -33,7 +35,10 @@ MOSAICO_HELLO_REPO=/absolute/path/to/mosaico-idea-hello \
   python -B -m pytest -p no:cacheprovider -q tests/skills/test_customer_workflows.py
 ```
 
-The test checks dependency pins, example source paths, actual cover files,
+The test verifies Hello's pins against its own framework revision and the current
+submodule checkouts against Vibe HEAD. Different revisions exercise offline
+packaging compatibility only. Firmware build and driver compatibility require
+a separate source build. The test checks example source paths, actual cover files,
 repository audit, packaging and local draft preview. The pinned app has a
 legacy `project.categories` field. Only the temporary author configuration
 drops it when the pinned schema rejects it. No live category is selected.

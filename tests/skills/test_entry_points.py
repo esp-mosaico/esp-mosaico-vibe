@@ -113,3 +113,30 @@ def test_engine_reading_list_with_local_fixture(tmp_path):
         check(prepared)
     with pytest.raises(ValueError, match="revision"):
         check(dict(prepared, revision="outdated"))
+
+
+def test_documented_product_calls_have_public_declarations():
+    """Look up inline C calls without prescribing which hardware the guides must cover."""
+    files = subprocess.check_output(
+        ["git", "ls-files", "AGENTS.md", "projects/AGENTS.md", "docs/*.md",
+         ".agents/skills/*.md"], cwd=ROOT, text=True
+    ).splitlines()
+    call = re.compile(r"`((?:bsp|mosaico|iris_ota_support)_[a-z0-9_]+)\(")
+    references = {}
+    for name in files:
+        for symbol in call.findall((ROOT / name).read_text(encoding="utf-8")):
+            references.setdefault(symbol, []).append(name)
+
+    components = (
+        ROOT / "submodule/esp-mosaico-bsp/components",
+        TOOLS / "components",
+        TOOLS.parent / "ESP-Iris/components",
+    )
+    declarations = set()
+    for directory in components:
+        for header in directory.glob("*/include/**/*.h"):
+            source = header.read_text(encoding="utf-8", errors="replace")
+            source = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.S)
+            declarations.update(re.findall(r"\b(\w+)\s*\(", source))
+    missing = {symbol: pages for symbol, pages in references.items() if symbol not in declarations}
+    assert not missing, missing
