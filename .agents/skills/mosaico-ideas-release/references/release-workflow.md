@@ -43,7 +43,7 @@ python3 "$TOOL" detect-cli --project "$PROJECT" --workspace "$VIBE"
 python3 "$TOOL" audit-repo --workspace "$VIBE" --project "$PROJECT"
 # Note: if `ui_i18n.status` is "chinese_only", prompt the user to consider adding English UI support
 # (the project localization policy + sysmeta/vibe_prefs 'lang') before proceeding as Chinese-only.
-python3 "$TOOL" inspect-fw --project "$PROJECT" --bundle "$FIRMWARE"
+python3 "$TOOL" inspect-fw --workspace "$VIBE" --project "$PROJECT" --bundle "$FIRMWARE"
 ```
 
 The local check reads `project_description.json` from that build, verifies the

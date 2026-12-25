@@ -118,7 +118,7 @@ def detect_cli(
     workspace_arg: str | None = None,
 ) -> dict:
     candidates: list[Path] = []
-    override = explicit_cli or os.environ.get("MOSAICO_TOOLS_CLI")
+    override = explicit_cli or (None if workspace_arg else os.environ.get("MOSAICO_TOOLS_CLI"))
     if override:
         candidates.append(Path(override).expanduser().resolve())
 
@@ -130,6 +130,12 @@ def detect_cli(
         die(f"Workspace has no .mosaico.json: {workspace}. Use the ESP-Mosaico Vibe checkout.")
 
     proj = project_dir.expanduser().resolve()
+    # Explicit choices and configured defaults must never drift to another checkout.
+    if override or workspace_setting:
+        required = candidates[0]
+        if not cli_supports_agent_api(required):
+            die(f"Selected CLI missing or incompatible: {required}. Initialize Utils or select --cli.")
+
     project_pins = [
         proj / "deps/esp-mosaico-vibe" / VIBE_CLI,
         proj / "deps/esp-mosaico-utils/mosaico-tools/mosaico.py",
@@ -233,6 +239,13 @@ def release_env_command() -> list[str]:
     return cmd
 
 
+def release_command() -> list[str]:
+    cmd = release_env_command()
+    if not release_python():
+        cmd.append("python")
+    return [*cmd, "-I", "-B"]
+
+
 def run_mosaico(cli_info: dict, project_dir: Path, args: list[str]) -> dict:
     workspace = cli_info["workspace"]
     if workspace is None and args[0] == "project":
@@ -307,9 +320,8 @@ def _validate_firmware_with_utils(cli_path: Path, bundle_path: Path) -> None:
         "from mosaico_cli.ideas_firmware import validate_firmware; "
         "validate_firmware(Path(sys.argv[2]).read_bytes())"
     )
-    interpreter = release_python() or sys.executable
     proc = subprocess.run(
-        [interpreter, "-I", "-B", "-c", script, str(tools_dir), str(bundle_path)],
+        [*release_command(), "-c", script, str(tools_dir), str(bundle_path)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
     )
     if proc.returncode != 0:
@@ -322,17 +334,11 @@ def _try_locate_cli(
     explicit_cli: str | None = None,
     workspace_arg: str | None = None,
 ) -> Path | None:
-    if explicit_cli or workspace_arg:
+    if explicit_cli or workspace_arg or os.getenv("MOSAICO_TOOLS_CLI") or os.getenv("ESP_MOSAICO_VIBE"):
         return Path(detect_cli(project_dir, explicit_cli, workspace_arg)["selected_cli"])
     try:
         # Probe silently without exiting when inspect-fw runs completely standalone.
         candidates: list[Path] = []
-        override = os.environ.get("MOSAICO_TOOLS_CLI")
-        if override:
-            candidates.append(Path(override).expanduser().resolve())
-        ws = os.environ.get("ESP_MOSAICO_VIBE")
-        if ws:
-            candidates.append(Path(ws).expanduser().resolve() / VIBE_CLI)
         cur = project_dir.expanduser().resolve()
         for _ in range(4):
             candidates.append(cur / VIBE_CLI)
@@ -540,7 +546,7 @@ def rewrite_zip_firmware_path(zip_path: Path, new_fw_path: str) -> None:
 def check_source_icon(project: Path, name: str, workspace: str | None) -> None:
     _check_source_icon(
         project, name, workspace,
-        release_python_fn=release_python, uv_env_fn=uv_env,
+        release_command_fn=release_command, uv_env_fn=uv_env,
     )
 
 
@@ -607,10 +613,6 @@ def cmd_subset_font(args: argparse.Namespace) -> None:
     if not src_font.is_file():
         die(f"Source font not found: {src_font}")
 
-    interpreter = release_python()
-    uv = None if interpreter else find_uv()
-    py_ver = os.environ.get("MOSAICO_UV_PYTHON", DEFAULT_UV_PYTHON)
-
     # Pre-check that the source font actually covers every character in the
     # presentation text (guards against accidentally subsetting an already
     # pre-subsetted app UI font).
@@ -630,14 +632,11 @@ def cmd_subset_font(args: argparse.Namespace) -> None:
         "miss = sorted({ch for ch in sys.argv[2] if ord(ch) not in cmap}); "
         "print(json.dumps(miss, ensure_ascii=False))"
     )
-    cov_cmd = (
-        [interpreter, "-B", "-c", cov_script, str(src_font), "".join(sorted(required_pres_chars))]
-        if interpreter else
-        [uv, "run", "--no-project", "--python", py_ver, "--with", "fonttools>=4.50,<5",
-         "python", "-c", cov_script, str(src_font), "".join(sorted(required_pres_chars))]
-    )
+    cov_cmd = [*release_command(), "-c", cov_script, str(src_font), "".join(sorted(required_pres_chars))]
     cov_proc = subprocess.run(cov_cmd, env=uv_env(), capture_output=True, text=True)
-    if cov_proc.returncode == 0 and cov_proc.stdout.strip():
+    if cov_proc.returncode:
+        die(f"Font coverage check failed: {cov_proc.stderr.strip()}")
+    if cov_proc.stdout.strip():
         missing = json.loads(cov_proc.stdout.strip().splitlines()[-1])
         if missing:
             die(
@@ -653,12 +652,7 @@ def cmd_subset_font(args: argparse.Namespace) -> None:
         f"--output-file={out_path}",
         "--layout-features=*",
     ]
-    cmd = (
-        [interpreter, "-B", "-m", "fontTools.subset", *subset_args]
-        if interpreter else
-        [uv, "run", "--no-project", "--python", py_ver, "--with", "fonttools>=4.50,<5",
-         "pyftsubset", *subset_args]
-    )
+    cmd = [*release_command(), "-m", "fontTools.subset", *subset_args]
     proc = subprocess.run(cmd, env=uv_env(), capture_output=True, text=True)
     if proc.returncode != 0:
         die(f"pyftsubset failed: {proc.stderr.strip() or proc.stdout.strip()}")
@@ -678,10 +672,6 @@ def cmd_subset_font(args: argparse.Namespace) -> None:
 
 def offline_project(cli_info, proj, path, bundle=None):
     """Call the selected official archive implementation without allocating CLI run directories."""
-    interpreter = release_python()
-    if not interpreter and bundle:
-        die("--in-place requires MOSAICO_RELEASE_PYTHON")
-    interpreter = interpreter or sys.executable
     script = """
 import json, sys
 from pathlib import Path
@@ -694,7 +684,7 @@ else:
     result = dict(status='valid', version=obj.firmware['release'], sha256=obj.archive_sha256, files=len(obj.files))
 print(json.dumps(result))
 """
-    result = subprocess.run([interpreter, "-I", "-B", "-c", script, cli_info["selected_cli"],
+    result = subprocess.run([*release_command(), "-c", script, cli_info["selected_cli"],
                              str(proj), str(path), str(bundle or "")],
                             env=uv_env(), capture_output=True, encoding="utf-8", errors="replace")
     if result.returncode:
@@ -823,8 +813,7 @@ def cmd_audit_repo(args: argparse.Namespace) -> None:
     run_audit_repo(
         args,
         die_fn=die,
-        find_uv_fn=find_uv,
-        release_python_fn=release_python,
+        release_command_fn=release_command,
         uv_env_fn=uv_env,
     )
 

@@ -297,6 +297,7 @@ def test_inspect_fw_rejects_missing_partition_table(tmp_path):
     proc = subprocess.run(
         [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "inspect-fw",
          "--project", tmp_path, "--bundle", bundle, "--workspace", ROOT],
+        env=dict(os.environ, MOSAICO_RELEASE_PYTHON=sys.executable),
         capture_output=True, text=True,
     )
     assert proc.returncode != 0

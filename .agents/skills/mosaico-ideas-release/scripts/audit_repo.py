@@ -15,7 +15,6 @@ from typing import Callable
 from refresh_references import workspace_root
 
 VIBE_CLI = Path("submodule/esp-mosaico-utils/mosaico-tools/mosaico.py")
-DEFAULT_UV_PYTHON = "3.12"
 
 
 def publication_reminders(stage: str, kind: str | None) -> list[str]:
@@ -152,8 +151,8 @@ def cover_errors(project: Path, config: dict) -> list[str]:
     return []
 
 
-def check_source_icon(project, name, workspace, *, release_python_fn, uv_env_fn):
-    _check_source_image(project, name, workspace, release_python_fn=release_python_fn,
+def check_source_icon(project, name, workspace, *, release_command_fn, uv_env_fn):
+    _check_source_image(project, name, workspace, release_command_fn=release_command_fn,
                         uv_env_fn=uv_env_fn, cover=False)
 
 
@@ -162,7 +161,7 @@ def _check_source_image(
     name: str,
     workspace: str | None,
     *,
-    release_python_fn: Callable[[], str | None],
+    release_command_fn: Callable[[], list[str]],
     uv_env_fn: Callable[[], dict[str, str]],
     cover: bool,
 ) -> tuple[int, int]:
@@ -187,7 +186,7 @@ with Image.open(source) as image:
     print(*image.size)
 """
     proc = subprocess.run(
-        [release_python_fn() or sys.executable, "-I", "-B", "-c", code,
+        [*release_command_fn(), "-c", code,
          str((root / VIBE_CLI).parent / "tools"), str(project), name, "cover" if cover else "icon"],
         env=uv_env_fn(), text=True, capture_output=True, timeout=30,
     )
@@ -699,7 +698,7 @@ def _audit_sources(project, files, config, fonts, audio, errors, review):
     return len(images), uncredited
 
 
-def _audit_covers(project, config, workspace, errors, warnings, release_python_fn, uv_env_fn):
+def _audit_covers(project, config, workspace, errors, warnings, release_command_fn, uv_env_fn):
     covers = config.get("website", {}).get("covers", [])
     if not isinstance(covers, list) or len(covers) > 9:
         errors.append("website.covers must be an array of up to nine images.")
@@ -711,7 +710,7 @@ def _audit_covers(project, config, workspace, errors, warnings, release_python_f
             continue
         try:
             width, height = _check_source_image(
-                project, name, workspace, release_python_fn=release_python_fn, uv_env_fn=uv_env_fn,
+                project, name, workspace, release_command_fn=release_command_fn, uv_env_fn=uv_env_fn,
                 cover=True)
         except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
             errors.append(f"website.covers[{index}] {name}: {exc}")
@@ -738,8 +737,7 @@ def _audit_ip_and_licenses(
     review: list[str],
     *,
     die_fn: Callable[[str], None],
-    find_uv_fn: Callable[[], str],
-    release_python_fn: Callable[[], str | None],
+    release_command_fn: Callable[[], list[str]],
     uv_env_fn: Callable[[], dict[str, str]],
 ) -> tuple[list[Path], list[Path]]:
     font_exts = {".ttf", ".otf", ".ttc", ".woff", ".woff2"}
@@ -757,9 +755,6 @@ def _audit_ip_and_licenses(
         re.I,
     )
     if font_files:
-        interpreter = release_python_fn()
-        uv = None if interpreter else find_uv_fn()
-        py_ver = os.environ.get("MOSAICO_UV_PYTHON", DEFAULT_UV_PYTHON)
         inspect_fonts_py = (
             "import json, sys; from fontTools.ttLib import TTFont; out = []\n"
             "for fp in sys.argv[1:]:\n"
@@ -775,12 +770,9 @@ def _audit_ip_and_licenses(
             "print(json.dumps(out, ensure_ascii=False))\n"
         )
         font_env = uv_env_fn()
-        if not interpreter:
-            font_env.setdefault("UV_OFFLINE", "1")
+        font_env.setdefault("UV_OFFLINE", "1")
         fp_proc = subprocess.run(
-            ([interpreter, "-B"] if interpreter else
-             [uv, "run", "--no-project", "--python", py_ver, "--with", "fonttools>=4.50,<5", "python"])
-            + ["-c", inspect_fonts_py, *[str(p) for p in font_files]],
+            [*release_command_fn(), "-c", inspect_fonts_py, *[str(p) for p in font_files]],
             env=font_env, capture_output=True, text=True,
         )
         if fp_proc.returncode != 0 or not fp_proc.stdout.strip():
@@ -871,8 +863,7 @@ def run_audit_repo(
     args,
     *,
     die_fn: Callable[[str], None],
-    find_uv_fn: Callable[[], str],
-    release_python_fn: Callable[[], str | None],
+    release_command_fn: Callable[[], list[str]],
     uv_env_fn: Callable[[], dict[str, str]],
 ) -> None:
     """Audit ESP-IDF repository conventions, pure split bilingual READMEs & covers,
@@ -912,12 +903,12 @@ def run_audit_repo(
                       "Do not assume the project is open source.")
     font_files, audio_files = _audit_ip_and_licenses(
         proj, cfg_data, tracked_or_visible, review,
-        die_fn=die_fn, find_uv_fn=find_uv_fn,
-        release_python_fn=release_python_fn, uv_env_fn=uv_env_fn,
+        die_fn=die_fn,
+        release_command_fn=release_command_fn, uv_env_fn=uv_env_fn,
     )
 
     image_count, uncredited = _audit_sources(proj, tracked_or_visible, cfg_data, font_files, audio_files, errors, review)
-    covers = _audit_covers(proj, cfg_data, args.workspace, errors, warnings, release_python_fn, uv_env_fn)
+    covers = _audit_covers(proj, cfg_data, args.workspace, errors, warnings, release_command_fn, uv_env_fn)
 
     urls_to_check: set[str] = set()
     url_re = re.compile(r"https?://[^\s\)\]>\"'`]+")
@@ -949,7 +940,7 @@ def run_audit_repo(
                 try:
                     check_source_icon(
                         proj, icon_rel, args.workspace,
-                        release_python_fn=release_python_fn, uv_env_fn=uv_env_fn,
+                        release_command_fn=release_command_fn, uv_env_fn=uv_env_fn,
                     )
                 except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
                     errors.append(f"Device source icon for {loc}: {exc}")

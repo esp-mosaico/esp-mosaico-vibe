@@ -100,5 +100,5 @@ For a supported custom preview, compare controls, scripts and runtime behavior
 before considering `trim-preview --engine-root "$ENGINE" --confirmed-equivalent`.
 That operation removes a tracked page and needs explicit authorization. Preserve
 any unique behavior. When reusing a build, reconfigure and verify its version.
-Use package `--in-place` only with a prepared MOSAICO_RELEASE_PYTHON. Repeat
+Use the same prepared interpreter or cached uv environment for `--in-place` and strict verification. Repeat
 all evidence and strict checks, without device writes.

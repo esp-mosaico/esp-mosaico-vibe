@@ -171,3 +171,50 @@ def test_author_template_matches_utils_schema():
     schema = json.loads((tools / "mosaico-ideas.schema.json").read_bytes())
     Draft202012Validator(schema).validate(template)
     assert "category_id" not in template["project"]
+
+
+def test_explicit_release_selection_does_not_fall_back(tmp_path, monkeypatch):
+    (tmp_path / ".mosaico.json").write_text("{}")
+    monkeypatch.setenv("MOSAICO_TOOLS_CLI", str(ROOT / tool.VIBE_CLI))
+    with pytest.raises(SystemExit):
+        tool.detect_cli(tmp_path, workspace_arg=str(tmp_path))
+    with pytest.raises(SystemExit):
+        tool.detect_cli(tmp_path, explicit_cli=str(tmp_path / "missing.py"))
+    monkeypatch.delenv("MOSAICO_RELEASE_PYTHON", raising=False)
+    monkeypatch.setattr(tool, "find_uv", lambda: "uv")
+    cmd = tool.release_command()
+    assert cmd[:2] == ["uv", "run"] and cmd[-3:] == ["python", "-I", "-B"]
+
+
+def test_strict_offline_delivery_with_pinned_validator(tmp_path):
+    import os
+    import runpy
+    import verify_deliverables as verify
+
+    target = tmp_path / "sample"
+    repo = target / "repo"
+    repo.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                    "commit", "-qm", "fixture", "--allow-empty"], cwd=repo, check=True)
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    tools = ROOT / tool.VIBE_CLI.parent
+    _, files, data = runpy.run_path(str(tools / "tests/fixtures/ideas_release.py"))["upload"]()
+    (target / "firmware").mkdir()
+    (target / "firmware/app.irisfw").write_bytes(files["firmware/application.irisfw"])
+    (target / "evidence").mkdir()
+    for name in verify.RECEIPT_FILES:
+        (target / name).write_text("{}")
+    (target / "release.zip").write_bytes(data)
+    evidence = target / "evidence"
+    (evidence / "package.json").write_text(json.dumps(dict(size=len(data), sha256=hashlib.sha256(data).hexdigest())))
+    (evidence / "peripherals.json").write_text(json.dumps(dict(
+        commit=commit, lock_sha256=verify.digest(target / "versions.lock.json"),
+        inputs_sha256=verify.digest(evidence / "inputs.json"), review={"unchanged": "Host fixture only"})))
+    (evidence / "receipt.json").write_text(json.dumps(dict(
+        schema=2, commit=commit, files={n: verify.digest(target / n) for n in verify.RECEIPT_FILES})))
+    result = subprocess.check_output(
+        [sys.executable, SCRIPTS / "verify_deliverables.py", "--strict", "--workspace", ROOT,
+         "--slug", "sample", "--root", tmp_path],
+        env=dict(os.environ, MOSAICO_RELEASE_PYTHON=sys.executable, UV_OFFLINE="1"))
+    assert json.loads(result)["ok"]
