@@ -165,8 +165,10 @@ def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkey
     assert "changed" in capsys.readouterr().err
     assert not sent
     token = invoke("--preview", "--create")["preview_id"]
-    result = invoke("--yes", "--create", "--reviewed-sha256", digest, "--preview-id", token)
+    result = invoke("--yes", "--create", "--reviewed-sha256", digest, "--preview-id", token,
+                    "--ca-file", "/tmp/test-ca.pem")
     assert len(sent) == 1 and result["status"] == "draft"
+    assert "--ca-file" in sent[0] and "/tmp/test-ca.pem" in sent[0]
     assert any("gallery" in r for r in result["reminders"])
 
 

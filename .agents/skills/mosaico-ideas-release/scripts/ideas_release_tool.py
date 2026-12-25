@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import ssl
 import struct
 import subprocess
 import sys
@@ -28,8 +29,8 @@ from pathlib import Path
 from audit_repo import (
     publication_reminders,
     review_document,
-    warn_listing_spec,
     warn_cover_ratios,
+    warn_listing_spec,
     check_source_icon as _check_source_icon,
     cover_errors,
     run_audit_repo,
@@ -247,7 +248,7 @@ def release_command() -> list[str]:
     return [*cmd, "-I", "-B"]
 
 
-def run_mosaico(cli_info: dict, project_dir: Path, args: list[str]) -> dict:
+def run_mosaico(cli_info: dict, project_dir: Path, args: list[str], extra_env: dict[str, str] | None = None) -> dict:
     workspace = cli_info["workspace"]
     if workspace is None and args[0] == "project":
         die("No .mosaico.json found. Pass --workspace pointing to the ESP-Mosaico Vibe checkout.")
@@ -255,10 +256,13 @@ def run_mosaico(cli_info: dict, project_dir: Path, args: list[str]) -> dict:
     if not release_python():
         cmd.append("python")
     cmd.extend([cli_info["selected_cli"], "--workspace", workspace or str(project_dir), *args])
+    env = uv_env()
+    if extra_env:
+        env.update(extra_env)
     proc = subprocess.run(
         cmd,
         cwd=project_dir,
-        env=uv_env(),
+        env=env,
         capture_output=True,
         encoding="utf-8",
     )
@@ -279,6 +283,15 @@ def run_mosaico(cli_info: dict, project_dir: Path, args: list[str]) -> dict:
             "stdout": stdout[-2000:],
             "stderr": proc.stderr.strip()[-2000:],
         }
+        if (
+            parsed is None
+            and release_python() is None
+            and any(k in proc.stderr.lower() for k in ("network", "registry", "offline", "download"))
+        ):
+            err["hint"] = (
+                "Offline or missing cached uv dependencies? Set MOSAICO_RELEASE_PYTHON "
+                "to a prepared Python executable with Utils Ideas and ESP-Iris dependencies."
+            )
         print(json.dumps(err, ensure_ascii=False, indent=2), file=sys.stderr)
         sys.exit(proc.returncode)
     if parsed is None:
@@ -560,8 +573,10 @@ def cmd_categories(args: argparse.Namespace) -> None:
     server = resolve_server(args.server)
     url = f"{server.rstrip('/')}/api/v1/categories?group={args.group}"
     req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    ca_file = getattr(args, "ca_file", None)
+    ssl_ctx = ssl.create_default_context(cafile=ca_file) if ca_file else None
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=15, context=ssl_ctx) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as exc:
         die(f"Failed to fetch categories from {url}: {exc}")
@@ -581,7 +596,10 @@ def cmd_account_status(args: argparse.Namespace) -> None:
     proj = Path(args.project).expanduser().resolve()
     server = resolve_server(args.server)
     cli_info = detect_cli(proj, args.cli, args.workspace)
-    res = run_mosaico(cli_info, proj, ["account", "status", "--server", server, "--json"])
+    cmd = ["account", "status", "--server", server, "--json"]
+    # mosaico.py account status does not accept --ca-file; pass it via SSL_CERT_FILE.
+    extra_env = {"SSL_CERT_FILE": str(Path(args.ca_file).expanduser().resolve())} if getattr(args, "ca_file", None) else None
+    res = run_mosaico(cli_info, proj, cmd, extra_env=extra_env)
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
@@ -879,6 +897,8 @@ def cmd_upload(args: argparse.Namespace) -> None:
     if args.preview_id != preview_id:
         die("Missing or stale --preview-id. Preview the exact ZIP, server, target and release kind again.")
     up_args = ["project", "upload", str(pkg), "--server", server, "--json"]
+    if getattr(args, "ca_file", None):
+        up_args.extend(["--ca-file", args.ca_file])
     if args.create:
         up_args.append("--create")
     else:
@@ -1062,6 +1082,7 @@ def main() -> None:
     p_cat = sub.add_parser("categories", help="Fetch live enabled categories from server")
     p_cat.add_argument("--server", default=None, help="HTTPS origin (default: env or https://mosaico.ai)")
     p_cat.add_argument("--group", default="software", choices=["software", "hardware"])
+    p_cat.add_argument("--ca-file", help="Configured server CA trust PEM for a test/private origin")
     p_cat.set_defaults(func=cmd_categories)
 
     p_fw = sub.add_parser("inspect-fw", help="Inspect .irisfw bundle and compiled partition table")
@@ -1073,6 +1094,7 @@ def main() -> None:
     p_auth = sub.add_parser("account-status", help="Check CLI auth status against server")
     p_auth.add_argument("--project", default=".")
     p_auth.add_argument("--server", default=None, help="HTTPS origin (default: env or https://mosaico.ai)")
+    p_auth.add_argument("--ca-file", help="Configured server CA trust PEM for a test/private origin")
     p_auth.add_argument("--cli", help="Explicit mosaico.py path override")
     p_auth.set_defaults(func=cmd_account_status)
 
@@ -1119,6 +1141,7 @@ def main() -> None:
         command.add_argument("--release-kind", choices=("new", "major", "patch"),
                              help="Tailor reminders to a first listing, major change or minor update")
     p_up.add_argument("--server", default=None, help="HTTPS origin (default: env or https://mosaico.ai)")
+    p_up.add_argument("--ca-file", help="Configured server CA trust PEM for a test/private origin")
     p_up.add_argument("--cli", help="Explicit mosaico.py path override")
     p_up.add_argument("--allow-default-fw-name", action="store_true", help=argparse.SUPPRESS)
     p_up.set_defaults(func=cmd_upload)

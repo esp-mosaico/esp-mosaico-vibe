@@ -93,10 +93,10 @@ records, not a conclusion about the license. Do not infer clearance from an empt
 
 ## Create or replace an unsubmitted draft
 
-Only for authorized online work, check the current category and account:
+Only for authorized online work, check the current category and account (set `CONTENT_TYPE` to `software` or `hardware` to match `project.content_type`; append `--ca-file /path/to/ca.pem` for test or private origins):
 
 ```sh
-python3 "$TOOL" categories --server https://mosaico.ai --group software
+python3 "$TOOL" categories --server https://mosaico.ai --group "$CONTENT_TYPE"
 python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server https://mosaico.ai
 ```
 
