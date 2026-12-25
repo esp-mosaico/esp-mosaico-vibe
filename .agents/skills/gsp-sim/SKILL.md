@@ -8,6 +8,10 @@ description: >
 
 # GSP application preview
 
+Before running workspace commands, check the selected root and `docs/project-init.md`.
+Prepare only missing pinned dependencies for the requested stage, preserve local
+edits, and resume the original task. Offline, report gaps and use verified local inputs.
+
 Resolve the workspace from the current Vibe root or `ESP_MOSAICO_VIBE`.
 Select an implemented GSP application. Follow `docs/project-init.md` for
 first preview and the pinned `submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md`

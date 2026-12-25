@@ -8,6 +8,10 @@ description: >
 
 # Mosaico games
 
+Before running workspace commands, check the selected root and `docs/project-init.md`.
+Prepare only missing pinned dependencies for the requested stage, preserve local
+edits, and resume the original task. Offline, report gaps and use verified local inputs.
+
 Resolve the Vibe root from the workspace or `ESP_MOSAICO_VIBE`.
 Use `docs/game-development.md` or `docs/game-development_CN.md` there.
 Locate Engine references with `python mosaico.py game prepare --json`.

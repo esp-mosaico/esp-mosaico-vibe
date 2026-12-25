@@ -8,6 +8,10 @@ description: >
 
 # Mosaico UI
 
+Before running workspace commands, check the selected root and `docs/project-init.md`.
+Prepare only missing pinned dependencies for the requested stage, preserve local
+edits, and resume the original task. Offline, report gaps and use verified local inputs.
+
 Resolve workspace paths from the selected Vibe checkout or `ESP_MOSAICO_VIBE`.
 Read bundled references and scripts relative to this skill. Keep an external
 application’s path separate and pass it explicitly when using the Vibe CLI.

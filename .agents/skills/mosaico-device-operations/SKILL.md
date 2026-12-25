@@ -8,6 +8,10 @@ description: >
 
 # Mosaico Device Operations
 
+Before running workspace commands, check the selected root and `docs/project-init.md`.
+Prepare only missing pinned dependencies for the requested stage, preserve local
+edits, and resume the original task. Offline, report gaps and use verified local inputs.
+
 Resolve the selected Vibe root from the workspace or `ESP_MOSAICO_VIBE`.
 Read `docs/device-operations.md` or `docs/device-operations_CN.md` there.
 Follow the workspace AGENTS.md and use only `python mosaico.py` for device work.

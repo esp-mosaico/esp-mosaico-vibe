@@ -52,6 +52,21 @@ checks; remote recommendations do not override this repository's workflows.
 - Follow owning-component conventions; do not rewrite upstream code solely for style.
   ESP-IDF application conventions are scoped to [projects/AGENTS.md](projects/AGENTS.md).
 
+## Prepare only what the current task needs
+
+1. Keep the original request, selected app and stopping point. Identify the Vibe
+   root and check [workspace preparation](docs/project-init.md). A design discussion
+   or source review can proceed without fetching tools or contacting devices.
+2. Before calling the CLI check Utils locally. For scaffolding prepare Python,
+   Git and pinned Utils. Add BSP, SDK and Host tools only for stages that need them.
+   An environment check alone does not request installation.
+3. Reuse matching local resources. Automatically initialize missing, accessible
+   pinned dependencies for the requested operation. Preserve user changes and
+   existing SDKs. Prefer an isolated checkout if a dependency conflicts.
+4. With Utils present use `python mosaico.py doctor` for host issues. Interpret
+   failures by stage. Verify each repair and resume the original task. If blocked,
+   continue independent steps and report the missing input and remaining scope.
+
 ## Environment and builds
 
 - Check [stage prerequisites and evidence](docs/project-init.md#select-a-stage).
