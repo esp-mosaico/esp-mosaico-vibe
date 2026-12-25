@@ -514,24 +514,24 @@ def _audit_components_and_versions(proj: Path, errors: list[str], warnings: list
     versions: dict[str, str] = {}
     cmake_text = cmake_root.read_text(errors="replace") if cmake_root.is_file() else ""
     if cmake_text:
-        m = re.search(r"project\s*\([^)]*\bVERSION\s+([0-9A-Za-z._+-]+)", cmake_text)
-        if m:
+        cmake_uncommented = re.sub(r"#[^\n]*", "", cmake_text)
+        m = re.search(r"project\s*\([^)]*\bVERSION\s+([0-9A-Za-z._+-]+)", cmake_uncommented)
+        if m and "$" not in m.group(1):
             versions["CMakeLists.txt"] = m.group(1)
-        m = re.search(r'set\s*\(\s*PROJECT_VER\s+"([^"]+)"', cmake_text)
-        if not m:
-            m = re.search(r"set\s*\(\s*PROJECT_VER\s+([^\s\)]+)", cmake_text)
-        if m:
+        m = re.search(r'set\s*\(\s*PROJECT_VER\s+"?([^"\s\)]+)"?\s*\)', cmake_uncommented)
+        if m and "$" not in m.group(1):
             versions["PROJECT_VER"] = m.group(1)
-    sdk_def = proj / "sdkconfig.defaults"
-    if sdk_def.is_file():
-        m = re.search(r'^CONFIG_APP_PROJECT_VER="([^"]+)"', sdk_def.read_text(errors="replace"), re.M)
-        if m:
-            versions["sdkconfig.defaults"] = m.group(1)
+    for sdk_name in ("sdkconfig.defaults", "sdkconfig.application.defaults"):
+        sdk_def = proj / sdk_name
+        if sdk_def.is_file():
+            m = re.search(r'^CONFIG_APP_PROJECT_VER="([^"]+)"', sdk_def.read_text(errors="replace"), re.M)
+            if m:
+                versions[sdk_name] = m.group(1)
     version_txt = proj / "version.txt"
     if version_txt.is_file():
         for line in version_txt.read_text(encoding="utf-8", errors="replace").splitlines():
             value = line.strip()
-            if value:
+            if value and not value.startswith("#"):
                 versions["version.txt"] = value
                 break
     desc = proj / "build" / "project_description.json"
@@ -542,7 +542,8 @@ def _audit_components_and_versions(proj: Path, errors: list[str], warnings: list
             project_version = None
         if isinstance(project_version, str) and project_version and project_version not in versions.values():
             versions["project_description.json"] = project_version
-    if len(set(v for k, v in versions.items() if k in {"CMakeLists.txt", "sdkconfig.defaults"})) > 1:
+    explicit_ver_keys = {"CMakeLists.txt", "sdkconfig.defaults", "sdkconfig.application.defaults"}
+    if len(set(v for k, v in versions.items() if k in explicit_ver_keys)) > 1:
         errors.append(f"Version mismatch across project files: {versions}")
 
     return component_summary, versions
@@ -562,18 +563,20 @@ def read_irisfw_release(bundle: Path | bytes) -> str | None:
 
 def collect_firmware_release(proj: Path, cfg_data: dict, versions: dict[str, str]) -> None:
     """Add a built .irisfw release string to versions when a local bundle is readable."""
+    base = proj.expanduser().resolve()
     candidates: list[Path] = []
     firmware = cfg_data.get("firmware") if isinstance(cfg_data, dict) else None
     if isinstance(firmware, str) and firmware:
-        candidates.append(proj / firmware)
-    build_dir = proj / "build"
+        fw_path = Path(firmware).expanduser()
+        candidates.append((fw_path if fw_path.is_absolute() else base / fw_path).resolve())
+    build_dir = base / "build"
     if build_dir.is_dir():
-        candidates.extend(sorted(build_dir.glob("*.irisfw")))
+        candidates.extend(
+            p.resolve()
+            for p in sorted(build_dir.glob("*.irisfw"), key=lambda item: item.stat().st_mtime, reverse=True)
+        )
     seen: set[Path] = set()
-    for path in candidates:
-        resolved = path.expanduser()
-        if not resolved.is_absolute():
-            resolved = (proj / resolved).resolve()
+    for resolved in candidates:
         if resolved in seen or not resolved.is_file():
             continue
         seen.add(resolved)
@@ -820,8 +823,8 @@ def warn_version_prefix(versions: str | dict, warnings: list[str]) -> None:
             "Firmware/project version starts with a leading v ("
             + ", ".join(flagged)
             + "). mosaico.ai prepends v when displaying firmware versions, which produces vv.... "
-            "Use a bare version such as 2.6.0-s31-unified-rc1 or 1.0.0 in PROJECT_VER, "
-            "version.txt, cmake_project_ver and the .irisfw release field."
+            "Use a bare version such as 2.6.0-s31-unified-rc1 or 1.0.0 in CMakeLists.txt "
+            "(project(... VERSION ...) / PROJECT_VER), version.txt and the .irisfw release field."
         )
 
 
@@ -860,13 +863,19 @@ def warn_card_summary(readme_name: str, project_cfg: dict, readme_text: str, war
             )
         return
     excerpt = _strip_optional_h1(readme_text or "")[:_CARD_EXCERPT_CHARS]
-    if excerpt and _MD_TABLE_SEP_RE.search(excerpt):
-        warnings.append(
-            f"{readme_name}: a Markdown table appears in the opening {_CARD_EXCERPT_CHARS} characters. "
-            "When project.summary is omitted, mosaico.ai auto-excerpts this text onto the listing card "
-            "and will include raw table pipes. Add a longer plain-text lead paragraph before any table, "
-            "or set project.summary when the CLI schema supports it."
-        )
+    if excerpt:
+        fallback_issues = []
+        if _MD_TABLE_SEP_RE.search(excerpt):
+            fallback_issues.append("raw table pipes")
+        if _MD_FENCE_RE.search(excerpt):
+            fallback_issues.append("code fences")
+        if fallback_issues:
+            warnings.append(
+                f"{readme_name}: {', '.join(fallback_issues)} appear in the opening {_CARD_EXCERPT_CHARS} characters. "
+                "When project.summary is omitted, mosaico.ai auto-excerpts this text onto the listing card "
+                "and will expose raw Markdown syntax. Add a longer plain-text lead paragraph before any table "
+                "or code block, or set a plain-text project.summary when supported by the workspace schema."
+            )
 
 
 def warn_source_sharing(name: str, project_cfg: dict, website_cfg: dict, text: str, warnings: list[str]) -> None:

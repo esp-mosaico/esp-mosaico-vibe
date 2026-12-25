@@ -9,7 +9,12 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from audit_repo import warn_card_summary, warn_version_prefix
+from audit_repo import (
+    _audit_components_and_versions,
+    collect_firmware_release,
+    warn_card_summary,
+    warn_version_prefix,
+)
 from ideas_release_tool import publication_check
 
 
@@ -58,6 +63,53 @@ class VersionPrefixWarnings(unittest.TestCase):
         warnings: list[str] = []
         warn_version_prefix("V1.0.0", warnings)
         self.assertEqual(len(warnings), 1)
+        self.assertNotIn("cmake_project_ver", warnings[0])
+
+    def test_cmake_comments_vars_and_relative_irisfw_paths(self):
+        import os
+
+        with tempfile.TemporaryDirectory() as folder:
+            proj = Path(folder) / "app"
+            (proj / "build").mkdir(parents=True)
+            (proj / "CMakeLists.txt").write_text(
+                "# set(PROJECT_VER \"v0.0.1\")\n"
+                "set(PROJECT_VER \"${DYNAMIC_VER}\")\n"
+                "project(demo VERSION 1.2.0)\n",
+                encoding="utf-8",
+            )
+            (proj / "sdkconfig.application.defaults").write_text(
+                'CONFIG_APP_PROJECT_VER="1.2.0"\n',
+                encoding="utf-8",
+            )
+            (proj / "version.txt").write_text("# release tag\n1.2.0\n", encoding="utf-8")
+            old_fw = proj / "build" / "a_old.irisfw"
+            new_fw = proj / "build" / "z_new.irisfw"
+            old_fw.write_bytes(_irisfw_bytes("0.9.0"))
+            new_fw.write_bytes(_irisfw_bytes("v1.2.0"))
+            os.utime(old_fw, (1_700_000_000, 1_700_000_000))
+            os.utime(new_fw, (1_700_000_100, 1_700_000_100))
+
+            errors: list[str] = []
+            warnings: list[str] = []
+            _, versions = _audit_components_and_versions(proj, errors, warnings)
+            self.assertEqual(errors, [])
+            self.assertEqual(versions["CMakeLists.txt"], "1.2.0")
+            self.assertEqual(versions["sdkconfig.application.defaults"], "1.2.0")
+            self.assertEqual(versions["version.txt"], "1.2.0")
+            self.assertNotIn("PROJECT_VER", versions)
+
+            cwd = Path.cwd()
+            try:
+                os.chdir(folder)
+                rel_versions: dict[str, str] = {}
+                collect_firmware_release(Path("app"), {"firmware": "build/z_new.irisfw"}, rel_versions)
+                self.assertEqual(rel_versions.get(".irisfw release"), "v1.2.0")
+
+                auto_versions: dict[str, str] = {}
+                collect_firmware_release(Path("app"), {}, auto_versions)
+                self.assertEqual(auto_versions.get(".irisfw release"), "v1.2.0")
+            finally:
+                os.chdir(cwd)
 
 
 class CardSummaryWarnings(unittest.TestCase):
@@ -65,6 +117,7 @@ class CardSummaryWarnings(unittest.TestCase):
         warnings: list[str] = []
         readme = (
             "# Character cards\n\n"
+            "![Hero](cover.png)\n\n"
             "Try these looks.\n\n"
             "| Role | Look | Try |\n"
             "| --- | --- | --- |\n"
@@ -74,6 +127,11 @@ class CardSummaryWarnings(unittest.TestCase):
         self.assertEqual(len(warnings), 1)
         self.assertIn("table", warnings[0].lower())
         self.assertIn("website/README.md", warnings[0])
+
+        fence_warnings: list[str] = []
+        warn_card_summary("website/README.md", {}, "# Demo\n\n```sh\nidf.py build\n```\n", fence_warnings)
+        self.assertEqual(len(fence_warnings), 1)
+        self.assertIn("code fences", fence_warnings[0])
 
     def test_markdown_inside_summary_warns(self):
         warnings: list[str] = []

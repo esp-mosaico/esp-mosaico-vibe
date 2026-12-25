@@ -148,7 +148,7 @@ the specified content type on the target service.
 
 - The public web editor also provides a dedicated **GitHub project link** field. Use that field when editing a published software listing.
 - Add camera, Ethernet, or battery boards only when appropriate for the app. Keep license statements in the project's license and listing documentation. The current schema uses `category_id` in place of the legacy `categories` field.
-- If the author schema later accepts `project.summary`, keep that value as plain text for listing cards. Until then, rely on the opening prose of `website/README.md`.
+- When the workspace's `mosaico-ideas.schema.json` supports `project.summary`, set a concise plain-text summary (`<= 500` characters) for listing cards; when `project.summary` is omitted or on older schemas, rely on the opening plain-text prose of `website/README.md`.
 - Declare each local image referenced in the README under `website.covers` or `website.resources`. Validate through the same compatible CLI that will package it. Release schema and file limits in the selected workspace at `submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/README.md`
 
 To derive a device font for the current presentation text, run `subset-font` with the licensed source font and destination file.
