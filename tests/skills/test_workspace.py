@@ -369,6 +369,48 @@ def test_audit_repo_ignores_submodules(tmp_path):
     assert out["markdown_files_checked"] == 2
 
 
+def test_audit_repo_recognizes_extensionless_font_license(tmp_path):
+    import shutil
+
+    proj = tmp_path / "app"
+    font_dir = proj / "components/app_hello/ui/fonts"
+    font_dir.mkdir(parents=True)
+    comp = proj / "components/app_hello"
+    (comp / "CMakeLists.txt").write_text("idf_component_register()\n", encoding="utf-8")
+    (comp / "idf_component.yml").write_text("version: 0.1.0\n", encoding="utf-8")
+    (comp / "README.md").write_text("# app_hello\n", encoding="utf-8")
+    (proj / "README.md").write_text(
+        "| Supported Targets | ESP32-S31 |\n| --- | --- |\n\n* [中文版](./README_CN.md)\n\n# Demo App\n",
+        encoding="utf-8",
+    )
+    (proj / "README_CN.md").write_text(
+        "| 支持的芯片 | ESP32-S31 |\n| --- | --- |\n\n* [English Version](./README.md)\n\n# 示例应用\n",
+        encoding="utf-8",
+    )
+    (proj / "LICENSE").write_text("Apache License 2.0\n", encoding="utf-8")
+    template_fonts = (
+        ROOT / "submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/components/app_hello/ui/fonts"
+    )
+    shutil.copy2(template_fonts / "DejaVuSans.ttf", font_dir / "DejaVuSans.ttf")
+    shutil.copy2(template_fonts / "LICENSE", font_dir / "LICENSE")
+    subprocess.run(["git", "-C", str(proj), "init", "-q"], check=True)
+
+    def review():
+        result = subprocess.check_output(
+            [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "audit-repo",
+             "--project", proj, "--workspace", ROOT],
+            env=dict(os.environ, MOSAICO_RELEASE_PYTHON=sys.executable), text=True)
+        return json.loads(result)["review"]
+
+    (font_dir / "LICENSE.png").write_bytes(b"not a license")
+    assert not any("no OFL/font license" in msg or "appears truncated" in msg for msg in review())
+    (font_dir / "OFL.txt").write_text("SIL Open Font License")
+    assert any("OFL.txt appears truncated" in msg for msg in review())
+    (font_dir / "LICENSE").unlink()
+    (font_dir / "OFL.txt").unlink()
+    assert any("no OFL/font license" in msg for msg in review())
+
+
 def test_preflight_requirement_without_packaging():
     script = (
         "import sys; sys.modules['packaging'] = None; "

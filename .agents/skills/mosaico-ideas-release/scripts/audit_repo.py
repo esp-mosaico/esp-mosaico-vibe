@@ -801,19 +801,34 @@ def _audit_ip_and_licenses(
                     f"Font {rel_f} retains Reserved Font Name '{fam}'; if subsetted/modified, rename family or use Noto Sans CJK SC."
                 )
 
-        ofl_files = [
+        font_dirs = {path.parent for path in font_files}
+        licenses = [
             p for p in tracked_or_visible
-            if p.is_file() and re.search(r"(ofl|license).*\.(txt|md)$", p.name, re.I)
-            and any(k in str(p).lower() for k in ("font", "ofl"))
+            if not p.is_symlink() and p.is_file() and p.suffix.lower() in ("", ".txt", ".md")
+            and re.search(r"(?:^|[._ -])(ofl|license)(?:[._ -]|$)", p.name, re.I)
+            and (p.parent in font_dirs or "font" in str(p.relative_to(proj)).lower()
+                 or "ofl" in p.name.lower())
         ]
-        if not ofl_files:
+        if not licenses:
             review.append("Bundled font files found, but no OFL/font license text file found in repository.")
-        for lf in ofl_files:
-            ltxt = lf.read_text(encoding="utf-8", errors="replace")
-            if "SIL OPEN FONT LICENSE" not in ltxt.upper() or len(ltxt) < 2000:
+        for path in licenses:
+            data = path.read_bytes()
+            text = " ".join(data.decode("utf-8", errors="replace").upper().split())
+            grant = "PERMISSION IS HEREBY GRANTED" in text
+            disclaimer = "WITHOUT WARRANTY" in text and "LIABILITY" in text
+            if "SIL OPEN FONT LICENSE" in text or "ofl" in path.name.lower():
+                recognized = (len(data) >= 2000 and "SIL OPEN FONT LICENSE" in text
+                              and "TERMINATION" in text and "DISCLAIMER" in text)
+            else:
+                recognized = len(data) >= 500 and (
+                    ("BITSTREAM" in text and grant and disclaimer)
+                    or ("MIT LICENSE" in text and grant and disclaimer)
+                    or ("APACHE LICENSE" in text and "END OF TERMS AND CONDITIONS" in text)
+                )
+            if not recognized:
                 review.append(
-                    f"Font license file {lf.relative_to(proj)} appears truncated ({len(ltxt)} bytes); "
-                    "Verify the complete applicable license and any required notices."
+                    f"Font license file {path.relative_to(proj)} appears truncated or unrecognized "
+                    f"({len(data)} bytes). Verify the complete license and required notices."
                 )
 
     copyleft_re = re.compile(r"SPDX-License-Identifier:\s*(GPL|AGPL)|CC-BY-NC|CC-BY-ND", re.I)
