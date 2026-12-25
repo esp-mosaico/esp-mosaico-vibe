@@ -25,7 +25,9 @@ PACK = {"mosaico-demo-port", "mosaico-frame-perf", "mosaico-idea-review", "mosai
 def test_catalog_and_routes():
     index = (SKILLS / "README.md").read_text()
     rules = (ROOT / "AGENTS.md").read_text()
-    assert (ROOT / "CLAUDE.md").read_text() == rules
+    entry = ROOT / "CLAUDE.md"
+    assert not entry.is_symlink() and entry.read_text().strip() == "@AGENTS.md"
+    assert rules.strip()
     entries = subprocess.check_output(
         ["git", "ls-files", ".agents/skills/*/SKILL.md"], cwd=ROOT, text=True
     ).splitlines()
