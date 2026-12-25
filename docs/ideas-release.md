@@ -75,23 +75,34 @@ gallery order and video playback. Obtain separate approval for submission and pu
 ## Sources of truth
 
 After initializing [pinned Utils](README.md#upstream-references), use the
-[author schema](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json`)
-and [ZIP manifest schema](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json`).
+[author schema](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json`),
+[ZIP manifest schema](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json`),
+and Utils' minimal CLI upload skill (`submodule/esp-mosaico-utils/mosaico-tools/skills/mosaico-ideas-upload/`).
 The firmware carries its own manifest. Regenerate from inputs when validation fails.
 
-Use the [application skills](../.agents/skills/README.md) for optional independent
+This workspace's `mosaico-ideas-release` skill is the single entry for higher-level
+listing conventions (standardized compatibility/Vibe Mode version, peripherals and
+required configuration sections, image size/dimension recommendations, single-language
+Chinese/English 16:9 demo MP4s, and non-GitHub source sharing). See the
+[application skills](../.agents/skills/README.md) for optional independent
 repository delivery records. Use an absolute workspace path with external projects.
 
 ## Before sending any draft
 
 Use the [publication checklist](../.agents/skills/mosaico-ideas-release/references/docs-and-assets-checklist.md)
 even for direct CLI uploads. Replace all `{{…}}` fields and remove unused examples.
-Credit the original work and actual changes. Document the source, permission
-and credit for code, fonts, images and audio. Never assume an open-source license.
-Keep evidence private and confirm redistribution of embedded assets before upload.
+Follow the standardized sections in [templates/website-README.template.md](templates/website-README.template.md)
+(Vibe Mode dev/tested version, peripherals/hardware, required configuration, return path,
+credits and source availability). Source sharing never requires GitHub login: link any
+public Git host via `project.external_links` (`github` / `oshwhub` / `makerworld` / `other`),
+attach a clean source ZIP (`≤ 20 MiB`) under `website.attachments`, or explicitly mark the
+listing as firmware-only. Never assume an open-source license. Keep evidence private and
+confirm redistribution of embedded assets before upload.
 
-Keep 480×480 captures intact. Prefer 16:9 covers (1280×720 or 1920×1080) with
-scene extensions or captions. Other ratios are accepted. Review screenshots and
-metadata for private data. For a new listing or major update, consider a demo
-video in the gallery after the static cover. Verify playback in the saved draft.
-For smaller updates, review changed assets and reuse accurate material.
+Keep 480×480 captures intact. Hard validator limits and recommended media specs
+(including `16:9` covers `≤ 2 MiB`, `64×64` RGBA PNG icons `≤ 64 KiB`, and single-language
+Chinese/English `16:9` demo MP4s in the web gallery after the static cover) live in the
+[publication checklist](../.agents/skills/mosaico-ideas-release/references/docs-and-assets-checklist.md)
+and [demo video guide](../.agents/skills/mosaico-ideas-release/references/demo-video-guide.md).
+Review screenshots and metadata for private data, verify playback in the saved draft,
+and for smaller updates reuse accurate material.

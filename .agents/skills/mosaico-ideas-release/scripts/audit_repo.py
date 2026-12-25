@@ -728,6 +728,37 @@ def warn_listing_spec(name: str, text: str, warnings: list[str]) -> None:
             warnings.append(f"{name}: {advice}")
 
 
+_SOURCE_STATUS_RE = re.compile(
+    r"源码暂未公开|仅分发固件|暂不开源|未开源|不公开源码|闭源|"
+    r"source(?:\s+code)?\s+(?:is\s+)?(?:not\s+(?:yet\s+)?published|closed)|firmware[- ]only|"
+    r"github\.com|gitee\.com|gitlab\.com|gitcode\.com|oshwhub\.com|makerworld\.com",
+    re.I,
+)
+
+
+def warn_source_sharing(name: str, project_cfg: dict, website_cfg: dict, text: str, warnings: list[str]) -> None:
+    """Gently remind authors (non-blocking) to clarify source availability without forcing GitHub."""
+    links = project_cfg.get("external_links") if isinstance(project_cfg, dict) else None
+    attachments = website_cfg.get("attachments") if isinstance(website_cfg, dict) else None
+    has_repo_link = isinstance(links, list) and any(
+        isinstance(item, dict) and item.get("platform") in ("github", "oshwhub", "makerworld", "other")
+        and isinstance(item.get("url"), str) and item["url"].startswith(("http://", "https://"))
+        for item in links
+    )
+    has_source_zip = isinstance(attachments, list) and any(
+        isinstance(item, (str, dict))
+        and ("source" in (item if isinstance(item, str) else str(item.get("path", ""))).lower()
+             or "src" in (item if isinstance(item, str) else str(item.get("path", ""))).lower())
+        for item in attachments
+    )
+    if not has_repo_link and not has_source_zip and not _SOURCE_STATUS_RE.search(text):
+        warnings.append(
+            f"{name}: Clarify source availability (no GitHub login required): add a public repo link in "
+            "project.external_links (github/oshwhub/makerworld/other), attach a clean source ZIP (<= 20 MiB) "
+            "under website.attachments, or state firmware-only / source not yet published."
+        )
+
+
 def _audit_covers(project, config, workspace, errors, warnings, release_command_fn, uv_env_fn):
     covers = config.get("website", {}).get("covers", [])
     if not isinstance(covers, list) or len(covers) > 9:
@@ -946,9 +977,14 @@ def run_audit_repo(
             cfg_data[section] = {}
     web_readme_path = _audit_bilingual_docs(proj, cfg_data, errors, warnings)
     if web_readme_path is not None and web_readme_path.is_file():
-        warn_listing_spec(
-            str(web_readme_path.relative_to(proj)),
-            web_readme_path.read_text(encoding="utf-8", errors="replace"),
+        web_readme_txt = web_readme_path.read_text(encoding="utf-8", errors="replace")
+        web_readme_rel = str(web_readme_path.relative_to(proj))
+        warn_listing_spec(web_readme_rel, web_readme_txt, warnings)
+        warn_source_sharing(
+            web_readme_rel,
+            cfg_data.get("project", {}),
+            cfg_data.get("website", {}),
+            web_readme_txt,
             warnings,
         )
     ui_i18n = _audit_ui_i18n(proj, warnings)

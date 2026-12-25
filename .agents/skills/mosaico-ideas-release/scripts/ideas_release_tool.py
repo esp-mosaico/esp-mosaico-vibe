@@ -31,6 +31,7 @@ from audit_repo import (
     review_document,
     warn_cover_ratios,
     warn_listing_spec,
+    warn_source_sharing,
     check_source_icon as _check_source_icon,
     cover_errors,
     run_audit_repo,
@@ -726,6 +727,7 @@ def publication_check(package: Path, project: Path, stage: str, kind: str | None
                 review_document(name, text, errors, review)
                 if field == "readme":
                     warn_listing_spec(name, text, warnings)
+                    warn_source_sharing(name, manifest.get("project", {}), website, text, warnings)
         for item in website.get("covers", []):
             name = item["path"]
             raw_cover = archive.read(name)

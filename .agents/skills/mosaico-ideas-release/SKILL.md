@@ -12,10 +12,13 @@ For a separately installed copy, resolve workspace documents from the selected
 Vibe root (`ESP_MOSAICO_VIBE`). See `docs/standalone-app.md` there for external
 projects. Paths under `references/`, `scripts/` or `assets/` belong to this skill.
 
-Use the Vibe workspace CLI as the package and draft authority. The helper in
-this directory adds audits, preparation and preview around that CLI. Follow
-one workflow for each artifact. Reuse a validated official ZIP without renaming
-or repackaging. Upstream component examples are outside this workspace workflow.
+Use the Vibe workspace CLI as the package and draft authority. Pinned Utils
+(`mosaico-tools/skills/mosaico-ideas-upload`) owns the minimal protocol,
+schema, CLI and hard file limits; this skill is the single workspace entry for
+listing standards, audits, demo-video guidance, source-sharing guidance and
+pre-upload previews. Follow one workflow for each artifact. Reuse a validated
+official ZIP without renaming or repackaging. Upstream component examples are
+outside this workspace workflow.
 
 ## Choose the stopping point
 
@@ -56,6 +59,7 @@ are available. Every public listing should clearly declare:
 2. **Peripherals & hardware** (onboard peripherals, required/optional expansion modules, external accessories, and fallback when absent).
 3. **Required configuration** (network/offline, external services/API keys/costs, in-app/hardware settings, USB-OTG takeover exit, and verified return path to Vibe Mode).
 4. **Image specs & bilingual demo video** (exact ZIP/image size and pixel limits; for new or major releases, recommend single-language 16:9 demo MP4s in Chinese and/or English uploaded via the web gallery, never mixed-caption frames or videos inside the ZIP).
+5. **Source sharing without requiring GitHub login** (offer all 4 equal paths: any public Git host link via `project.external_links`, a clean `≤ 20 MiB` source ZIP in `website.attachments`, repository preparation for the user's chosen host, or an explicit firmware-only declaration — never force GitHub or create accounts).
 
 Keep public repository conventions separate from the platform ZIP contract.
 Use `--check-urls` only for authorized online checks. A Chinese-only application

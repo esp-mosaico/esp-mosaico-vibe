@@ -97,6 +97,19 @@ Reopen preview and play it. A download link alone does not show inline playback.
 Confirm the final credits, privacy and claims before requesting submission.
 Treat submission and public availability as separate outcomes.
 
+## Source sharing (no GitHub login required)
+
+`mosaico.ai` sign-in is independent of where source code lives. When preparing
+a release, offer the path that matches the author's preference rather than
+assuming GitHub:
+
+| Situation | Recommended path |
+| --- | --- |
+| Already hosted on GitHub, Gitee, GitLab, GitCode, OSHWHUB, MakerWorld or self-hosted Git | Add the public HTTPS URL in `project.external_links` (`platform`: `github`, `oshwhub`, `makerworld`, or `other` for Gitee/GitLab/GitCode/self-hosted Git) and cite it with the license in `website/README.md`. |
+| No Git host or prefers not to use Git | Package a **clean source snapshot** as `website/attachments/<slug>-v<version>-source.zip` (`≤ 20 MiB` per attachment). Exclude `build/`, `managed_components/`, `.gateway/`, credentials, private keys and local absolute paths; keep `LICENSE`, `NOTICE.md` and `README*.md`, and record the archive SHA-256 in `website/README.md`. |
+| Wants a public repo but has no account yet | Prepare a sanitized, license-checked repository locally and ask the author to upload it to whichever host they prefer, then paste the URL back. Never register accounts or push to unapproved remotes. |
+| Closed-source / firmware-only | Allowed. Do not invent an open-source license; state in `website/README.md` that source is not currently published (firmware only) and still satisfy third-party font/component/media notices. |
+
 ## Public repository only
 
 Check bilingual READMEs, SPDX and component manifests, source links, dependency

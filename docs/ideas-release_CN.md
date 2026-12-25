@@ -60,22 +60,28 @@ python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py uploa
 
 ## 规范来源
 
-协议由[固定版本的 Utils](README_CN.md#上游参考文档)维护。初始化 Utils 后使用
-[作者配置 Schema](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json`）
-和 [ZIP 清单 Schema](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json`）。
+协议硬约束由[固定版本的 Utils](README_CN.md#上游参考文档)维护：
+[作者配置 Schema](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json`）、
+[ZIP 清单 Schema](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json`），
+以及最小 CLI 上传技能（`submodule/esp-mosaico-utils/mosaico-tools/skills/mosaico-ideas-upload/`）。
 固件另有自己的清单。校验失败时修正输入后重新生成。
 
+本仓库的 `mosaico-ideas-release` 是发布内容规范的唯一入口（统一兼容版本/Vibe Mode 版本、
+外设与所需配置章节、图片尺寸/体积建议、中英文单语 16:9 演示视频及非 GitHub 源码发布引导）。
 需要独立仓库交付记录时，参阅[技能索引](../.agents/skills/README.md)。在外部工程中使用工作区绝对路径。
 
 ## 上传草稿前
 
 直接使用 CLI 上传时也要核对[发布清单](../.agents/skills/mosaico-ideas-release/references/docs-and-assets-checklist.md)。
-替换所有 `{{…}}` 标记，删除不适用的示例。说明原作与实际改动，按文件或明确的分组记录
-代码、图片、字体和音频的作者、来源、许可及署名。不要默认开源。授权凭证留在本地，
-上传草稿前确认固件内嵌资源也能分发。仅持有 ZIP 时，无法核实的项目需向提供方确认。
+替换所有 `{{…}}` 标记，删除不适用的示例，并按[网站介绍模板](templates/website-README.template.md)
+写明 Vibe Mode 开发与实测版本、硬件与外设需求、所需配置、返回方式、署名及源码获取方式。
+源码发布**不依赖 GitHub 登录**：可通过 `project.external_links` 填写任意公开仓库链接
+（`github` / `oshwhub` / `makerworld` / `other`），或在 `website.attachments` 附带干净源码压缩包（`≤ 20 MiB`），
+或明确标注“源码暂未公开 / 仅分发固件”。不要默认开源，授权凭证留在本地，
+上传草稿前确认固件内嵌资源也能分发。
 
-保留 480×480 原始画面。封面和轮播图推荐 16:9（1280×720 或 1920×1080），
-可延展背景或在两侧排版，避免拉伸和裁掉关键控件。其他比例仍可打包，正文插图按内容排版。
-检查图片、视频和元数据是否泄露配网信息、密钥、二维码、定位或个人照片。
-首次发布或功能大改时可在图库首张静态封面后添加视频，保存后重开草稿确认能播放。
+保留 480×480 原始画面。图片与包体积硬限及推荐值（含 16:9 封面推荐 `≤ 2 MiB`、`64×64` RGBA 图标 `≤ 64 KiB`）
+以及中英文单语 16:9 演示 MP4 规范统一见[发布清单](../.agents/skills/mosaico-ideas-release/references/docs-and-assets-checklist.md)
+和[演示视频指南](../.agents/skills/mosaico-ideas-release/references/demo-video-guide.md)。
+检查图片、视频和元数据是否泄露配网信息、密钥、二维码、定位或个人照片；保存草稿后确认图库顺序与视频播放，
 小版本更新优先复用仍准确的素材，重点检查变更项。

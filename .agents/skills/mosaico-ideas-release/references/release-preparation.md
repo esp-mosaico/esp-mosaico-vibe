@@ -30,7 +30,12 @@ Establish the requested output before running a build or contacting a service.
    artwork or prepare candidates from real captures. Resolve unclear rights and
    privacy questions before transfer. Confirm the active category on the intended
    server for upload. Offline, flag missing online checks instead of guessing an ID.
-5. Return the material inventory, proposed changes, open decisions, package path
+5. Choose a **source-sharing path** without assuming GitHub login:
+   `project.external_links` (GitHub / OSHWHUB / MakerWorld / `other` for
+   Gitee/GitLab/self-hosted Git), a clean `≤ 20 MiB` source ZIP in
+   `website.attachments`, a prepared local repo for the user to host, or an
+   explicit firmware-only statement in `website/README.md`.
+6. Return the material inventory, proposed changes, open decisions, package path
    and evidence available. Preserve existing metadata on updates.
 
 ## Select the verification level

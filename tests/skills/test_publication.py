@@ -216,6 +216,34 @@ def test_listing_spec_and_cover_size_warnings():
     assert not any("16:9 video" in r for r in audit_repo.publication_reminders("audit", "patch"))
 
 
+def test_source_sharing_warning_and_utils_template_schema():
+    from jsonschema import Draft202012Validator
+
+    src_warn = []
+    audit_repo.warn_source_sharing("website/README.md", {}, {}, "# App\nJust an app.", src_warn)
+    assert len(src_warn) == 1 and "external_links" in src_warn[0] and "website.attachments" in src_warn[0]
+
+    for proj_cfg, web_cfg, text in (
+        ({"external_links": [{"label": "Gitee", "url": "https://gitee.com/u/r", "platform": "other"}]}, {}, "Intro"),
+        ({}, {"attachments": ["website/attachments/app-v1.0.0-source.zip"]}, "Intro"),
+        ({}, {}, "源码暂未公开 / 仅分发固件"),
+    ):
+        quiet = []
+        audit_repo.warn_source_sharing("website/README.md", proj_cfg, web_cfg, text, quiet)
+        assert quiet == [], (proj_cfg, web_cfg, text, quiet)
+
+    tools = ROOT / "submodule/esp-mosaico-utils/mosaico-tools"
+    schema = json.loads((tools / "mosaico-ideas.schema.json").read_bytes())
+    utils_tmpl = json.loads((tools / "skills/mosaico-ideas-upload/assets/mosaico-ideas.json").read_bytes())
+    assert "category_id" not in utils_tmpl["project"]
+    assert utils_tmpl["website"]["readme"] == "website/README.md"
+    # Fill intentionally blank author placeholders and verify full schema compliance.
+    utils_tmpl["project"]["title"] = "Example"
+    utils_tmpl["device"]["presentations"]["zh-CN"]["name"] = "示例"
+    utils_tmpl["device"]["presentations"]["en"]["name"] = "Example"
+    Draft202012Validator(schema).validate(utils_tmpl)
+
+
 def test_explicit_release_selection_does_not_fall_back(tmp_path, monkeypatch):
     (tmp_path / ".mosaico.json").write_text("{}")
     monkeypatch.setenv("MOSAICO_TOOLS_CLI", str(ROOT / tool.VIBE_CLI))
