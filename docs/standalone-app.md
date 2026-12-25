@@ -48,6 +48,11 @@ SDK, drivers or all workspace skills. Preview with `bash install_skills.sh --dry
 at the Vibe root. Install only when requested and restart the client. Use
 `--check` before updating. Back up edited or unrecorded copies before replacement.
 
+List skills with `bash install_skills.sh --list`. For UI and power alone,
+run `bash install_skills.sh --skill mosaico-ui --skill mosaico-power`.
+Repeat the same selectors and copy mode for checks and updates. These are
+user-level installs. Set `ESP_MOSAICO_VIBE` to the selected checkout.
+
 When a skill is unavailable, open the Vibe workspace or use its
 [hardware](hardware-integration.md), [preview](project-init.md#first-native-preview)
 and [device](mosaico-cli.md) guides. Interpret workspace-relative paths from the

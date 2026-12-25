@@ -58,7 +58,7 @@ wake touches and AI presses through release. See [USB conditions](sleep-peripher
 
 ## Hello Mosaico application
 
-Paths here are relative to the separate [Hello Mosaico repository](../../../../docs/README.md#upstream-references).
+Paths here are relative to the separate Hello Mosaico repository (`docs/README.md#upstream-references`).
 Compare `components/mosaico_power/factory_power.c` with `components/app_display/`.
 The app uses a 40 MHz lower bound, project maximum and manual sleep. The sleep
 clock keeps panel Idle/AOD during updates and MCU sleep, updating the sparse

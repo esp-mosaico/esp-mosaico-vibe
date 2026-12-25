@@ -5,6 +5,10 @@ description: Run low-noise ESP-IDF builds while preserving complete logs and ext
 
 # IDF Low-Noise Build
 
+Resolve workspace paths from the selected Vibe checkout or `ESP_MOSAICO_VIBE`.
+Read bundled references and scripts relative to this skill. Keep an external
+application’s path separate and pass it explicitly when using the Vibe CLI.
+
 Use the runner pinned in `submodule/esp-mosaico-utils/mosaico-tools`. Resolve the
 utilities submodule from the workspace root and invoke the pinned runner directly.
 

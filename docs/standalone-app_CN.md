@@ -41,6 +41,11 @@ GSP 帧率优化、应用验收、图标和发布五项能力。它不安装 SDK
 在 Vibe 根目录用 `bash install_skills.sh --dry-run` 预演，按需安装并重启客户端。
 升级前使用 `--check`，替换有修改或没有安装记录的副本前先备份。
 
+用 `bash install_skills.sh --list` 查看清单。例如只安装 UI 和功耗技能时，
+执行 `bash install_skills.sh --skill mosaico-ui --skill mosaico-power`。
+检查和升级时重复相同的技能选择与复制模式。安装对当前用户生效，
+请用 `ESP_MOSAICO_VIBE` 指定实际工作区。
+
 缺少专项能力时打开完整工作区，或从所选 Vibe 根目录查阅[硬件指南](hardware-integration_CN.md)、
 [预览指南](project-init_CN.md#首次原生预览)和[设备操作](mosaico-cli_CN.md)。
 换会话时记录应用路径、提交、未提交改动、依赖位置、已确认设计、验证结果、风险和已知的草稿公开 ID。

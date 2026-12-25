@@ -32,6 +32,10 @@ For external paths, prerequisites and handoff see [independent applications](../
 
 The workspace reads this directory directly. For apps opened separately, run
 `bash install_skills.sh --dry-run` from the Vibe root, then `bash install_skills.sh`.
+Use `bash install_skills.sh --list` to see available names. Repeat `--skill NAME`
+to select just those skills, including for `--check` and `--update`. Keep the
+same `--copy` setting for checks. Switch modes with `--update`. This installs
+instructions for the user account, not an SDK or a workspace.
 The optional pack includes the five application skills at the end of the table.
 Use `--core-only` to omit icons or `--copy` where symlinks are unavailable.
 Use `--check` to inspect versions. `--update` replaces only outdated copies whose

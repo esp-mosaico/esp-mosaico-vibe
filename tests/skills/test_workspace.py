@@ -474,3 +474,29 @@ def test_install_mode_and_source_move(tmp_path):
     run("--check", status=1)
     run("--update")
     assert link.is_symlink()
+
+
+def test_selective_install_and_isolated_links(tmp_path):
+    env = dict(os.environ, HOME=str(tmp_path))
+    cmd = ["bash", ROOT / "install_skills.sh"]
+    names = subprocess.check_output([*cmd, "--list"], env=env, text=True).splitlines()
+    assert set(names) == {p.parent.name for p in SKILLS.glob("*/SKILL.md")}
+    for flags in (["--skill"], ["--skill", "../other"], ["--skill", "missing"],
+                  ["--skill", "mosaico-ui", "--core-only"]):
+        assert subprocess.run([*cmd, *flags], env=env).returncode == 2
+    assert not (tmp_path / ".agents").exists()
+    selected = ["mosaico-ui", "mosaico-power"]
+    args = [*cmd, "--copy", "--skill", selected[0], "--skill", selected[1], "--skill", selected[0]]
+    subprocess.run(args, env=env, check=True)
+    subprocess.run([*args, "--check"], env=env, check=True)
+    folder = tmp_path / ".claude/skills"
+    assert {p.name for p in folder.iterdir()} == set(selected)
+    for name in names:
+        base = (folder if name in selected else SKILLS) / name
+        for doc in base.rglob("*.md"):
+            prose = re.sub(r"```.*?```|`[^`\n]*`", "", doc.read_text(), flags=re.S)
+            for link in re.findall(r"\]\(([^)\s]+)\)", prose):
+                if link.startswith(("https:", "http:", "#", "mailto:")):
+                    continue
+                target = (doc.parent / link.split("#")[0]).resolve()
+                assert target.is_relative_to(base) and target.exists(), (doc, link)

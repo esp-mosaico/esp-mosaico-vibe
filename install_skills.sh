@@ -19,7 +19,9 @@ LEGACY_SKILLS=(
   "mosaico-idea-review-release"
 )
 
-MODE="vibe"
+MODE=""
+REQUESTED=()
+LIST_ONLY=0
 USE_COPY=0
 DRY_RUN=0
 FORCE=0
@@ -35,6 +37,8 @@ Install, check, or update the optional Vibe application skills for repositories
 opened outside the workspace (default: 5 skills including mosaico-idea-icons).
 
 Options:
+  --list          List available skills without installing anything
+  --skill NAME    Select only named skills (repeatable, replaces the default pack)
   --core-only     Select the 4 core application skills (review, ideas-release, demo-port, frame-perf)
   --vibe-only     Select all 5 optional application skills (same as default; kept for compatibility)
   --check         Inspect installed skill status without modifying files (exit 1 if changes needed)
@@ -49,6 +53,15 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --list) LIST_ONLY=1 ;;
+    --skill)
+      if [[ $# -lt 2 || ! "$2" =~ ^[a-z0-9][a-z0-9-]*$ || -L "$SRC_DIR/$2" || ! -f "$SRC_DIR/$2/SKILL.md" ]]; then
+        echo "Expected a skill name from --list" >&2
+        exit 2
+      fi
+      REQUESTED+=("$2")
+      shift
+      ;;
     --core-only) MODE="core" ;;
     --vibe-only) MODE="vibe" ;;
     --check) CHECK_ONLY=1 ;;
@@ -67,9 +80,31 @@ if [[ $CODEX_LEGACY -eq 1 ]]; then
   LINK_TARGETS+=("${HOME}/.codex/skills")
 fi
 
-SELECTED=("${CORE_SKILLS[@]}")
-if [[ "$MODE" == "vibe" ]]; then
-  SELECTED+=("${ICON_SKILLS[@]}")
+if [[ $LIST_ONLY -eq 1 ]]; then
+  for folder in "$SRC_DIR"/*; do
+    if [[ -f "$folder/SKILL.md" && ! -L "$folder" ]]; then
+      echo "${folder##*/}"
+    fi
+  done
+  exit 0
+fi
+
+if [[ ${#REQUESTED[@]} -gt 0 ]]; then
+  if [[ -n "$MODE" ]]; then
+    echo "--skill cannot be combined with a pack selector" >&2
+    exit 2
+  fi
+  SELECTED=()
+  for name in "${REQUESTED[@]}"; do
+    if [[ " ${SELECTED[*]:-} " != *" $name "* ]]; then
+      SELECTED+=("$name")
+    fi
+  done
+else
+  SELECTED=("${CORE_SKILLS[@]}")
+  if [[ "$MODE" != "core" ]]; then
+    SELECTED+=("${ICON_SKILLS[@]}")
+  fi
 fi
 
 PYTHON_BIN=""

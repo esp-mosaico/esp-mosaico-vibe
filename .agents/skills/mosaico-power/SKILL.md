@@ -8,6 +8,10 @@ description: >
 
 # ESP-Mosaico power management
 
+Resolve workspace paths from the selected Vibe checkout or `ESP_MOSAICO_VIBE`.
+Read bundled references and scripts relative to this skill. Keep an external
+application’s path separate and pass it explicitly when using the Vibe CLI.
+
 Check the selected project, board revision, firmware and display path first.
 This guidance covers ESP32-S31, CO5300 OLED and CST9217 touch through the
 BSP's CST9220 driver interface. Confirm the actual hardware before adapting it.
