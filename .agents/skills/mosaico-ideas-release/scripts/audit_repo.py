@@ -33,7 +33,10 @@ def publication_reminders(stage: str, kind: str | None) -> list[str]:
     if stage == "upload":
         reminders.append("A draft sends files to the server. Confirm account, destination and authorization first.")
     if kind in ("new", "major"):
-        reminders.append("If no current demo exists, consider a 16:9 video in the web gallery after the static cover.")
+        reminders.append(
+            "If no current demo exists, consider single-language 16:9 video(s) "
+            "(English and/or Chinese MP4, never mixed captions on one frame) in the web gallery after the static cover."
+        )
     elif kind == "patch":
         reminders.append("Reuse accurate listing material and review changed assets, credits and release notes.")
     return reminders
@@ -164,7 +167,7 @@ def _check_source_image(
     release_command_fn: Callable[[], list[str]],
     uv_env_fn: Callable[[], dict[str, str]],
     cover: bool,
-) -> tuple[int, int]:
+) -> tuple[int, int, int]:
     """Use the pinned Utils decoder for static source images and gallery covers."""
     root = workspace_root(workspace)
     if root is None or not (root / VIBE_CLI).is_file():
@@ -183,7 +186,7 @@ else:
     source = ideas_archive.source_path(Path(sys.argv[2]), sys.argv[3])
     ideas_archive.image_check(ideas_archive.read_source(source, 10 * 1024 * 1024), sys.argv[3])
 with Image.open(source) as image:
-    print(*image.size)
+    print(*image.size, source.stat().st_size)
 """
     proc = subprocess.run(
         [*release_command_fn(), "-c", code,
@@ -192,8 +195,8 @@ with Image.open(source) as image:
     )
     if proc.returncode:
         raise ValueError(proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else "Image check failed")
-    width, height = map(int, proc.stdout.split())
-    return width, height
+    width, height, size_bytes = map(int, proc.stdout.split())
+    return width, height, size_bytes
 
 
 def _audit_bilingual_docs(proj: Path, cfg_data: dict, errors: list[str], warnings: list[str]) -> Path | None:
@@ -698,6 +701,33 @@ def _audit_sources(project, files, config, fonts, audio, errors, review):
     return len(images), uncredited
 
 
+_RECOMMENDED_COVER_BYTES = 2 * 1024 * 1024
+_LISTING_SPEC_CHECKS = (
+    (
+        "Vibe Mode / base compatibility version",
+        re.compile(r"vibe\s*mode|minimum_recovery_version|recovery\s*(?:version|版本)|兼容环境|compatibility", re.I),
+        "Declare the Vibe Mode dev/tested version (and minimum_recovery_version if set) in '兼容环境与版本' / 'Compatibility and versions'.",
+    ),
+    (
+        "peripherals and hardware",
+        re.compile(r"外设|扩展槽|扩展板|硬件|模块|设备需求|无外设|peripheral|hardware|expansion\s*(?:slot|module)|no\s+extra\s+hardware", re.I),
+        "List onboard/expansion/external peripherals (required, optional, or none) in '硬件与外设需求' / 'Peripherals and hardware'.",
+    ),
+    (
+        "required configuration",
+        re.compile(r"所需配置|网络要求|离线可用|wi-?fi|api\s*key|外部服务|usb[- ]?otg|esp-iris|required\s+configuration|configuration|offline|settings", re.I),
+        "Document network, API keys/services, calibration/settings, and USB-OTG behavior in '所需配置' / 'Required configuration'.",
+    ),
+)
+
+
+def warn_listing_spec(name: str, text: str, warnings: list[str]) -> None:
+    """Warn (non-blocking) when a website README omits standardized listing sections."""
+    for _label, pattern, advice in _LISTING_SPEC_CHECKS:
+        if not pattern.search(text):
+            warnings.append(f"{name}: {advice}")
+
+
 def _audit_covers(project, config, workspace, errors, warnings, release_command_fn, uv_env_fn):
     covers = config.get("website", {}).get("covers", [])
     if not isinstance(covers, list) or len(covers) > 9:
@@ -709,13 +739,13 @@ def _audit_covers(project, config, workspace, errors, warnings, release_command_
             errors.append(f"website.covers[{index}]: expected an image path.")
             continue
         try:
-            width, height = _check_source_image(
+            width, height, size_bytes = _check_source_image(
                 project, name, workspace, release_command_fn=release_command_fn, uv_env_fn=uv_env_fn,
                 cover=True)
         except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
             errors.append(f"website.covers[{index}] {name}: {exc}")
             continue
-        results.append(dict(path=name, width=width, height=height))
+        results.append(dict(path=name, width=width, height=height, bytes=size_bytes))
     warn_cover_ratios(results, warnings)
     return results
 
@@ -723,9 +753,17 @@ def _audit_covers(project, config, workspace, errors, warnings, release_command_
 def warn_cover_ratios(results, warnings):
     for item in results:
         name, width, height = item["path"], item["width"], item["height"]
+        size_bytes = item.get("bytes")
         if width * 9 != height * 16:
             warnings.append(f"{name}: {width}x{height}. Prefer 16:9 for new gallery artwork. "
                             "Preserve square UI proportions and preview the crop.")
+        if max(width, height) < 480:
+            warnings.append(f"{name}: {width}x{height} is small for listing cards; prefer 1280x720 or 1920x1080.")
+        if isinstance(size_bytes, int) and size_bytes > _RECOMMENDED_COVER_BYTES:
+            warnings.append(
+                f"{name}: {size_bytes / (1024 * 1024):.2f} MiB exceeds recommended 2 MiB for listing cards "
+                "(hard limit 10 MiB). Compress PNG or export JPEG for faster loading."
+            )
     if len({r["width"] / r["height"] for r in results}) > 1:
         warnings.append("Gallery covers use different aspect ratios. Preview transitions and thumbnails.")
 
@@ -907,6 +945,12 @@ def run_audit_repo(
             errors.append(f"Expected an object in {section}.")
             cfg_data[section] = {}
     web_readme_path = _audit_bilingual_docs(proj, cfg_data, errors, warnings)
+    if web_readme_path is not None and web_readme_path.is_file():
+        warn_listing_spec(
+            str(web_readme_path.relative_to(proj)),
+            web_readme_path.read_text(encoding="utf-8", errors="replace"),
+            warnings,
+        )
     ui_i18n = _audit_ui_i18n(proj, warnings)
     component_summary, versions = _audit_components_and_versions(proj, errors, warnings)
     tracked_or_visible = _list_repo_files(proj)

@@ -28,6 +28,7 @@ from pathlib import Path
 from audit_repo import (
     publication_reminders,
     review_document,
+    warn_listing_spec,
     warn_cover_ratios,
     check_source_icon as _check_source_icon,
     cover_errors,
@@ -703,16 +704,20 @@ def publication_check(package: Path, project: Path, stage: str, kind: str | None
         for field in ("readme", "changelog"):
             if website.get(field):
                 name = website[field]["path"]
-                review_document(name, archive.read(name).decode("utf-8-sig"), errors, review)
+                text = archive.read(name).decode("utf-8-sig")
+                review_document(name, text, errors, review)
+                if field == "readme":
+                    warn_listing_spec(name, text, warnings)
         for item in website.get("covers", []):
             name = item["path"]
+            raw_cover = archive.read(name)
             try:
                 from PIL import Image
             except ImportError:
                 warnings.append("Install Pillow in the helper environment to preview ZIP cover dimensions.")
                 break
-            with Image.open(io.BytesIO(archive.read(name))) as image:
-                covers.append(dict(path=name, width=image.width, height=image.height))
+            with Image.open(io.BytesIO(raw_cover)) as image:
+                covers.append(dict(path=name, width=image.width, height=image.height, bytes=len(raw_cover)))
     warn_cover_ratios(covers, warnings)
     # Check source-only notices too, but never require a source tree for a ZIP handoff.
     if (project / "mosaico-ideas.json").is_file():

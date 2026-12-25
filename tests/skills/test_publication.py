@@ -173,6 +173,40 @@ def test_author_template_matches_utils_schema():
     assert "category_id" not in template["project"]
 
 
+def test_listing_spec_and_cover_size_warnings():
+    warnings = []
+    audit_repo.warn_listing_spec("website/README.md", "# My App\n\nSimple intro.", warnings)
+    assert len(warnings) == 3
+    assert any("Vibe Mode" in w for w in warnings)
+    assert any("peripherals" in w for w in warnings)
+    assert any("configuration" in w for w in warnings)
+
+    # Filled canonical Chinese and English templates emit no spec warnings.
+    for name in ("website-README.template.md", "README.en.template.md", "README_CN.template.md"):
+        filled = (ROOT / "docs/templates" / name).read_text()
+        spec_warnings = []
+        audit_repo.warn_listing_spec(name, filled, spec_warnings)
+        assert spec_warnings == [], (name, spec_warnings)
+
+    # Cover size & small-dimension warnings are non-blocking and separate from 16:9 ratio checks.
+    cover_warnings = []
+    audit_repo.warn_cover_ratios(
+        [
+            {"path": "heavy.png", "width": 1280, "height": 720, "bytes": 3 * 1024 * 1024},
+            {"path": "tiny.png", "width": 320, "height": 180, "bytes": 12_000},
+        ],
+        cover_warnings,
+    )
+    assert any("heavy.png" in w and "2 MiB" in w for w in cover_warnings)
+    assert any("tiny.png" in w and "small" in w for w in cover_warnings)
+    assert not any("16:9" in w for w in cover_warnings)
+
+    # Bilingual demo recommendation appears on new/major only.
+    new_rem = audit_repo.publication_reminders("audit", "new")
+    assert any("16:9 video" in r and "English" in r and "Chinese" in r for r in new_rem)
+    assert not any("16:9 video" in r for r in audit_repo.publication_reminders("audit", "patch"))
+
+
 def test_explicit_release_selection_does_not_fall_back(tmp_path, monkeypatch):
     (tmp_path / ".mosaico.json").write_text("{}")
     monkeypatch.setenv("MOSAICO_TOOLS_CLI", str(ROOT / tool.VIBE_CLI))
