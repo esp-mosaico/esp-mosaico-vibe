@@ -446,3 +446,31 @@ def test_public_skills_hygiene_and_file_size():
         assert not banned.search(text), f"Internal codename or legacy marker in {path.relative_to(ROOT)}"
         if path.suffix in {".py", ".c", ".h", ".S", ".sh"}:
             assert len(text.splitlines()) <= 1500, f"Source file exceeds 1500 lines: {path.relative_to(ROOT)}"
+
+
+def test_install_mode_and_source_move(tmp_path):
+    import shutil
+    checkout = tmp_path / "original"
+    shutil.copytree(SKILLS, checkout / ".agents/skills")
+    shutil.copy(ROOT / "install_skills.sh", checkout)
+    home = tmp_path / "home"
+
+    def run(*args, status=0):
+        result = subprocess.run(["bash", checkout / "install_skills.sh", *args],
+                                env=dict(os.environ, HOME=str(home)), capture_output=True, text=True)
+        assert result.returncode == status, result.stdout + result.stderr
+
+    run()
+    link = home / ".claude/skills/mosaico-ideas-release"
+    assert link.is_symlink()
+    checkout = checkout.rename(tmp_path / "moved checkout")
+    run("--check", status=1)
+    run("--update")
+    assert (link / ".mosaico-source-root").read_text().strip() == checkout.as_posix()
+    run("--check", "--copy", status=1)
+    run("--copy", "--update")
+    run("--copy", "--check")
+    assert not link.is_symlink()
+    run("--check", status=1)
+    run("--update")
+    assert link.is_symlink()

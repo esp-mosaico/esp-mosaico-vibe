@@ -139,7 +139,17 @@ PY
 
 # Returns one of: not-installed | up-to-date | outdated | modified | legacy
 classify_installed() {
-  local src="$1" dst="$2"
+  local src="$1" dst="$2" mode="${3:-copy}"
+  if [[ -L "$dst" ]]; then
+    if [[ "$dst" == "$MASTER_DIR/"* || "$(readlink "$dst")" != "$MASTER_DIR/${src##*/}" ]]; then
+      echo legacy
+    elif [[ "$mode" == link ]]; then
+      echo up-to-date
+    else
+      echo outdated
+    fi
+    return
+  fi
   if [[ ! -e "$dst" && ! -L "$dst" ]]; then
     echo "not-installed"
     return
@@ -147,14 +157,17 @@ classify_installed() {
   local src_h cur_h rec_h
   src_h="$(dir_hash "$src")"
   cur_h="$(dir_hash "$dst")"
-  if [[ -n "$src_h" && "$cur_h" == "$src_h" ]]; then
-    echo "up-to-date"
-    return
-  fi
   rec_h="$(recorded_hash "$dst")"
   if [[ -n "$rec_h" && -n "$cur_h" ]]; then
     if [[ "$cur_h" == "$rec_h" ]]; then
-      echo "outdated"
+      if [[ "$mode" != copy || "$cur_h" != "$src_h" ]]; then
+        echo outdated
+      elif [[ "${src##*/}" == mosaico-ideas-release ]] &&
+           ! cmp -s "$dst/.mosaico-source-root" <(source_path); then
+        echo outdated
+      else
+        echo up-to-date
+      fi
     else
       echo "modified"
     fi
@@ -163,13 +176,17 @@ classify_installed() {
   fi
 }
 
-record_source() {
+source_path() {
   local source_root="$SCRIPT_DIR"
   # Windows Python needs a native path when the installer runs under Git Bash.
   if command -v cygpath >/dev/null 2>&1; then
     source_root="$(cygpath -m "$source_root")"
   fi
-  printf '%s\n' "$source_root" > "$1/.mosaico-source-root"
+  printf '%s\n' "$source_root"
+}
+
+record_source() {
+  source_path > "$1/.mosaico-source-root"
 }
 
 write_manifest() {
@@ -291,31 +308,16 @@ attach_target() {
   local master="$MASTER_DIR/$name"
   local dst="$target_root/$name"
 
+  local state mode=link
+  if [[ $USE_COPY -eq 1 ]]; then mode=copy; fi
+  state="$(classify_installed "$src" "$dst" "$mode")"
   if [[ $CHECK_ONLY -eq 1 ]]; then
-    if [[ $USE_COPY -eq 0 && -L "$dst" ]]; then
-      local link_target
-      link_target="$(readlink "$dst")"
-      if [[ "$link_target" == "$master" ]]; then
-        printf 'CHECK target %-24s up-to-date (%s -> %s)\n' "$name" "$dst" "$master"
-        return 0
-      fi
-      printf 'CHECK target %-24s outdated-link (%s -> %s)\n' "$name" "$dst" "$link_target"
-      return 1
-    fi
-    local state
-    state="$(classify_installed "$src" "$dst")"
     printf 'CHECK target %-24s %s (%s)\n' "$name" "$state" "$dst"
     [[ "$state" == "up-to-date" ]] && return 0 || return 1
   fi
 
   run mkdir -p "$target_root"
   if [[ -e "$dst" || -L "$dst" ]]; then
-    if [[ $USE_COPY -eq 0 && -L "$dst" && "$(readlink "$dst")" == "$master" && $FORCE -eq 0 ]]; then
-      echo "UP-TO-DATE link: $dst -> $master"
-      return
-    fi
-    local state
-    state="$(classify_installed "$src" "$dst")"
     case "$state" in
       up-to-date)
         if [[ $FORCE -eq 0 ]]; then
