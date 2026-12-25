@@ -1,0 +1,32 @@
+name: Full workspace source archive
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Export and exercise the pinned workspace
+        run: |
+          archive="esp-mosaico-vibe-${GITHUB_SHA}-full.zip"
+          python3 tools/workspace_archive.py --output "$archive"
+          sha256sum --check "$archive.sha256"
+          unzip -q "$archive" -d "$RUNNER_TEMP/workspace"
+          cd "$RUNNER_TEMP/workspace"
+          python3 tools/workspace_archive.py --verify .
+          python3 mosaico.py project init archive_probe --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workspace-${{ github.sha }}
+          path: |
+            *-full.zip
+            *-full.zip.sha256
+          compression-level: 0
+          if-no-files-found: error

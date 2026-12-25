@@ -7,6 +7,15 @@ agent. The repository supplies the CLI entry, workspace settings, documentation
 and Agent guidance. Utils and BSP use pinned submodules; Raylib Lite Engine uses
 a Registry component dependency. Applications are created on demand.
 
+## Verify a full source archive
+
+Maintainers can generate the ZIP and checksum with the Full workspace source archive workflow.
+Check the ZIP SHA-256 against a trusted release before extraction. In a new
+directory run `python3 tools/workspace_archive.py --verify .` to check the
+listed files. The inventory alone cannot authenticate a download. The archive
+includes pinned Utils and BSP. Supply Python and Git separately. SDKs, Registry
+components and tool caches are separate. Source delivery requires Git history.
+
 ## Get the workspace
 
 Open an existing checkout directly. For a fresh Git checkout run

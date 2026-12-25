@@ -6,6 +6,13 @@
 工作区配置、文档和 Agent 指引。utils 与 BSP 通过固定版本子模块接入；
 Raylib Lite Engine 通过 Registry 组件依赖接入。
 
+## 校验完整源码包
+
+维护者可通过 Full workspace source archive 工作流生成 ZIP 和校验文件。
+从可信渠道核对 ZIP 的 SHA-256 后，解压到新目录并运行 `python3 tools/workspace_archive.py --verify .`。
+清单检查随包文件，不能独立证明来源。包含锁定的 Utils 和 BSP，仍需自备 Python 和 Git。
+SDK、Registry 组件和工具缓存另行准备。正式源码交付需要带 Git 历史的工作区。
+
 ## 获取工作区
 
 已有工作区可直接打开。首次使用 Git 时执行
