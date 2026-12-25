@@ -56,6 +56,8 @@ python mosaico.py project validate dist/release.zip --json
 
 ## Preview locally before transfer
 
+Prepare uv or set `MOSAICO_RELEASE_PYTHON` using the [release environment guide](../.agents/skills/mosaico-ideas-release/references/release-workflow.md). Cache dependencies before working offline.
+
 From the Vibe root, substitute the actual project and ZIP paths. Use the exact ZIP. Replace `--create` with `--update PUBLIC_ID` for a draft replacement.
 
 ```sh
@@ -72,8 +74,8 @@ gallery order and video playback. Obtain separate approval for submission and pu
 ## Sources of truth
 
 After initializing [pinned Utils](README.md#upstream-references), use the
-[author schema](../submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json)
-and [ZIP manifest schema](../submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json).
+[author schema](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json`)
+and [ZIP manifest schema](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json`).
 The firmware carries its own manifest. Regenerate from inputs when validation fails.
 
 Use the [application skills](../.agents/skills/README.md) for optional independent

@@ -7,7 +7,7 @@ For a feasibility question stop after reporting supported configurations, eviden
 
 ## Find a capability
 
-1. Open the [pinned BSP index](../submodule/esp-mosaico-bsp/README.md).
+1. Open the [pinned BSP index](README.md#upstream-references) (`submodule/esp-mosaico-bsp/README.md`).
    Compare candidate components, public headers and matching examples in that checkout.
    Distinguish onboard parts from optional hardware. Confirm input and output separately.
 2. Check module variant, wiring, bus and pin ownership, power and debug transport conflicts.

@@ -75,12 +75,21 @@ use a separate build directory if stale paths prevent reconfiguration.
 
 Check `python mosaico.py game create --help` for available templates. Prepare the
 pinned IDF before the first example download. Work in the generated user copy.
-Native examples need an Iris adapter for delivery. See [Utils application integration](../submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md).
+Native examples need an Iris adapter for delivery. See [Utils application integration](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`).
 
 ```sh
 python mosaico.py game create my_platformer --template sky-hop
 python mosaico.py game sim --project projects/my_platformer
 python mosaico.py game build --project projects/my_platformer --target iris
+```
+
+The native example uses an Iris wrapper. Record the absolute `.irisfw` path
+printed by the build. After confirming the target and obtaining authorization,
+install that bundle from the game directory. Omit `--project` and `--skip-build`.
+
+```sh
+cd projects/my_platformer
+python ../../mosaico.py iris system-update --bundle "/absolute/path/to/my_platformer-system-update.irisfw"
 ```
 
 ## Simulator and device checks

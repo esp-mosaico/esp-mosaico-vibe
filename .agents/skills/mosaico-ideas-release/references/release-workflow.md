@@ -131,4 +131,4 @@ The website's published-project editor and the Agent API draft endpoint have dif
 
 Check the exact public project URL and the target of its GitHub link. If the `.irisfw` is available for direct download, compare its SHA-256 with the tested file. For device installation, resolve the published device manifest for the project's six-digit code and relevant chip, flash size, profile, and Recovery version. Read the firmware manifest by its published SHA-256 and verify the version, partition table, and application and data component hashes. The device manifest identifies components separately from the downloadable ZIP.
 
-Use the current server documentation for endpoints and fields. [File release and verification contract](https://github.com/esp-mosaico/esp-mosaico-utils/blob/main/mosaico-tools/docs/ideas-file-release/README.md) · [IDEA publishing guide](https://mosaico.ai/en/guide/develop)
+Use the current server documentation for endpoints and fields. File release and verification contract in the selected workspace at `submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/README.md` · [IDEA publishing guide](https://mosaico.ai/en/guide/develop)

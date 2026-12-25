@@ -19,7 +19,7 @@
 ## 命令职责
 
 用 `python mosaico.py --help` 和子命令的 `--help` 查当前参数。
-[Utils 命令指南](../submodule/esp-mosaico-utils/mosaico-tools/README.md)维护工具说明。
+[Utils 命令指南](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/README.md`）维护工具说明。
 设备配网见[系统设置](vibe-settings_CN.md)。在 Vibe Mode 下查看 `python mosaico.py iris test recovery-wifi --help` 了解配网方式，不要记录凭据。执行写操作前确认目标和授权。
 
 ## Ideas 文件发布
@@ -28,7 +28,7 @@
 
 ## GSP 版本
 
-从工程清单和依赖锁核对 GSP，工具来源见 [Utils](../submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md)。
+从工程清单和依赖锁核对 GSP，工具来源见 [Utils](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md`）。
 
 ## 选择工程与设备
 

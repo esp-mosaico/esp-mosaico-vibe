@@ -60,8 +60,8 @@ Vibe Mode firmware update. The download and installation protocol is described i
 ## Device discovery and selection
 
 For USB integration, check the selected firmware configuration against the pinned
-ESP-Iris [CDC transport guide](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-connections.md)
-and [optional WebUSB profile](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/webusb.md).
+ESP-Iris [CDC transport guide](README.md#upstream-references) (`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-connections.md`)
+and [optional WebUSB profile](README.md#upstream-references) (`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/webusb.md`).
 Keep workspace device operations on `python mosaico.py`.
 
 Identify the project and select an explicit target when multiple boards are present.
@@ -99,4 +99,4 @@ operation before retrying. Never repeat a write with an unknown outcome.
 After reboot verify the same device, a new Boot ID, firmware version, health and
 target behavior. Close only your own monitoring client.
 
-For pairing, takeover and session management see the [Utils device guide](../submodule/esp-mosaico-utils/mosaico-tools/docs/device-operations.md) · [Recovery](../submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md).
+For pairing, takeover and session management see the [Utils device guide](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/device-operations.md`) · [Recovery](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md`).

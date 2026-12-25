@@ -46,12 +46,18 @@ def heading_ids(text):
 
 def test_workspace_document_links():
     tracked = subprocess.check_output(
-        ["git", "ls-files", "docs/*.md", ".agents/skills/*/SKILL.md"], cwd=ROOT, text=True
+        ["git", "ls-files", "CONTRIBUTING.md", "docs/*.md", ".agents/skills/*/SKILL.md",
+         ".agents/skills/*/references/*.md"], cwd=ROOT, text=True
     ).splitlines()
     for name in tracked + ["README.md", "README_CN.md", "AGENTS.md", "projects/AGENTS.md"]:
         if name.startswith("docs/templates/"):
             continue  # Application-relative placeholders.
         path = ROOT / name
+        if name.startswith("docs/"):
+            assert "](../submodule/" not in path.read_text(), name
+            for ref in re.findall(r"`(submodule/[\w./-]+)`", path.read_text()):
+                assert (ROOT / ref).exists(), (name, ref)
+        assert "esp-mosaico-utils/blob/main/" not in path.read_text(), name
         prose = re.sub(r"```.*?```|`[^`\n]*`", "", path.read_text(), flags=re.S)
         for url in re.findall(r"\]\(([^)\s]+)\)", prose):
             if url.startswith(("http:", "https:", "mailto:")):

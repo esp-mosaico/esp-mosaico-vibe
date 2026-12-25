@@ -73,4 +73,4 @@ than modifying utils components or `managed_components/`:
    for full upgrade details.
 
 
-Finish device operations and back up history before upgrading legacy tools. See the [Utils migration guide](../submodule/esp-mosaico-utils/mosaico-tools/docs/migration-0.2.md).
+Finish device operations and back up history before upgrading legacy tools. See the [Utils migration guide](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/migration-0.2.md`).

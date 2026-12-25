@@ -61,13 +61,21 @@ python mosaico.py iris system-update --project projects/my_game
 ## 从引擎示例开始
 
 用 `python mosaico.py game create --help` 查看当前模板。首次获取示例需准备锁定的 IDF。
-在生成的用户副本中开发。引擎原生示例需要 Iris 适配才能交付，详见 [Utils 应用集成](../submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md).
+在生成的用户副本中开发。引擎原生示例需要 Iris 适配才能交付，详见 [Utils 应用集成](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`）.
 
 
 ```sh
 python mosaico.py game create my_platformer --template sky-hop
 python mosaico.py game sim --project projects/my_platformer
 python mosaico.py game build --project projects/my_platformer --target iris
+```
+
+上面的原生示例通过包装工程构建。记录构建输出的 `.irisfw` 绝对路径。
+确认目标设备并获得安装授权后，从游戏工程目录安装这个包。不要同时传 `--project` 或 `--skip-build`。
+
+```sh
+cd projects/my_platformer
+python ../../mosaico.py iris system-update --bundle "/absolute/path/to/my_platformer-system-update.irisfw"
 ```
 
 ## 仿真与设备检查

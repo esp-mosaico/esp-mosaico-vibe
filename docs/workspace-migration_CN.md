@@ -57,4 +57,4 @@ CLI 拒绝 schema 1。模板描述仍使用 schema 1，两者独立。显式选�
    `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`。
 
 
-旧版设备工具迁移前先结束操作并备份历史，见 [Utils 迁移指南](../submodule/esp-mosaico-utils/mosaico-tools/docs/migration-0.2.md).
+旧版设备工具迁移前先结束操作并备份历史，见 [Utils 迁移指南](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/docs/migration-0.2.md`）.

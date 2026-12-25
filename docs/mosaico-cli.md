@@ -20,7 +20,7 @@ Use the product CLI for device operations even when an upstream example shows di
 ## Command responsibilities
 
 Check `python mosaico.py --help` and the selected subcommand’s `--help`.
-See the [Utils command guide](../submodule/esp-mosaico-utils/mosaico-tools/README.md)
+See the [Utils command guide](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/README.md`)
 and [device Wi-Fi setup](vibe-settings.md). In Vibe Mode, check `python mosaico.py iris test recovery-wifi --help` for provisioning. Keep credentials out of logs. Confirm the target and authorization before writes.
 
 ## Ideas file releases
@@ -29,7 +29,7 @@ Follow [delivery and preview](ideas-release.md).
 
 ## GSP versions
 
-Check the app manifest and dependency lock for GSP. Follow the [Utils preview guide](../submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md) for tooling.
+Check the app manifest and dependency lock for GSP. Follow the [Utils preview guide](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md`) for tooling.
 
 ## Select a project and device
 

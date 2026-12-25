@@ -33,11 +33,12 @@ Never point the public workspace at a local-only commit.
 
 ## Local checks
 
-Use Python 3.10+, Git, Bash and a host C compiler. Initialize the pinned Utils
-submodule and install the host dependencies from the CI workflow in an isolated
+Use Python 3.10+, Git, Bash and a host C compiler. Initialize the pinned Utils and BSP
+submodules and install the host dependencies from the CI workflow in an isolated
 environment. Run from the workspace root:
 
 ```sh
+git submodule update --init submodule/esp-mosaico-utils submodule/esp-mosaico-bsp
 python -m pytest -q tests/skills .agents/skills/mosaico-idea-icons/scripts
 python -m unittest discover -s .agents/skills/mosaico-ideas-release/tests
 python mosaico.py project init review_probe --dry-run

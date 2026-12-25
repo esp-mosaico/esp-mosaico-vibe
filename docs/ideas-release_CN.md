@@ -44,6 +44,8 @@ python mosaico.py project validate dist/release.zip --json
 
 ## 上传前先做本地预览
 
+按[发布环境说明](../.agents/skills/mosaico-ideas-release/references/release-workflow.md)准备 uv 或指定 `MOSAICO_RELEASE_PYTHON`。离线操作前先备好依赖。
+
 在 Vibe 根目录用准备发送的 ZIP 预览。将命令中的应用和 ZIP 路径替换为实际路径。替换草稿时将 `--create` 换成 `--update PUBLIC_ID`。
 
 ```sh
@@ -58,8 +60,8 @@ python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py uploa
 ## 规范来源
 
 协议由[固定版本的 Utils](README_CN.md#上游参考文档)维护。初始化 Utils 后使用
-[作者配置 Schema](../submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json)
-和 [ZIP 清单 Schema](../submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json)。
+[作者配置 Schema](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/mosaico-ideas.schema.json`）
+和 [ZIP 清单 Schema](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/upload-manifest.schema.json`）。
 固件另有自己的清单。校验失败时修正输入后重新生成。
 
 需要独立仓库交付记录时，参阅[技能索引](../.agents/skills/README.md)。在外部工程中使用工作区绝对路径。

@@ -49,8 +49,8 @@ Download Ideas 输入六位应用编号，保留开头的零；先查看名称�
 
 ## 设备发现与选择
 
-集成 USB 时，按实际固件配置核对当前 ESP-Iris 的 [CDC 通信说明](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-connections.md)
-和[可选 WebUSB 配置](../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/webusb.md)。
+集成 USB 时，按实际固件配置核对当前 ESP-Iris 的 [CDC 通信说明](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/gateway-connections.md`）
+和[可选 WebUSB 配置](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris/docs/webusb.md`）。
 工作区设备操作仍通过 `python mosaico.py` 执行。
 
 先核对工程和设备。多设备时明确指定目标。其他工程占用时先协调，禁止强停 Gateway 或清除归属。
@@ -82,4 +82,4 @@ Agent 使用 CLI JSON 获取状态、日志和操作记录；查看已有操作�
 中断后先查原操作，结果不明时不要重复写入。重启后检查同一设备的新 Boot ID、
 固件版本、健康状态和目标功能。结束自己的监控，保留其他客户端会话。
 
-配对、接管和会话管理见 [Utils 设备指南](../submodule/esp-mosaico-utils/mosaico-tools/docs/device-operations.md) · [Recovery](../submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md).
+配对、接管和会话管理见 [Utils 设备指南](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/docs/device-operations.md`） · [Recovery](README_CN.md#上游参考文档)（`submodule/esp-mosaico-utils/mosaico-tools/docs/recovery.md`）.

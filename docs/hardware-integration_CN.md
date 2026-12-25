@@ -6,7 +6,7 @@
 
 ## 按需求查找能力
 
-1. 从[锁定版本的 BSP 索引](../submodule/esp-mosaico-bsp/README.md)查找组件、公共头文件和示例。
+1. 从[锁定版本的 BSP 索引](README_CN.md#上游参考文档)（`submodule/esp-mosaico-bsp/README.md`）查找组件、公共头文件和示例。
    区分板载和选配硬件，分别确认输入与输出能力。
 2. 检查模块变体、接线、总线及引脚归属、供电与调试通道冲突。禁止改写 EEPROM 来识别模块。
    只追问会影响方案的缺失信息。

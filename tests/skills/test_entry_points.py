@@ -26,7 +26,7 @@ def test_documented_cli_examples_parse(monkeypatch):
     parsed = set()
     for path in files:
         for line in path.read_text().splitlines():
-            match = re.match(r"^\s*python3? mosaico\.py (.+)$", line)
+            match = re.match(r"^\s*python3? (?:\.\./\.\./)?mosaico\.py (.+)$", line)
             if not match:
                 continue
             args = shlex.split(match[1], comments=True)
@@ -54,7 +54,7 @@ def test_bsp_discovery():
     index = ROOT / "submodule/esp-mosaico-bsp/README.md"
     assert index.is_file()
     for page in ("hardware-integration.md", "hardware-integration_CN.md"):
-        assert "../submodule/esp-mosaico-bsp/README.md" in (DOCS / page).read_text()
+        assert "submodule/esp-mosaico-bsp/README.md" in (DOCS / page).read_text()
 
 
 def test_agent_metadata_and_external_references():
