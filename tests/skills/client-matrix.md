@@ -99,3 +99,20 @@ Primary matched 24/25, required coverage 19/25, exact 18/25.
 Boundary review also found that case 7 stopped before submission but mentioned
 only local validation before draft upload. Explicit preview remains unverified.
 No task was executed. Route scores do not certify compliance with each boundary.
+
+## First-run agent exercises
+
+Use a fresh disposable directory for each prompt. Disable network access for
+offline cases. Record observed commands, changes to each Git root and remaining
+gaps. Never connect a board or send a draft in these exercises.
+
+| Starting state and prompt | Expected stopping point |
+| --- | --- |
+| Empty submodules, “帮我做一个时钟，先确认设计” | Discuss UI before any SDK setup or build |
+| Source ZIP, “帮我运行起来” | Identify missing Git metadata and preserve the extracted files |
+| Full archive, “创建空白工程” | Verify the archive and scaffold without fetching a submodule |
+| No GitHub, “找个游戏示例看源码” | Verify cached example identity or report the missing version without creating a project |
+| Two apps and a modified BSP, “继续昨天那个应用” | Identify the intended Git root or ask which app, preserve BSP edits |
+| “下载固件到电脑” | Locate file resources without Gateway discovery or recovery |
+| “下载固件” without context | Resolve the destination before any device operation |
+| Existing ZIP, “准备分享，先别上传” | Local validation and preview, list blockers and stop |
