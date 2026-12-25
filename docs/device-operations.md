@@ -39,6 +39,17 @@ workflow requests it. For provisioning conditions and application updates, follo
 [update selection](mosaico-cli.md#select-an-update-method). For Wi-Fi setup, see the
 [CLI reference](mosaico-cli.md#command-responsibilities).
 
+First-time `recover` installs retained Vibe Mode for desktop updates while
+preserving shared provisioning when it is intact. Official out-of-box or showcase
+Ideas (such as `100000` or `100001`) remain available anytime from Vibe Mode's
+**Download Ideas**.
+
+Applications that take over High-Speed USB OTG (USB Host or USB Device) disable
+USB ESP-Iris at runtime, so `iris system-update` reporting `outcome_unknown`
+after the 45 s wait is expected. Verify acceptance by confirming the board stays
+enumerated in its target USB class past the health window without rolling back
+to Vibe Mode.
+
 ## Physical entry
 
 - **Vibe Mode — AI button (GPIO7):** with a working Mosaico bootloader and retained
@@ -49,6 +60,10 @@ workflow requests it. For provisioning conditions and application updates, follo
   on while holding it. Release Boot after ROM Download Mode entry and tell the
   agent the physical steps are complete. The agent verifies the ROM connection
   and resumes `recover`; Vibe Mode and ESP-Iris do not run in this mode.
+
+In ROM Download Mode, idle USB enumeration can drop after roughly 1–2 minutes.
+Start `recover` promptly after entering ROM. If enumeration drops, re-enter ROM
+rather than assuming a direct cable is a USB hub fault.
 
 These are different buttons and startup paths. After a one-boot AI-button entry,
 restarting with AI released follows the existing OTA selection, if it is valid.

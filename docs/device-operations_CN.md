@@ -33,6 +33,14 @@ Vibe Mode，不安装固件。应用更新命令会自动管理这一切换。
 更新方式见[更新方式](mosaico-cli_CN.md#选择更新方式)。Wi-Fi 配置见
 [CLI 参考](mosaico-cli_CN.md#命令职责)。
 
+首次 `recover` 安装保留的 Vibe Mode，供桌面更新使用；共享配网在完好时予以保留。
+官方开箱或展示 Idea（例如 `100000` 或 `100001`）可随时从 Vibe Mode 的
+**Download Ideas** 获取。
+
+应用接管 High-Speed USB OTG（USB Host 或 USB Device）后，运行时会关闭 USB
+ESP-Iris，因此 `iris system-update` 在等待 45 秒后报告 `outcome_unknown` 属于预期。
+验收时确认开发板在健康窗口之后仍以目标 USB 类别枚举，且未回滚到 Vibe Mode。
+
 ## 物理入口
 
 - **Vibe Mode — AI 键（GPIO7）：** 已安装有效的 Mosaico bootloader 和保留固件时，
@@ -42,6 +50,9 @@ Vibe Mode，不安装固件。应用更新命令会自动管理这一切换。
   先关机，按住 USB-C 接口左侧的 Boot 键，再保持按住并开机。
   进入 ROM 下载模式后松开 Boot 键，告知 Agent 物理操作完成，由 Agent
   核实 ROM 连接并继续 `recover`。此时 Vibe Mode 和 ESP-Iris 均不运行。
+
+ROM Download Mode 下，空闲 USB 枚举大约 1–2 分钟后可能掉线。进入 ROM 后尽快启动
+`recover`。若枚举掉线，重新进入 ROM，不要把直连线缆误判为 USB 集线器故障。
 
 这是两个不同的按键和启动入口。通过 AI 键临时进入后，松开 AI 键再次重启会沿用
 有效的原 OTA 启动选择。应用更新会选择并启动新应用，随后须验收身份、健康状态

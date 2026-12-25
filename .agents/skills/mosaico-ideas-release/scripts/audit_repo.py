@@ -2,6 +2,7 @@
 """Repository convention, language-purity, hygiene, and IP/license audit helpers."""
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+import zipfile
 from pathlib import Path
 from typing import Callable
 
@@ -510,19 +512,75 @@ def _audit_components_and_versions(proj: Path, errors: list[str], warnings: list
                 )
 
     versions: dict[str, str] = {}
-    if cmake_root.is_file():
-        m = re.search(r"project\s*\([^)]*\bVERSION\s+([0-9A-Za-z._+-]+)", cmake_root.read_text(errors="replace"))
+    cmake_text = cmake_root.read_text(errors="replace") if cmake_root.is_file() else ""
+    if cmake_text:
+        m = re.search(r"project\s*\([^)]*\bVERSION\s+([0-9A-Za-z._+-]+)", cmake_text)
         if m:
             versions["CMakeLists.txt"] = m.group(1)
+        m = re.search(r'set\s*\(\s*PROJECT_VER\s+"([^"]+)"', cmake_text)
+        if not m:
+            m = re.search(r"set\s*\(\s*PROJECT_VER\s+([^\s\)]+)", cmake_text)
+        if m:
+            versions["PROJECT_VER"] = m.group(1)
     sdk_def = proj / "sdkconfig.defaults"
     if sdk_def.is_file():
         m = re.search(r'^CONFIG_APP_PROJECT_VER="([^"]+)"', sdk_def.read_text(errors="replace"), re.M)
         if m:
             versions["sdkconfig.defaults"] = m.group(1)
-    if len(set(versions.values())) > 1:
+    version_txt = proj / "version.txt"
+    if version_txt.is_file():
+        for line in version_txt.read_text(encoding="utf-8", errors="replace").splitlines():
+            value = line.strip()
+            if value:
+                versions["version.txt"] = value
+                break
+    desc = proj / "build" / "project_description.json"
+    if desc.is_file():
+        try:
+            project_version = json.loads(desc.read_text(encoding="utf-8")).get("project_version")
+        except (OSError, json.JSONDecodeError):
+            project_version = None
+        if isinstance(project_version, str) and project_version and project_version not in versions.values():
+            versions["project_description.json"] = project_version
+    if len(set(v for k, v in versions.items() if k in {"CMakeLists.txt", "sdkconfig.defaults"})) > 1:
         errors.append(f"Version mismatch across project files: {versions}")
 
     return component_summary, versions
+
+
+def read_irisfw_release(bundle: Path | bytes) -> str | None:
+    """Return the firmware manifest release string from an .irisfw path or bytes."""
+    try:
+        source = io.BytesIO(bundle) if isinstance(bundle, (bytes, bytearray)) else bundle
+        with zipfile.ZipFile(source) as archive:
+            manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+    except (OSError, zipfile.BadZipFile, KeyError, json.JSONDecodeError, UnicodeDecodeError, TypeError):
+        return None
+    release = manifest.get("release") if isinstance(manifest, dict) else None
+    return release if isinstance(release, str) and release else None
+
+
+def collect_firmware_release(proj: Path, cfg_data: dict, versions: dict[str, str]) -> None:
+    """Add a built .irisfw release string to versions when a local bundle is readable."""
+    candidates: list[Path] = []
+    firmware = cfg_data.get("firmware") if isinstance(cfg_data, dict) else None
+    if isinstance(firmware, str) and firmware:
+        candidates.append(proj / firmware)
+    build_dir = proj / "build"
+    if build_dir.is_dir():
+        candidates.extend(sorted(build_dir.glob("*.irisfw")))
+    seen: set[Path] = set()
+    for path in candidates:
+        resolved = path.expanduser()
+        if not resolved.is_absolute():
+            resolved = (proj / resolved).resolve()
+        if resolved in seen or not resolved.is_file():
+            continue
+        seen.add(resolved)
+        release = read_irisfw_release(resolved)
+        if release:
+            versions[".irisfw release"] = release
+            return
 
 
 def _audit_markdown_links(proj: Path, tracked_or_visible: list[Path], errors: list[str]) -> list[Path]:
@@ -734,6 +792,81 @@ _SOURCE_STATUS_RE = re.compile(
     r"github\.com|gitee\.com|gitlab\.com|gitcode\.com|oshwhub\.com|makerworld\.com",
     re.I,
 )
+
+
+_VERSION_PREFIX_RE = re.compile(r"^[vV]\d")
+_MD_TABLE_SEP_RE = re.compile(r"\|\s*:?-{3,}")
+_MD_LINK_OR_IMAGE_RE = re.compile(r"!?\[([^\]]*)\]\(")
+_MD_ATX_HEADING_RE = re.compile(r"(?m)^#{1,6}\s")
+_MD_FENCE_RE = re.compile(r"```")
+_CARD_EXCERPT_CHARS = 350
+
+
+def warn_version_prefix(versions: str | dict, warnings: list[str]) -> None:
+    """Warn when a firmware/project version starts with v/V plus a digit."""
+    if isinstance(versions, str):
+        items = [("version", versions)]
+    elif isinstance(versions, dict):
+        items = [(str(key), value) for key, value in versions.items()]
+    else:
+        return
+    flagged = [
+        f"{name}={value}"
+        for name, value in items
+        if isinstance(value, str) and _VERSION_PREFIX_RE.match(value)
+    ]
+    if flagged:
+        warnings.append(
+            "Firmware/project version starts with a leading v ("
+            + ", ".join(flagged)
+            + "). mosaico.ai prepends v when displaying firmware versions, which produces vv.... "
+            "Use a bare version such as 2.6.0-s31-unified-rc1 or 1.0.0 in PROJECT_VER, "
+            "version.txt, cmake_project_ver and the .irisfw release field."
+        )
+
+
+def _strip_optional_h1(text: str) -> str:
+    stripped = text.lstrip("\ufeff").lstrip()
+    match = re.match(r"^#\s+[^\n]*\n?", stripped)
+    if match:
+        stripped = stripped[match.end():].lstrip()
+    # Skip leading standalone hero-image lines before measuring prose excerpt length.
+    while True:
+        img = re.match(r"^!\[[^\]]*\]\([^)\n]*\)[ \t]*\n?", stripped)
+        if not img:
+            break
+        stripped = stripped[img.end():].lstrip()
+    return stripped
+
+
+def warn_card_summary(readme_name: str, project_cfg: dict, readme_text: str, warnings: list[str]) -> None:
+    """Warn when listing-card text would show raw Markdown on mosaico.ai."""
+    summary = project_cfg.get("summary") if isinstance(project_cfg, dict) else None
+    if isinstance(summary, str) and summary.strip():
+        issues = []
+        if _MD_TABLE_SEP_RE.search(summary):
+            issues.append("Markdown table separators")
+        if _MD_LINK_OR_IMAGE_RE.search(summary):
+            issues.append("Markdown links or images")
+        if _MD_ATX_HEADING_RE.search(summary):
+            issues.append("ATX headings")
+        if _MD_FENCE_RE.search(summary):
+            issues.append("code fences")
+        if issues:
+            warnings.append(
+                f"project.summary contains {', '.join(issues)}. "
+                "mosaico.ai listing cards render project.summary as plain text; "
+                "keep it free of Markdown tables, links, images, headings and code fences."
+            )
+        return
+    excerpt = _strip_optional_h1(readme_text or "")[:_CARD_EXCERPT_CHARS]
+    if excerpt and _MD_TABLE_SEP_RE.search(excerpt):
+        warnings.append(
+            f"{readme_name}: a Markdown table appears in the opening {_CARD_EXCERPT_CHARS} characters. "
+            "When project.summary is omitted, mosaico.ai auto-excerpts this text onto the listing card "
+            "and will include raw table pipes. Add a longer plain-text lead paragraph before any table, "
+            "or set project.summary when the CLI schema supports it."
+        )
 
 
 def warn_source_sharing(name: str, project_cfg: dict, website_cfg: dict, text: str, warnings: list[str]) -> None:
@@ -987,8 +1120,13 @@ def run_audit_repo(
             web_readme_txt,
             warnings,
         )
+        warn_card_summary(web_readme_rel, cfg_data.get("project", {}), web_readme_txt, warnings)
+    elif isinstance(cfg_data.get("project"), dict):
+        warn_card_summary("website/README.md", cfg_data.get("project", {}), "", warnings)
     ui_i18n = _audit_ui_i18n(proj, warnings)
     component_summary, versions = _audit_components_and_versions(proj, errors, warnings)
+    collect_firmware_release(proj, cfg_data, versions)
+    warn_version_prefix(versions, warnings)
     tracked_or_visible = _list_repo_files(proj)
     md_files = _audit_markdown_links(proj, tracked_or_visible, errors)
     _audit_hygiene(proj, tracked_or_visible, errors)

@@ -22,6 +22,14 @@ the firmware and assets to a server.
   reused code and artwork. Credit only actual sources. Confirm scope for supplied
   or generated material too. Do not infer permission from filenames, a matching
   keyword, a public repository or the presence of a credit.
+- For composite Ideas, keep multi-source attribution separate in `NOTICE.md`
+  and in the listing's attribution and license sections: code terms such as
+  MIT or Apache-2.0, character or community art under `CC BY-NC-SA`, and
+  AI-generated assets with their own provenance. Do not collapse those sources
+  into a single license line.
+- When a software `.irisfw` Idea has a companion 3D enclosure (`.3mf`) or
+  circuit (Gerber) hardware post on `mosaico.ai`, cross-reference it by the
+  6-digit Idea number or a related project link in the listing text.
 - Treat license indicators, brand names, font metadata, missing provenance and
   phrases such as “仅供本地评估” as review signals. Check context. Do not erase
   restrictions or infer a licensing decision. Confirm that the intended firmware,
@@ -43,6 +51,10 @@ so every software listing presents comparable facts instead of ad-hoc headings:
    target hardware (`ESP-Mosaico`, `ESP32-S31`), app version, the **Vibe Mode version
    developed and tested against** (plus `minimum_recovery_version` if set, or state
    “no minimum set”), and app UI language (`zh-CN` / `en` / bilingual).
+   Keep firmware version strings bare, without a leading `v` or `V`, in
+   `PROJECT_VER`, `version.txt` and the `.irisfw` `release` field (for example
+   `2.6.0-s31-unified-rc1` or `1.0.0`). `mosaico.ai` prepends `v` when it
+   displays firmware versions, so a leading `v` renders as `vv...`.
 2. **Peripherals and hardware** (`硬件与外设需求` / `Peripherals and hardware`):
    structured table distinguishing onboard peripherals, required vs. optional
    expansion modules, external accessories (wiring/power), and fallback behavior
@@ -78,6 +90,14 @@ Keep important UI, captions and credits visible at thumbnail size. Extend the
 scene or add a separate text area around a square capture. Do not stretch the UI
 or crop controls. Check contrast, glyphs, language, time and navigation. Preview
 both the listing card and carousel. Use locale-appropriate covers in each README.
+
+Listing cards on `mosaico.ai` show a short plain-text excerpt. Keep
+`project.summary` as clean prose when that field is present: no Markdown table
+separator pipes, `![` image links, `[text](http...)` links, `#` headings or
+triple-backtick fences. When `project.summary` is omitted, the site truncates
+the opening ~350 characters of `website/README.md`. Put a plain-text lead
+paragraph before any Markdown table so the card does not show raw table pipes.
+`audit-repo` and ZIP preview report these as non-blocking warnings.
 
 The pinned Utils validator enforces ZIP rules. The web editor can have narrower
 format support (use PNG or JPEG for cross-channel compatibility). Keep video and
@@ -128,6 +148,7 @@ the specified content type on the target service.
 
 - The public web editor also provides a dedicated **GitHub project link** field. Use that field when editing a published software listing.
 - Add camera, Ethernet, or battery boards only when appropriate for the app. Keep license statements in the project's license and listing documentation. The current schema uses `category_id` in place of the legacy `categories` field.
+- If the author schema later accepts `project.summary`, keep that value as plain text for listing cards. Until then, rely on the opening prose of `website/README.md`.
 - Declare each local image referenced in the README under `website.covers` or `website.resources`. Validate through the same compatible CLI that will package it. Release schema and file limits in the selected workspace at `submodule/esp-mosaico-utils/mosaico-tools/docs/ideas-file-release/README.md`
 
 To derive a device font for the current presentation text, run `subset-font` with the licensed source font and destination file.

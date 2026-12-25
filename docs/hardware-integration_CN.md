@@ -12,8 +12,21 @@
    只追问会影响方案的缺失信息。
 3. 由板级适配层管理驱动，限制队列长度，及时归还缓冲，避免阻塞 UI。
    失败、拔出和退出时释放资源，验证缺少设备和重试路径。
-4. 遵守[共享存储约定](../projects/AGENTS.md#nand-file-storage)，故障时保护用户文件。
+4. 遵守[共享存储约定](../projects/AGENTS.md#nand-file-storage)，将应用文件隔离在
+   `/nand/<app_slug>/` 下，故障时保护用户文件。
    [复用系统设置](vibe-settings_CN.md)，处理离线状态。
+5. 扩展槽规则见 `submodule/esp-mosaico-bsp/components/mosaico_module_mgr/README.md`。
+   Camera 与 Touch Expansion 仅使用左槽。两个槽共享子板 I2C 总线，活动驱动独占占用槽位。
+   模块缺失或热拔出时须降级到明确的界面状态。左槽 Camera 与 USB Serial/JTAG 引脚冲突，
+   日志与监视须改用 UART。
+6. 多板磁吸拓扑先在主机上用
+   `submodule/esp-mosaico-bsp/components/mosaico_wall_layout/README.md` 与
+   `submodule/esp-mosaico-bsp/components/mosaico_wall_touch/README.md`
+   演练可移植布局和跨屏滑动逻辑，再在实机上用
+   `submodule/esp-mosaico-bsp/components/mosaico_wall_link/README.md`
+   验证双 BMM150 与 ESP-NOW 对端行为。
+7. 复用模块化 USB Host、硬件 JPEG/PPA、音频/DSP 或 C11 画布/字体组件时，查阅
+   [上游参考文档](README_CN.md#上游参考文档)。
 
 ## 显示与功耗
 

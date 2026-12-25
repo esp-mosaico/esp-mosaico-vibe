@@ -28,10 +28,13 @@ from pathlib import Path
 
 from audit_repo import (
     publication_reminders,
+    read_irisfw_release,
     review_document,
+    warn_card_summary,
     warn_cover_ratios,
     warn_listing_spec,
     warn_source_sharing,
+    warn_version_prefix,
     check_source_icon as _check_source_icon,
     cover_errors,
     run_audit_repo,
@@ -730,22 +733,47 @@ print(json.dumps(result))
     return json.loads(result.stdout.strip().splitlines()[-1])
 
 
+def _packaged_firmware_release(archive: zipfile.ZipFile, manifest: dict) -> str | None:
+    """Read the firmware release from the ZIP manifest or the nested .irisfw bundle."""
+    firmware = manifest.get("firmware") if isinstance(manifest, dict) else None
+    if not isinstance(firmware, dict):
+        return None
+    release = firmware.get("release")
+    if isinstance(release, str) and release:
+        return release
+    path = firmware.get("path")
+    if not isinstance(path, str) or not path:
+        return None
+    try:
+        return read_irisfw_release(archive.read(path))
+    except KeyError:
+        return None
+
+
 def publication_check(package: Path, project: Path, stage: str, kind: str | None) -> dict:
     """Inspect the validated archive itself, including when no source checkout is available."""
     errors, review, warnings, covers = [], [], [], []
     with zipfile.ZipFile(package) as archive:
         manifest = json.loads(archive.read("manifest.json"))
-        review_document("manifest.json", json.dumps(manifest.get("project", {}), ensure_ascii=False),
+        project_cfg = manifest.get("project", {}) if isinstance(manifest.get("project"), dict) else {}
+        review_document("manifest.json", json.dumps(project_cfg, ensure_ascii=False),
                         errors, review)
+        firmware_release = _packaged_firmware_release(archive, manifest)
+        if firmware_release:
+            warn_version_prefix({"firmware.release": firmware_release}, warnings)
         website = manifest.get("website", {})
+        readme_name = "website/README.md"
+        readme_text = ""
         for field in ("readme", "changelog"):
             if website.get(field):
                 name = website[field]["path"]
                 text = archive.read(name).decode("utf-8-sig")
                 review_document(name, text, errors, review)
                 if field == "readme":
+                    readme_name, readme_text = name, text
                     warn_listing_spec(name, text, warnings)
-                    warn_source_sharing(name, manifest.get("project", {}), website, text, warnings)
+                    warn_source_sharing(name, project_cfg, website, text, warnings)
+        warn_card_summary(readme_name, project_cfg, readme_text, warnings)
         for item in website.get("covers", []):
             name = item["path"]
             raw_cover = archive.read(name)

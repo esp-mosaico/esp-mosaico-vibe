@@ -15,7 +15,21 @@ For a feasibility question stop after reporting supported configurations, eviden
 3. Keep drivers in the board adapter. Bound queues, return buffers, avoid blocking the UI
    and release resources on failure, removal and shutdown. Exercise missing devices and retries.
 4. Follow the [shared storage rules](../projects/AGENTS.md#nand-file-storage).
-   Preserve user files on errors. [Reuse device settings](vibe-settings.md) and handle offline use.
+   Isolate application files under `/nand/<app_slug>/`. Preserve user files on
+   errors. [Reuse device settings](vibe-settings.md) and handle offline use.
+5. Follow expansion-slot rules in `submodule/esp-mosaico-bsp/components/mosaico_module_mgr/README.md`.
+   Camera and Touch Expansion use the left slot only. Both slots share the
+   subboard I2C bus; an active driver claims a slot exclusively. Missing or
+   hot-unplugged modules must degrade to a clear UI state. Left-slot Camera pin
+   conflicts with USB Serial/JTAG require UART logging and monitoring.
+6. For multi-board magnetic topology, exercise portable layout and cross-screen
+   swipe logic on the host first with
+   `submodule/esp-mosaico-bsp/components/mosaico_wall_layout/README.md` and
+   `submodule/esp-mosaico-bsp/components/mosaico_wall_touch/README.md`, then
+   validate dual-BMM150 and ESP-NOW peer behavior on hardware with
+   `submodule/esp-mosaico-bsp/components/mosaico_wall_link/README.md`.
+7. When reusing modular USB Host, hardware JPEG/PPA, audio/DSP, or C11
+   canvas/font components, check [Upstream references](README.md#upstream-references).
 
 ## Display and power
 

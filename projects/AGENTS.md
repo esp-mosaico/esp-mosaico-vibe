@@ -65,10 +65,18 @@ template-owned settings and keep application-specific policy in the application.
 - Prefer reusable instance buffers, memory pools or ring buffers in high-frequency
   or latency-sensitive paths. Avoid repeated heap allocation in those paths.
 
+- ESP32-S31 has `512 KB` of internal SRAM and a `16 MB` NOR Flash budget. Keep
+  internal SRAM free for Wi-Fi, TLS, audio DMA and RTOS stacks. Place decoded
+  images, font/glyph caches, audio ring buffers and large arenas in PSRAM, and
+  verify large embedded assets fit within `16 MB` NOR Flash alongside the
+  retained `vibe_mode` prefix.
+
 ## NAND file storage
 
 - Use the storage component and patched dependencies from the pinned BSP.
   Use its public file storage interface for the volume shared with Vibe Mode.
+  Isolate application-owned files under `/nand/<app_slug>/` so multiple Ideas
+  and Vibe Mode coexist without path collisions on the shared volume.
   Before unmount or format, prevent new access, drain pending I/O and close all
   open files across tasks. If draining fails, postpone maintenance.
   Never format automatically after a mount or write failure. Preserve user

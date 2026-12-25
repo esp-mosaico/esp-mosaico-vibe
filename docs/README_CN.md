@@ -34,9 +34,13 @@
 - [从 Hello World 创建最小 UI 应用](project-init_CN.md) · [从引擎示例创建游戏](game-development_CN.md#从引擎示例开始)
 
 - [Hello Mosaico](https://github.com/esp-mosaico/mosaico-idea-hello/tree/c6e9a315f4ac117dc1f7e46ac153542a79a17310)
+- [模块化 USB Host 与媒体组件](https://github.com/esp-mosaico/mosaico-idea-usb-host/tree/ac7ecf1ce53c986551e3c873dfe0775453d12c73) — 无 UI 的 ESP-IDF 组件：`usbh` USB Host、硬件 JPEG/PPA、Opus/MP3/WAV 音频、`/nand` 媒体存储、Vibe 设置/Wi-Fi，以及回调式 Iris JPEG 截图。
+- [独立 C11 SDK 组件](https://github.com/esp-mosaico/mosaico-idea-sdk/tree/f4157393bed39512a567a34959f406cd13bfb864) — 可在主机与 ESP32-S31 上使用的 C11 组件：`mosaico_gfx` 2D 光栅化、PSRAM 上的 `mosaico_canvas_font`/`mosaico_fonts`、`mosaico_dsp` FFT/YIN、`mosaico_audio`、农历、二维码和时区。
 - [utils 命令指南](https://github.com/esp-mosaico/esp-mosaico-utils/blob/78aa2ebec77587afbedb844868d0e60be9049c77/mosaico-tools/README.md)
 - [BSP 示例](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/2d083e44e6d78769a91920490341ad3c94c6bf51/README.md#examples)
 - [Raylib Lite Engine 源码参考（版本见 utils 的 raylib-toolchain.json）](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
+
+应用可通过 `idf_component.yml` 从这些锁定参考中拉取单个无环组件，无需复制整个仓库，也无需重新实现编解码器和 USB 协议栈。
 
 从锁定的 Utils 与 BSP 入口查阅组件文档和示例。GSP 以工程实际解析的组件为准，游戏参考资料见游戏开发指南。
 

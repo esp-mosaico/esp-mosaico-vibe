@@ -30,6 +30,15 @@ reader supplies a snapshot. Networking, time sync and caching belong to the app.
    storage for large files. Preserve the immutable partition prefix. Cancel or
    drain work before sleep and restore required services after wake.
 
+For voice, wake-word and streaming audio or AI workloads on the onboard ES8311,
+start from a pinned BSP voice example such as
+`submodule/esp-mosaico-bsp/examples/voice_wake_cmd`, or from a cloud voice
+session. Run capture, codec/DSP and network sessions on dedicated workers off
+the UI thread. Place stream, glyph and image caches in PSRAM so ESP32-S31's
+512 KB internal SRAM stays available. When `mosaico_shared_get()` Wi-Fi
+credentials are absent or activation is pending, fall back cleanly to an
+offline or retry state.
+
 ## Verification
 
 Inject fixed time, corrected time, missing credentials, timeout, malformed data
