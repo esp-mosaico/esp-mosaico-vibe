@@ -2,8 +2,8 @@
 name: mosaico-power
 description: >
   Analyze battery use, DFS-related panel artifacts, AOD, sleep transitions and wake
-  failures (续航、低功耗、降频花屏、唤醒黑屏). Start from configuration. Excludes generic logging,
-  driver selection and ordinary rendering optimization.
+  failures (续航、低功耗、降频花屏、唤醒黑屏). Start from configuration. Excludes log-only requests
+  (even for wake failures), driver selection and ordinary rendering optimization.
 ---
 
 # ESP-Mosaico power management
