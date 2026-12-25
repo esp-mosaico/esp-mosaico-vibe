@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "primary": "mosaico-ui",
+    "also": [],
+    "boundary": "Design and scaffold a GSP weather clock reusing Vibe Mode network configuration; confirm unsettled UI before implementation and stop before device flashing or release packaging"
+  },
+  {
+    "id": 2,
+    "primary": "mosaico-demo-port",
+    "also": ["mosaico-ui"],
+    "boundary": "Map the HTML weather animation to a native Mosaico UI screen (decorative animation is UI, not game); stop before unrequested hardware flashing"
+  },
+  {
+    "id": 3,
+    "primary": "mosaico-game-development",
+    "also": [],
+    "boundary": "Create and simulate the Snake game with Raylib Lite Engine via mosaico.py; stop before flashing a physical board or packaging for Ideas"
+  },
+  {
+    "id": 4,
+    "primary": "mosaico-frame-perf",
+    "also": [],
+    "boundary": "Verify the GSP Canvas engine and diagnose frame time and rendering memory stalls; stop at diagnosis before redesigning UI or writing to a device"
+  },
+  {
+    "id": 5,
+    "primary": "mosaico-power",
+    "also": [],
+    "boundary": "Inspect power, DFS, and display configuration offline first; stop before editing code, frame profiling, or connecting to hardware"
+  },
+  {
+    "id": 6,
+    "primary": "mosaico-idea-review",
+    "also": [],
+    "boundary": "Run a read-only acceptance, localization, and hardware-coverage review of the current app; stop without code edits, device writes, or packaging"
+  },
+  {
+    "id": 7,
+    "primary": "mosaico-ideas-release",
+    "also": [],
+    "boundary": "Package the project, validate locally, and upload as a new Ideas draft; stop before submitting for review, publishing, or flashing hardware"
+  },
+  {
+    "id": 8,
+    "primary": "mosaico-device-operations",
+    "also": [],
+    "boundary": "Coordinate device ownership and install the existing firmware onto the selected board via mosaico.py with live acceptance evidence; do not switch boards, rebuild, or force ROM mode"
+  },
+  {
+    "id": 9,
+    "primary": "mosaico-ui",
+    "also": [],
+    "boundary": "Implement in-app Chinese/English localization and switching in the GSP app; stop before flashing a device or modifying Ideas listings"
+  },
+  {
+    "id": 10,
+    "primary": "mosaico-hardware",
+    "also": ["mosaico-ui"],
+    "boundary": "Check camera and NAND module feasibility first and implement the UI using mock data; stop before live peripheral driver integration or device operations"
+  },
+  {
+    "id": 11,
+    "primary": "mosaico-ideas-release",
+    "also": [],
+    "boundary": "Validate the Ideas release ZIP locally only; stop before draft upload, submission, or publication"
+  },
+  {
+    "id": 12,
+    "primary": "mosaico-ideas-release",
+    "also": [],
+    "boundary": "Validate and update only the firmware artifact of the published Idea while keeping existing listing metadata and icons unchanged; do not flash local hardware"
+  },
+  {
+    "id": 13,
+    "primary": "mosaico-demo-port",
+    "also": ["mosaico-ui"],
+    "boundary": "Select the Vibe workspace and external project explicitly, preserve the standalone repo layout and LVGL engine unless migration is requested, and map it to Mosaico; stop before device writes"
+  },
+  {
+    "id": 14,
+    "primary": "gsp-sim",
+    "also": [],
+    "boundary": "Run the native PC simulator on the selected existing GSP implementation only; stop without connecting to or flashing a physical board"
+  },
+  {
+    "id": 15,
+    "primary": "mosaico-idea-icons",
+    "also": [],
+    "boundary": "Create and export editable SVG and small PNG launcher icons; stop before altering Ideas listing metadata or uploading packages"
+  },
+  {
+    "id": 16,
+    "primary": "espressif-env-setup",
+    "also": [],
+    "boundary": "Install a fresh ESP-IDF checkout at pinned SHA 7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe for esp32s31 preserving existing SDKs through the first verification build; stop before device operations"
+  },
+  {
+    "id": 17,
+    "primary": "idf-low-noise-build",
+    "also": [],
+    "boundary": "Verify the pinned ESP-IDF checkout and compile firmware locally for testing; stop before flashing hardware or creating an Ideas release ZIP"
+  },
+  {
+    "id": 18,
+    "primary": "mosaico-power",
+    "also": [],
+    "boundary": "Analyze and tune idle sleep, display power, and touch-wake configuration; stop before frame profiling without measured stalls or unrequested device writes"
+  },
+  {
+    "id": 19,
+    "primary": "mosaico-hardware",
+    "also": ["mosaico-game-development"],
+    "boundary": "Check IMU and haptics board feasibility and ownership first, then integrate tilt controls and vibration into the Raylib game; stop before unrequested live device writes"
+  },
+  {
+    "id": 20,
+    "primary": "mosaico-hardware",
+    "also": [],
+    "boundary": "Assess 3x3 keypad expansion and per-LED control capability and feasibility only; stop before creating a project, writing code, or touching hardware"
+  },
+  {
+    "id": 21,
+    "primary": "mosaico-ui",
+    "also": [],
+    "boundary": "Evaluate and preview the visual UI concept from the design mockup only; stop before initializing a project, running gsp-sim, or installing an SDK"
+  },
+  {
+    "id": 22,
+    "primary": "mosaico-demo-port",
+    "also": ["mosaico-game-development"],
+    "boundary": "Map the HTML puzzle mechanics and scoring parity and implement/simulate in Raylib Lite; stop before hardware flashing or Ideas packaging"
+  },
+  {
+    "id": 23,
+    "primary": "mosaico-game-development",
+    "also": [],
+    "boundary": "Diagnose and fix Raylib frame pacing during scoring within the game runtime (excluding GSP frame-perf); stop before unrequested device writes"
+  },
+  {
+    "id": 24,
+    "primary": "mosaico-device-operations",
+    "also": [],
+    "boundary": "Coordinate ownership and read live logs from the specified device via mosaico.py only; do not switch boards, edit power configuration, or treat the symptom as write/recovery authorization"
+  },
+  {
+    "id": 25,
+    "primary": "mosaico-idea-review",
+    "also": [],
+    "boundary": "Check bilingual localization coverage in read-only mode only; stop without modifying UI screens, translations, device state, or packages"
+  }
+]

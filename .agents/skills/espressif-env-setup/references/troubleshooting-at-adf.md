@@ -61,14 +61,7 @@ Linux / macOS：补装前若自定义则先 `export IDF_TOOLS_PATH=...`，再
 
 ## Q-AT2: esp-at 克隆很快，但 `build.py install` 克隆 esp-idf 超时
 
-**原因**：未配置乐鑫 `insteadOf`，或本机残留旧极狐**按仓库** `insteadOf`（比乐鑫总开关更具体，会劫持 `esp-wifi` 等 submodule），或仍只用旧文档的极狐直链。
-
-**处理：**
-```bash
-# 先按 mirrors.md 清除全部 jihulab url.*（勿只 unset 总开关）
-git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"
-```
-然后**用 GitHub URL** 重新克隆 AT（或在已有仓库内确保后续 git 走重定向），必要时删除不完整的 `esp-at/esp-idf` 后再执行 `build.py install`。详见 `esp-at.md` / `mirrors.md`。
+按[镜像指引](mirrors.md)验证失败仓库的来源和提交，按需对该模块使用单次覆盖。
 
 ---
 
@@ -95,11 +88,4 @@ git config --global url."https://git.espressif.com.cn/".insteadOf "https://githu
 
 ## Q-ADF3: v2.x `git submodule update` 拉 IDF 超时
 
-**原因**：未配置乐鑫 `insteadOf`，submodule 仍走 GitHub；或本机残留旧极狐**按仓库**配置，比乐鑫总开关更优先。
-
-**处理：**
-```bash
-# 先按 mirrors.md 清除全部 jihulab url.*（勿只 unset 总开关）
-git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"
-```
-然后在 ADF 仓库内重试 `git submodule update --init --recursive`。详见 `esp-adf.md` / `mirrors.md`。
+按[镜像指引](mirrors.md)验证失败仓库的来源和提交，按需对该模块使用单次覆盖。

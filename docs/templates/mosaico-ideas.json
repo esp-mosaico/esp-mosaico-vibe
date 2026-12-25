@@ -1,0 +1,39 @@
+{
+  "schema": "mosaico-ideas/project-release/1",
+  "project": {
+    "title": "{{应用名称}}",
+    "content_type": "software",
+    "boards": [],
+    "tags": [
+      "esp-mosaico",
+      "tools"
+    ]
+  },
+  "firmware": "build/my_app-system-update.irisfw",
+  "website": {
+    "readme": "website/README.md",
+    "changelog": "website/CHANGELOG.md",
+    "covers": [
+      "website/covers/cover-hero.png"
+    ]
+  },
+  "device": {
+    "default_locale": "zh-CN",
+    "presentations": {
+      "zh-CN": {
+        "mode": "generate",
+        "name": "{{应用名称}}",
+        "description": "{{应用简介}}",
+        "font": "device/NotoSansSC-Idea.otf",
+        "icon": "device/icon.png"
+      },
+      "en": {
+        "mode": "generate",
+        "name": "{{APP_NAME}}",
+        "description": "{{SUMMARY}}",
+        "font": "device/NotoSansSC-Idea.otf",
+        "icon": "device/icon.png"
+      }
+    }
+  }
+}

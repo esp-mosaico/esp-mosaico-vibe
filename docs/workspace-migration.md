@@ -32,30 +32,6 @@ do not reuse an old wrapper's build directory or installation bundle. Existing
 apps that deliberately use an Engine checkout still need the source-override
 migration described in the game guide.
 
-## Current source layout
-
-| Owner | Path |
-| --- | --- |
-| Product launcher, templates and build runner | `submodule/esp-mosaico-utils/mosaico-tools/` |
-| Vibe Mode firmware bundle | Multi-source Recovery API, cached under `~/.espressif/esp-mosaico/vibe-mode-firmware/` |
-| Recovery staging project | `submodule/esp-mosaico-utils/mosaico-tools/recovery/` |
-| Application adapter and Recovery ABI | `submodule/esp-mosaico-utils/mosaico-tools/` |
-| Shared GSP acquisition and Ideas resources | `submodule/esp-mosaico-utils/shared/` |
-| Product board/peripheral examples | `submodule/esp-mosaico-bsp/` |
-| Game runtime | Registry `espressif2022/raylib-lite-engine` (version pinned in utils' `mosaico-tools/raylib-toolchain.json`) |
-| Host and blank-game launcher/Board tools | Verified source cache reported by `game prepare --json` |
-| Published games and their private launcher/Board adapters | Registry example cache reported by `game prepare --example <name> --json` |
-
-Vibe Mode sources and precompiled binaries are not checked into utils; `mosaico.py
-recover` fetches and verifies reviewed bundles from the multi-source Recovery API
-on demand (or uses `--recovery-bundle-dir` for local bundles). Source builds
-require an explicit external firmware project (`--source current --source-path PATH`).
-Update CMake includes, component paths,
-automation and fixtures to `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
-(or [upstream references](README.md#upstream-references)).
-Recovery component names, command names, protocol fields and ABI identifiers remain.
-Do not replace every occurrence of `recovery` mechanically.
-
 ## Workspace configuration and applications
 
 The workspace `.mosaico.json` uses `schema_version: 2`. Recreate/check its paths
@@ -79,9 +55,8 @@ release in `main/idf_component.yml`, which conflicts with the updated pins in
 `submodule/esp-mosaico-utils`. Migrate existing applications deliberately rather
 than modifying utils components or `managed_components/`:
 
-1. Align `espressif/esp-gsp` in the application's `main/idf_component.yml` to
-   the pinned version in `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`
-   (matching `mosaico-tools/templates/hello_world/main/idf_component.yml`).
+1. Align the app's `espressif/esp-gsp` dependency with the pinned Hello World
+   manifest and verify [component and tool versions](mosaico-cli.md#gsp-versions).
 2. If the project's root `CMakeLists.txt` does not register its local Iris
    checkout before including `mosaico_idf_project.cmake`, add `MOSAICO_ESP_IRIS_ROOT`
    and append `"${MOSAICO_ESP_IRIS_ROOT}/components/esp_iris"` to
@@ -97,24 +72,5 @@ than modifying utils components or `managed_components/`:
    `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
    for full upgrade details.
 
-## Device and Gateway compatibility
 
-0.2 uses Gateway API 2, Iris wire version 2, Recovery ABI 2, the
-`mosaico-retained-test-2m-v2` layout and `esp-iris-system-update/0.2` bundles.
-The retained partition is `vibe_mode` (`app/test`); the application partition is
-`main_app` (`app/ota_0`). Old bundles cannot be migrated by changing a version string.
-Old 0.1 devices/Gateways require their original environment to preserve evidence
-and finish operations. Host state is isolated under `esp-mosaico/0.2`; old accounts
-and resumable upload state are not automatically imported.
-
-Before base restoration, preserve logs, valid Core Dumps and required data, release
-the old owner through its normal workflow, and follow [update selection](mosaico-cli.md#select-an-update-method).
-Use `mosaico.py recover` for an unverified/incompatible base, then verify live identity,
-Vibe Mode readiness and the intended application across reboots. Do not erase flash
-or overwrite retained identity/credentials to bypass migration checks.
-For existing 0.2 Gateway history, follow [project storage](project-gateway.md#project-history-and-evidence),
-including independent state/credential backups before database upgrades.
-
-The exact ESP-IDF revision and Python/target requirements remain those in
-[AGENTS.md](../AGENTS.md). Source updates do not automatically replace reviewed
-prebuilt firmware or update a connected device.
+Finish device operations and back up history before upgrading legacy tools. See the [Utils migration guide](README.md#upstream-references) (`submodule/esp-mosaico-utils/mosaico-tools/docs/migration-0.2.md`).

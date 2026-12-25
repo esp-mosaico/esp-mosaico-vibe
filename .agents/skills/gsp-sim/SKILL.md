@@ -1,17 +1,25 @@
 ---
 name: gsp-sim
-description: Preview generated GSP applications with the pinned ESP-GSP sim_bridge and shared native C backend.
+description: >
+  Exercise a selected GSP app on a PC with its native C backend (GSP
+  模拟器、电脑上预览已有工程、不烧录调试). Requires an implementation to run. Excludes concept mockups,
+  game simulation and physical-device acceptance.
 ---
 
 # GSP application preview
 
-Read the [product preview guide](../../../submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md).
-Check exact pinned ESP-GSP and GSPC versions in
-`submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json` and
-`submodule/esp-mosaico-utils/mosaico-tools/.gspc_version` (initialize utils first
-if absent). Create an application with `python mosaico.py project init <name>`;
-the template is owned by utils, and there is no pre-created Hello World in this
-workspace.
+Before running workspace commands, check the selected root and `docs/project-init.md`.
+Prepare only missing pinned dependencies for the requested stage, preserve local
+edits, and resume the original task. Offline, report gaps and use verified local inputs.
+
+Resolve the workspace from the current Vibe root or `ESP_MOSAICO_VIBE`.
+Select an implemented GSP application. Follow `docs/project-init.md` for
+first preview and the pinned `submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md`
+for rendering modes. Use `docs/preview-troubleshooting.md` for connection failures.
+
+For offline checks compare the selected app’s resolved ESP-GSP and compiler
+requirements with local tools. A runnable binary or an old build directory
+alone cannot establish compatibility. Do not start a build for a status request.
 
 After the first application build/reconfigure resolves the pinned ESP-GSP component:
 
@@ -20,16 +28,7 @@ python mosaico.py project sim --project projects/<name> --interactive
 python mosaico.py project sim --project projects/<name> --headless --duration 3
 ```
 
-The public command selects explicit --project, current application, valid user
-default or the sole created app. No internal Vibe Mode firmware or template directory is
-selected implicitly. Native sim_bridge executes the application's portable C UI;
-keep board/FreeRTOS/Iris out of the scene owner's `components/<name>/host/`
-adapter. The runner falls back to `pc/` for older applications. Preserve
-480×480 RGB565 and the shared scene.
-
-Use --scene, --scene-only or --dump-ppm PATH only for static rendering; they do not run C
-callbacks. Validate clicks, held input, counters and timers using the native
-backend before device work. Tool resolution and preview orchestration are owned
-by mosaico-tools; do not copy them into the workspace or an application.
-
-Report the inspected flows, simulator evidence and remaining hardware-validation gaps.
+Confirm that the native backend ran and exercise a real callback with visible state
+change. Scene-only rendering cannot verify interactions or produce behavioral
+evidence. Check clicks, held input, counters and timers as applicable. Keep
+hardware dependencies outside the portable UI. Report remaining board checks.

@@ -1,14 +1,14 @@
-# ESP 电源模式与设置
+# Runtime power modes
 
-| 模式 | 怎么设置 | 保留能力 |
+| Mode | Example setup | Behavior |
 | --- | --- | --- |
-| 固定高频 | `esp_pm_configure()` 的 min/max 都设 320 MHz | 正常运行，作为功耗对照 |
-| DFS | 开启 `CONFIG_PM_ENABLE`，配置 40–320 MHz，`light_sleep_enable=false` | 在线通信、显示和输入；空闲降频 |
-| 自动 light sleep | DFS 基础上启用 `CONFIG_FREERTOS_USE_TICKLESS_IDLE`，`light_sleep_enable=true` | 由空闲调度及 PM 锁决定进入；Wi-Fi/USB 需支持对应协同 |
-| 手动 light sleep | 排空外设 → 配置唤醒源 → `esp_light_sleep_start()` → 恢复外设 | RAM 和进程保留，函数返回后继续执行 |
-| Deep sleep | 持久化必要状态 → 配置唤醒源 → `esp_deep_sleep_start()` | 唤醒重新启动，普通 RAM/任务不保留 |
+| Fixed high frequency | Set both limits to 320 MHz in `esp_pm_configure()` | Active baseline |
+| DFS | Enable `CONFIG_PM_ENABLE`, use 40–320 MHz and `light_sleep_enable=false` | Keep communication, display and input available while scaling clocks |
+| Automatic light sleep | Add `CONFIG_FREERTOS_USE_TICKLESS_IDLE` and `light_sleep_enable=true` | Depends on idle time, locks and Wi-Fi/USB cooperation |
+| Manual light sleep | Drain peripherals, configure wake, call `esp_light_sleep_start()` and restore | RAM and process state retained |
+| Deep sleep | Persist required state, configure wake and call `esp_deep_sleep_start()` | Restarts on wake without normal RAM or tasks |
 
-## DFS 示例
+## DFS example
 
 ```c
 #include "esp_pm.h"
@@ -21,31 +21,50 @@ esp_pm_config_t config = {
 ESP_ERROR_CHECK(esp_pm_configure(&config));
 ```
 
-40 MHz 是本板可用的候选下限；先完成 [显示 DMA 保护](dfs-display.md)。配置下限不等于固定在该频率，20 MHz 尚不作为默认值。需要降频时让空闲任务阻塞，检查 PM 锁是否长期持有。
+Check [display DMA protection](dfs-display.md) before trying 40 MHz as a lower
+bound. A configured minimum says nothing about time spent there. Keep 20 MHz
+experimental. Allow idle tasks to block and look for long-held PM locks.
 
-## Light sleep 进退顺序
+## Entering and leaving light sleep
 
-1. 停止动画、等待最后一帧及 DMA 完成；按需求保留面板画面或关闭显示。
-2. 暂停使用总线的任务；手动睡眠路径先处理 Wi-Fi/USB，见 [外设配置](sleep-peripherals.md)。
-3. 仅配置应用需要的唤醒源，核对板级引脚和空闲电平，避免立刻误唤醒。额外启用 IMU 或 `esp_sleep_enable_timer_wakeup()` 时单独验证，不沿用为默认配置。
-4. 检查唤醒配置返回值，调用 `esp_light_sleep_start()`；失败走外设恢复路径。
-5. 返回后恢复外设、用户亮度和页面，再处理输入。
+1. Stop animations and wait for the last frame and DMA. Choose panel retention or display off.
+2. Quiesce bus users. For manual sleep prepare [Wi-Fi and USB](sleep-peripherals.md).
+3. Verify wake pins and inactive levels to avoid immediate wake. Test optional IMU or `esp_sleep_enable_timer_wakeup()` paths separately.
+4. Check wake configuration results. Call `esp_light_sleep_start()` and restore peripherals even if entry fails.
+5. Restore user brightness and the page before processing new input.
 
-保留触摸/IMU 唤醒时不能切断对应芯片供电。Deep sleep 的唤醒源需使用目标芯片支持的接口，不能直接照搬 light sleep GPIO 配置。产品息屏时间与 DFS 停动画阈值分别设置。
+Keep wake sensors powered. Verify deep-sleep wake support separately from light
+sleep GPIOs. Keep screen timeout independent of idle animation throttling.
 
-## Vibe 实现与版本边界
+## Firmware example
 
-以下是具备 `CONFIG_VIBE_DFS_ENABLE`、`CONFIG_VIBE_LIGHT_SLEEP_ENABLE` 和
-`CONFIG_VIBE_USB_WAKEUP` 的 Vibe 固件配置参考。公开 utils 随附已审查固件包；
-具体开关、阈值和唤醒支持应按安装的固件版本核对。此表不表示其他 App 自动继承这些策略。
+This historical example applies only to firmware with `CONFIG_VIBE_DFS_ENABLE`,
+`CONFIG_VIBE_LIGHT_SLEEP_ENABLE` and `CONFIG_VIBE_USB_WAKEUP`. Verify the
+installed build. Other apps must implement their own policy. A dark display
+does not prove MCU sleep.
 
-| 状态 | 进入与配置 | 显示、通信与退出 |
+| State | Conditions | Behavior |
 | --- | --- | --- |
-| 正常运行 / DFS | `CONFIG_VIBE_DFS_ENABLE=y`，40–320 MHz，自动 light sleep 关闭 | 随任务与 PM 锁调频，不能按下限推断实际驻留 |
-| 在线空闲 | 输入和业务同时安静 15 秒，页面及外设准入通过 | 停动画、AOD 20%、每秒业务轮询；首次触摸执行操作，首次 AI 仅恢复当前页 |
-| 待机过渡 | `CONFIG_VIBE_LIGHT_SLEEP_ENABLE=y`；首页 AI 或自动息屏超时 | 约 900 ms 动画后排空最终帧；保留 AOD，USB 主机仍活跃时延后硬件睡眠 |
-| 手动 light sleep | 业务、存储、外设和唤醒源准备通过；USB 条件见[外设配置](sleep-peripherals.md#usb) | 停 Wi-Fi，面板保持供电与画面；AI、触摸或 USB host resume 唤醒同一进程，回首页并恢复用户亮度、联网 |
+| Active DFS | DFS enabled at 40–320 MHz, automatic light sleep off | Tasks and locks determine actual frequency |
+| Online idle | 15 s without input or business activity and allowed peripherals/page | Stop animations, 20% AOD, poll once per second. First touch acts, first AI press only restores the page. |
+| Standby transition | Light sleep enabled, AI on home or screen timeout | About 900 ms of animation, drain final frame, keep AOD. Defer sleep while USB host is active. |
+| Manual light sleep | App, storage, peripherals and wake sources ready | Stop Wi-Fi. Keep panel powered. AI, touch or supported USB resume wakes the same process and restores home, brightness and network. |
 
-自动息屏默认“永不”，已有 NVS 设置优先；可选 1/2/5/10 分钟。“永不”不禁用在线空闲或首页 AI 手动睡眠。15 秒在线空闲本身不触发硬件睡眠。
-此配置不初始化 IMU、不配置运动唤醒或周期定时查电量；睡前挂起未使用的 IMU。触摸维持正常扫描；睡眠唤醒的触摸/AI 消费到释放，避免回首页误操作。
-USB 的进入条件与验收项见[外设配置](sleep-peripherals.md#usb)；历史电流不能用于证明所用固件版本的功耗。
+In this example the default timeout is never, with saved preferences taking
+precedence and 1/2/5/10 minute options. Never still allows idle and manual sleep.
+Online idle alone does not trigger hardware sleep. The idle IMU is suspended
+without motion wake or periodic battery reads. Touch scans normally. Consume
+wake touches and AI presses through release. See [USB conditions](sleep-peripherals.md#usb).
+
+## Hello Mosaico application
+
+Paths here are relative to the separate Hello Mosaico repository (`docs/README.md#upstream-references`).
+Compare `components/mosaico_power/factory_power.c` with `components/app_display/`.
+The app uses a 40 MHz lower bound, project maximum and manual sleep. The sleep
+clock keeps panel Idle/AOD during updates and MCU sleep, updating the sparse
+clock every five seconds. Measure steady display, refresh and wake separately.
+
+That revision disables direct PSRAM transfers in a private build copy for a
+specific BSP. For stripes, compare fixed frequency and DFS, full and chunked
+updates, direct DMA and SRAM staging. Verify the last completion and record
+the BSP revision before proposing a change. Preserve shared BSP sources.

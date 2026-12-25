@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Hardware"
+  short_description: "Check module feasibility, slot conflicts and BSP driver integration"
+  default_prompt: "Use $mosaico-hardware to check feasibility, dependencies and conflicts for my board and modules."

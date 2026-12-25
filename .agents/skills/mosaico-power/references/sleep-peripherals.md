@@ -1,47 +1,59 @@
-# 各模块功耗设置
+# Peripheral power settings
 
-## 显示：CO5300 OLED
+## CO5300 OLED
 
-以下是本模组的命令序列；优先通过驱动/BSP 执行，与绘图串行，切换前等待 DMA 完成。
+Prefer the panel driver or BSP. These hexadecimal sequences describe this
+module. Serialize with drawing and drain DMA before switching modes.
 
-| 模式 | 进入 | 恢复 |
+| Mode | Enter | Restore |
 | --- | --- | --- |
-| 普通显示调暗 | 页 0 下 `51 xx` 设置面板亮度 | 恢复用户亮度 |
-| AOD，保留画面 | `FE 00 → 51 xx → 39`；本模组 20% 使用 `xx=33`，均为十六进制 | `FE 00 → 38`，再恢复用户亮度 |
-| 黑屏睡眠 | `28 → 10`：Display OFF、Sleep IN | Sleep OUT `11`，按驱动延时并恢复画面，再 Display ON `29` |
+| Dim | Page 0, `51 xx` for brightness | Restore the user's level |
+| AOD with retained frame | `FE 00 → 51 xx → 39` with `xx=33` for 20% on this module | `FE 00 → 38` and restore brightness |
+| Display off and sleep | `28 → 10` | Sleep out `11`, observe driver delay, display on `29` |
 
-AOD 不保证原有渐变/灰度效果，需检查文字可读性。`28 → 10` 不能保持可见画面；检查驱动是否额外进入 Deep Standby，需要复位才能恢复。
-软件 RGB 压暗、面板亮度和 AOD 是不同设置；停止 SPI 传输不会停止 OLED 发光。大面积黑/深色通常比白色省电，具体数据见 [颜色表](measurements.md#显示颜色)。
+Check text and gradients under AOD. Display off cannot retain a visible frame.
+Deep standby may require reset and reinitialization. Software dimming, panel
+brightness and AOD have different effects. Stopping SPI transfers does not
+stop OLED emission. Compare [full-screen colors](measurements.md#display-colors).
 
-## 触摸
+## Touch
 
-BSP 产品说明标注 CST9217，`onboard/display.c` 使用 `esp_lcd_touch_new_i2c_cst9220()`。
-下表命令按所用 CST9220 驱动核对；驱动名称不代表其他触摸模组兼容，休眠与唤醒能力须按板型验证。
+The board specifies CST9217. The BSP's `onboard/display.c` uses
+`esp_lcd_touch_new_i2c_cst9220()`. Verify the installed panel and driver
+before using these commands or assuming wake support.
 
-| 模式 | 设置 | 唤醒影响 |
+| Mode | Setup | Wake impact |
 | --- | --- | --- |
-| 正常扫描 | 保持触摸芯片供电，INT 接入 MCU 唤醒源 | 用于触摸唤醒 |
-| TP 休眠 | 驱动支持 `D1 05`；`D1 09` 恢复 | 尚未确认休眠后可用触摸唤醒 |
-| 低速扫描 | 无已确认命令，需供应商提供 | 不能套其他 CST 型号寄存器 |
+| Normal scanning | Keep power on and connect INT to an MCU wake source | Use for touch wake |
+| Touch sleep | Driver supports `D1 05` and resume `D1 09` | Touch wake during sleep is unverified |
+| Slow scanning | Obtain vendor commands and confirm scan period, INT polarity, latch, clear and exit | Never copy undocumented registers across models |
 
-放慢 MCU 的 I²C 轮询只减少读取，不改变 TP 内部扫描频率。需要低速扫描时确认扫描周期、INT 电平/锁存/清除和退出指令。
+Slower MCU polling reduces I²C reads without changing controller scan rate.
 
 ## Wi-Fi
 
-| 需求 | 设置 |
+| Need | Action |
 | --- | --- |
-| 通用联网省电起点 | Wi-Fi 初始化后调用 `esp_wifi_set_ps(WIFI_PS_MIN_MODEM)`，检查返回值；按延迟需求选择策略 |
-| 手动 light sleep，不保连接 | 睡前 `esp_wifi_stop()`，醒后 `esp_wifi_start()` 并等待重新连接 |
-| 自动 light sleep 保连接 | 启用 tickless idle、自动睡眠及 modem sleep；核对当前 Wi-Fi 驱动支持 |
-| 完全禁用 | 不初始化 Wi-Fi；仅断开 AP 不等于停用驱动 |
+| Online power saving | After initialization try `esp_wifi_set_ps(WIFI_PS_MIN_MODEM)`, check results and latency |
+| Manual sleep without connection | Stop Wi-Fi before entry, restart after wake and wait for reconnection |
+| Automatic light sleep while connected | Verify tickless idle, automatic sleep, modem sleep and driver support |
+| Fully disabled | Skip initialization. Disconnecting from the AP alone leaves the driver running. |
 
-上面的 `MIN_MODEM` 是通用配置示例。[Vibe 配置参考](runtime-modes.md#vibe-实现与版本边界)使用 `MAX_MODEM`、`listen_interval=3`，批量传输临时设为 `PS_NONE` 后恢复。
+The [historical example](runtime-modes.md#firmware-example) used `MAX_MODEM`
+and `listen_interval=3`. Bulk transfers temporarily selected `PS_NONE` before
+restoring the original policy.
 
 ## USB
 
-保留 USB 唤醒的路径：完成枚举 → 主机允许总线挂起、暂停活跃通信 → MCU light sleep → 主机恢复总线 → 重建 Iris 会话。
-主机持续通信或禁止挂起时，不能按这条路径进入硬件睡眠。Gateway 自动空闲释放/按需重连尚未接入；不修改系统电源策略或停止其他客户端来强行进入睡眠。
-该 Vibe 实现需启用 `CONFIG_VIBE_USB_WAKEUP=y`；已枚举 USB 仅在主机实际挂起后保留 Iris/TinyUSB 及 USB 唤醒。未枚举时走停止 Iris 的睡眠路径。插充电器、插拔线及 USB Serial/JTAG 不按 USB resume 推断。
+For USB wake, complete enumeration, allow the host to suspend the bus, pause
+active traffic and enter light sleep. On host resume, reestablish the Iris session.
+Continuous traffic or a host preventing suspend can block entry. Never change
+system power policy or stop another client's Gateway to force sleep.
 
-验收应分别确认主机确实挂起、唤醒前后 Boot ID 不变、通信和显示恢复、用户亮度恢复，
-并重复多个睡眠/唤醒循环。配置支持不等于所用固件已通过实板验证；功耗收益需同条件测流。
+In the example with `CONFIG_VIBE_USB_WAKEUP=y`, only a suspended enumerated
+host retains Iris/TinyUSB for wake. Without enumeration the firmware stops
+Iris for sleep. Charger insertion, cable changes and USB Serial/JTAG do not
+establish USB resume.
+
+Verify actual bus suspend, unchanged Boot ID, restored communication, display
+and brightness over multiple cycles. Compare current under identical conditions.

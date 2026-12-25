@@ -11,7 +11,7 @@
 
 | 失败类型 | 文件 | 题号 |
 |----------|------|------|
-| `git config --global` Permission denied / 写不了 `.gitconfig` | [troubleshooting-git.md](troubleshooting-git.md) | **Q0** |
+| Git 配置权限错误 / 写不了 `.gitconfig` | [troubleshooting-git.md](troubleshooting-git.md) | **Q0** |
 | clone 超时 / 404 / 离线包（**父仓**） | [troubleshooting-git.md](troubleshooting-git.md) | Q1 |
 | submodule 拉失败 / 中断 / wifi lib·openthread 超时 / status dirty | [troubleshooting-git.md](troubleshooting-git.md) | **Q2**（tag 仍失败 → Q2 方案四离线包） |
 | 子模块目录为空（尚未跑第三步） | [troubleshooting-git.md](troubleshooting-git.md) | Q3 |

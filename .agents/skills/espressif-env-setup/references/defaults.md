@@ -120,7 +120,7 @@ git ls-remote --tags https://github.com/espressif/esp-idf.git
 
 ### 与 clone 的关系
 
-现查只为定版本；真正 `git clone` 仍按 [common.md § 第二步](common.md#第二步--网络检查与-git-镜像配置) 选直连或乐鑫 `insteadOf`。
+现查只为定版本；真正 `git clone` 仍按 [common.md § 第二步](common.md#第二步--网络检查与-git-镜像配置) 选直连或已验证的镜像地址。
 
 ---
 

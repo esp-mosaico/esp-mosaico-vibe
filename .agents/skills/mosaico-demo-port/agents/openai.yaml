@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico App Porting"
+  short_description: "Map existing application behavior to Mosaico and compare parity"
+  default_prompt: "Use $mosaico-demo-port to map my existing application to the target runtime and report behavior differences."

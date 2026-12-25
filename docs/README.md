@@ -2,43 +2,50 @@
 
 [简体中文](README_CN.md)
 
-- [Device modes: Vibe Mode and ROM Download Mode](device-modes.md)
+## Get started
+
+- [Start with the development workflow](development-workflow.md)
 - [Project creation and selection](project-init.md)
+- [Independent applications](standalone-app.md)
+
+## Build your application
+
+- [Application services](application-services.md)
 - [Reusing Vibe Mode settings](vibe-settings.md)
-- [Espressif MCP services for coding agents](mcp-servers.md)
-- [CLI and device operations](mosaico-cli.md)
-- [Gateways and device ownership](project-gateway.md)
+- [Application localization](localization.md)
+- [Hardware integration](hardware-integration.md)
 - [Game creation and simulation](game-development.md)
-- [Simulator preview troubleshooting](simulator-preview.md)
+
+## Test and deliver
+
+- [Simulator preview troubleshooting](preview-troubleshooting.md)
+- [Device operations, ownership and recovery](device-operations.md)
+- [Deliver an Idea](ideas-release.md)
+
+## Workspace maintenance
+
+- [CLI and device operations](mosaico-cli.md)
+- [Espressif MCP services for coding agents](mcp-servers.md)
 - [Workspace, dependency and 0.2 migration](workspace-migration.md)
+- [Contributing](../CONTRIBUTING.md)
 
 ## Upstream references
 
-Public implementations, APIs and protocol documentation are maintained by their
-owning repositories (pinned GitHub links are centralized here):
+- [Start a minimal Hello World UI](project-init.md) · [Create a game from an example](game-development.md#start-with-an-engine-example)
 
-- [Utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/README.md)
-- [Utils component boundaries](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/docs/component-boundaries.md)
-- [Public application interfaces](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/application-integration.md)
-- [Public Recovery ABI (mosaico_recovery_contract.h)](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/include/mosaico_recovery_contract.h)
-- [Hello World template](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/templates/hello_world/README.md)
-- [GSP preview](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/tools/gsp-sim/README.md)
-- [Base firmware recovery (`recover`)](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/recovery.md)
-- [Vibe Mode releases](https://vibe-mode.mosaico.esp-claw.com/)
-- [BSP examples](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/README.md#examples)
+- [Hello Mosaico](https://github.com/esp-mosaico/mosaico-idea-hello/tree/c6e9a315f4ac117dc1f7e46ac153542a79a17310)
+- [Modular USB Host and media components](https://github.com/esp-mosaico/mosaico-idea-usb-host/tree/ac7ecf1ce53c986551e3c873dfe0775453d12c73) — zero-UI ESP-IDF components for `usbh` USB Host, hardware JPEG/PPA, Opus/MP3/WAV audio, a `/nand` media store, Vibe settings/Wi-Fi, and callback Iris JPEG screenshots.
+- [Standalone C11 SDK components](https://github.com/esp-mosaico/mosaico-idea-sdk/tree/f4157393bed39512a567a34959f406cd13bfb864) — host-and-ESP32-S31 C11 components for `mosaico_gfx` 2D rasterization, PSRAM `mosaico_canvas_font`/`mosaico_fonts`, `mosaico_dsp` FFT/YIN, `mosaico_audio`, lunar calendar, QR, and timezone.
+- [Utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/78aa2ebec77587afbedb844868d0e60be9049c77/mosaico-tools/README.md)
+- [BSP examples](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/2d083e44e6d78769a91920490341ad3c94c6bf51/README.md#examples)
 - [Raylib Lite Engine source reference (pinned in utils' raylib-toolchain.json)](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
 
-- [Ideas file releases](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/docs/ideas-file-release/README.md)
-- [Gateway storage and troubleshooting](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/ESP-Iris/components/esp_iris/docs/gateway-storage-troubleshooting.md#runtime-and-storage-model)
-- [Gateway public host integration](https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/ESP-Iris/components/esp_iris/docs/host-integration.md#background-evidence-exports)
-- [BSP expansion modules: ToF, thermal camera, relay, matrix LED and EEPROM provisioning](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/README.md#expansion-modules-and-provisioning)
-- [BSP NAND file storage](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/92216013548b15d39ee760a7fe7cd3d86a55f2f3/components/mosaico_nand_storage/README.md)
+Applications can pull individual acyclic components from these pinned references via `idf_component.yml` rather than copying whole repositories or re-implementing codecs and USB stacks.
 
-Initialize the pinned utils/BSP submodules for their local implementation docs
-and exact component/tool versions (`mosaico-tools/.gspc_version`,
-`mosaico-tools/gsp-toolchain.json`, `mosaico-tools/raylib-toolchain.json`, and
-`mosaico-tools/product_contract.json` inside `submodule/esp-mosaico-utils`).
-Raylib uses a Registry component; obtain its pinned Host tools and technical docs
-with `python mosaico.py game prepare`, and examples with
-`python mosaico.py game prepare --example <name>`. See the [game entry](game-development.md) for the
-versioned technical reading path. Other upstream links may follow default branches.
+Use the pinned Utils and BSP indexes for component guides and examples. Read the GSP component resolved by the app and use the game guide for Engine references.
+
+For Hello Mosaico, check its own README and dependency revisions before building.
+From the root of that separate repository, trace the sleep transition in `components/mosaico_power/factory_power.c` together with
+`components/app_display/`. Compare display output under load and during idle before
+reusing power settings. For connected apps, [reuse Vibe Mode Wi-Fi](vibe-settings.md).
+Keep example assets and build outputs in the application's own repository.

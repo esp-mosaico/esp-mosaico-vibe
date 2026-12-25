@@ -4,6 +4,20 @@ These rules supplement the [repository rules](../AGENTS.md) for applications in
 `projects/`. Apply them to new or changed application-owned ESP-IDF modules;
 preserve existing public API compatibility and dependency-owned code conventions.
 
+For display, input, power and peripheral changes, follow the
+[hardware integration guide](../docs/hardware-integration.md).
+
+## Shared device configuration
+
+For networked apps, reuse Vibe Mode Wi-Fi via the template's `app_config_load_wifi()`
+or the public `mosaico_shared_get()` reader. Follow [settings ownership](../docs/vibe-settings.md).
+Use RAM-only Wi-Fi driver storage. Keep `sysmeta` read-only and app preferences in
+an app-specific namespace in default NVS. Never log credentials. Verify changing the
+network in Vibe Mode takes effect on next launch without provisioning the app again.
+
+For time sync, service credentials and task ownership see
+[application services](../docs/application-services.md).
+
 ## Development Guidelines
 
 1. **Organize components by responsibility and keep the entry point minimal.** `app_main()` should only handle initialization, dependency wiring, and startup sequencing. Keep component dependency directions clear; circular dependencies are prohibited.
@@ -51,20 +65,22 @@ template-owned settings and keep application-specific policy in the application.
 - Prefer reusable instance buffers, memory pools or ring buffers in high-frequency
   or latency-sensitive paths. Avoid repeated heap allocation in those paths.
 
+- ESP32-S31 has `512 KB` of internal SRAM and a `16 MB` NOR Flash budget. Keep
+  internal SRAM free for Wi-Fi, TLS, audio DMA and RTOS stacks. Place decoded
+  images, font/glyph caches, audio ring buffers and large arenas in PSRAM, and
+  verify large embedded assets fit within `16 MB` NOR Flash alongside the
+  retained `vibe_mode` prefix.
+
 ## NAND file storage
 
-- Store files on the board NAND only through the BSP's `mosaico_nand_storage`
-  component (`CONFIG_MOSAICO_NAND_STORAGE_ENABLE`, mounted at `/nand` via
-  `mosaico_nand_storage_mount()`) resolved from the same BSP checkout as
-  `esp-mosaico-bsp`; any other LittleFS use must take `joltwallet/littlefs`
-  from that BSP revision.
-- Vibe Mode shares this volume. Do not mount `bsp_nand_flash_init_blockdev()`
-  or registry `spi_nand_flash`/`littlefs` directly, and never format NAND
-  automatically (including `format_if_mount_failed`). Call
-  `mosaico_nand_storage_reclaim()` after committed changes once all files are
-  closed; on unrecoverable mount failures, keep UI/Recovery available or call
-  `iris_ota_support_enter_recovery()` so Vibe Mode handles user-confirmed
-  recovery.
+- Use the storage component and patched dependencies from the pinned BSP.
+  Use its public file storage interface for the volume shared with Vibe Mode.
+  Isolate application-owned files under `/nand/<app_slug>/` so multiple Ideas
+  and Vibe Mode coexist without path collisions on the shared volume.
+  Before unmount or format, prevent new access, drain pending I/O and close all
+  open files across tasks. If draining fails, postpone maintenance.
+  Never format automatically after a mount or write failure. Preserve user
+  data and keep recovery available. Formatting requires explicit user confirmation.
 
 ## Upgrading existing template dependencies
 
@@ -75,7 +91,7 @@ template-owned settings and keep application-specific policy in the application.
   `submodule/esp-mosaico-utils/` or edit `managed_components/` in place.
 - Do not silently rewrite an existing application's dependency pins. Explain the
   conflict and the target pinned version from
-  `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`; once the user
+  `submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/main/idf_component.yml`; once the user
   confirms (or the current task explicitly authorizes upgrading/fixing the
   existing project's build), follow
   [Upgrading existing GSP applications](../docs/workspace-migration.md#upgrading-existing-gsp-applications)

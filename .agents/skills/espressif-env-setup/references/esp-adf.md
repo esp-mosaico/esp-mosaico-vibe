@@ -183,24 +183,20 @@ ADF 分支默认与父目录 → [defaults.md § 当前默认值](defaults.md#�
 
 #### A) master（无内置 esp-idf）
 ```bash
-# 先按 mirrors.md 清除全部极狐 url.*insteadOf，再：
-git config --global --unset url."https://git.espressif.com.cn/".insteadOf
 git clone -b master https://github.com/espressif/esp-adf.git YOUR_ADF_INSTALL_PATH
 ```
 
 #### B) release/v2.x（先不 --recursive）
 ```bash
-# 先按 mirrors.md 清除全部极狐 url.*insteadOf，再：
-git config --global --unset url."https://git.espressif.com.cn/".insteadOf
 git clone -b release/v2.x https://github.com/espressif/esp-adf.git YOUR_ADF_INSTALL_PATH
 cd YOUR_ADF_INSTALL_PATH
 
 # 使用外部 IDF（客户路径或新装路径）时 — 跳过内置 esp-idf：
 git config submodule.esp-idf.update none
-git submodule update --init --recursive --force
+git submodule update --init --recursive
 
 # 仅当客户明确选内置 IDF 时改用：
-# git submodule update --init --recursive --force
+# git submodule update --init --recursive
 # 然后 YOUR_IDF_PATH=YOUR_ADF_INSTALL_PATH/esp-idf，并跑 common.md 第三步
 ```
 
@@ -208,22 +204,18 @@ git submodule update --init --recursive --force
 
 #### A) master
 ```bash
-# 先按 mirrors.md「清除全部极狐 insteadOf」清干净（勿只 unset 总开关）
-git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"
-git clone -b master https://github.com/espressif/esp-adf.git YOUR_ADF_INSTALL_PATH
+git clone -b master https://git.espressif.com.cn/espressif/esp-adf.git YOUR_ADF_INSTALL_PATH
 # 若还需新装外部 IDF：已用乐鑫镜像，可直接走 esp-idf.md（见 mirrors.md / common.md）
 ```
 
 #### B) release/v2.x
 ```bash
-# 先按 mirrors.md「清除全部极狐 insteadOf」清干净（勿只 unset 总开关）
-git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"
-git clone -b release/v2.x https://github.com/espressif/esp-adf.git YOUR_ADF_INSTALL_PATH
+git clone -b release/v2.x https://git.espressif.com.cn/espressif/esp-adf.git YOUR_ADF_INSTALL_PATH
 cd YOUR_ADF_INSTALL_PATH
 
 # 外部 IDF：跳过内置 esp-idf
 git config submodule.esp-idf.update none
-git submodule update --init --recursive --force
+git submodule update --init --recursive
 
 # 内置 IDF：不要设 update none，直接 submodule update，再对 esp-idf 跑 common.md 第三步
 ```
@@ -335,7 +327,7 @@ cd YOUR_PROJECT_PATH
 ## Red Flags — STOP（仅本 SDK；通用见 `SKILL.md`）
 
 - 🚩 「只展示 / 只推荐 release/v2.x，不提 master」→ **禁止**；Phase 0 须同时给出 `master` 与 `release/v2.x`，等客户选（不指定才默认 master）
-- 🚩 「ADF 官方写了 gitee / `--recursive`，照抄就行」→ 国内先 `insteadOf` 再 clone GitHub URL；**v2.x 先 clone 再 submodule**（勿对 ADF 根目录 `--recursive`）
+- 🚩 「ADF 官方写了 gitee / `--recursive`，照抄就行」→ 使用已验证的镜像 URL；**v2.x 先 clone 再 submodule**（勿对 ADF 根目录 `--recursive`）
 - 🚩 「master 也能用 ADF 里的 esp-idf」→ **master 无内置 esp-idf**，必须外部 IDF
 - 🚩 「没设 ADF_PATH 直接 idf.py build」→ 必须先设 `ADF_PATH`
 - 🚩 「只装了 ADF、没确认 IDF / 编译时仍进 ADF 内置 esp-idf」→ Phase 0 问清 IDF；`YOUR_IDF_PATH` 须指向客户路径或新装路径（仅明确选内置时例外）

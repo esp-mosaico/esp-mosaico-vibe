@@ -7,6 +7,41 @@ agent. The repository supplies the CLI entry, workspace settings, documentation
 and Agent guidance. Utils and BSP use pinned submodules; Raylib Lite Engine uses
 a Registry component dependency. Applications are created on demand.
 
+## Verify a full source archive
+
+Maintainers can generate the ZIP and checksum with the Full workspace source archive workflow.
+Check the ZIP SHA-256 against a trusted release before extraction. In a new
+directory run `python3 tools/workspace_archive.py --verify .` to check the
+listed files. The inventory alone cannot authenticate a download. The archive
+includes pinned Utils and BSP. Supply Python and Git separately. SDKs, Registry
+components and tool caches are separate. Source delivery requires Git history.
+
+## Get the workspace
+
+Open an existing checkout directly. For a fresh Git checkout run
+
+```sh
+git clone https://github.com/esp-mosaico/esp-mosaico-vibe.git
+cd esp-mosaico-vibe
+```
+
+GitHub source ZIPs omit Git metadata and submodule contents. Clone alongside
+the extracted tree and preserve user projects. If a release provides a
+`*-full.zip`, extract it separately and skip submodule initialization.
+When GitHub is unreachable check local copies and configured trusted mirrors.
+See [project setup](docs/project-init.md).
+
+## Start with AI
+
+Open this folder in your coding agent. Try one request:
+
+- “Make a weather clock using my saved Wi-Fi. Show me a PC preview first.”
+- “Port my HTML timer to the device and compare the controls with the original.”
+- “Can I take photos and save them to NAND? Check the required modules first.”
+
+Choose a [development workflow](docs/development-workflow.md) for games, hardware,
+testing, installation or Ideas releases. The manual steps below start a new app.
+
 ## Create an application
 
 This workspace requires **Python 3.10+** and **Git 2.28+**. Firmware builds use ESP-IDF `master`
@@ -25,8 +60,11 @@ quality-check configuration. `--dry-run` writes nothing; existing targets are
 never overwritten. See [project creation](docs/project-init.md).
 
 Use **Vibe Mode** for device installation and maintenance, and **ROM Download Mode**
-for low-level flashing. See [device modes](docs/device-modes.md) for their purposes,
+for low-level flashing. See [device modes](docs/device-operations.md) for their purposes,
 buttons and commands.
+
+For connected apps, [configure Wi-Fi once in Vibe Mode](docs/vibe-settings.md).
+The template reads the saved credentials. Your network service establishes the connection.
 
 ## Preview and install
 
@@ -38,8 +76,9 @@ idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
 
-GSP preview builds the shared native C UI using the pinned ESP-GSP version (see `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`); it does not require
-a complete firmware build. See the [complete first-preview steps](docs/project-init.md#first-native-preview).
+GSP preview builds the app's native C backend without a complete firmware build.
+See [first preview](docs/project-init.md#first-native-preview) and
+[GSP version selection](docs/mosaico-cli.md#gsp-versions).
 After design confirmation, find and fix UI rendering and interaction problems
 in the simulator first, then validate on hardware; see [the workflow](docs/project-init.md).
 For the first installation on a blank or unverified board, run `python mosaico.py recover`,
@@ -52,8 +91,8 @@ and resources. Device operations always go through the product CLI.
 | Source | Integration | Maintains |
 | --- | --- | --- |
 | This workspace | Current repository | Entry, configuration, Agent workflows, consumer integration checks |
-| [utils](https://github.com/esp-mosaico/esp-mosaico-utils/tree/6dd96954673960832a04c0d0b315a72cff4a69e6) | Pinned submodule | CLI, Recovery acquisition/staging, shared application components and Hello World template |
-| [BSP](https://github.com/esp-mosaico/esp-mosaico-bsp/tree/92216013548b15d39ee760a7fe7cd3d86a55f2f3) | Pinned submodule | Product board support and peripheral examples |
+| [utils](docs/README.md#upstream-references) | Pinned submodule | CLI, Recovery acquisition/staging, shared application components and Hello World template |
+| [BSP](docs/README.md#upstream-references) | Pinned submodule | Product board support and peripheral examples |
 | [Raylib Lite Engine](https://github.com/espressif2022/raylib-lite-engine) | Pinned Registry component (see utils' `raylib-toolchain.json`); Host tools and examples downloaded on demand | Game runtime, complete reference games, Board adapters and Host simulator |
 
 Prefer Raylib Lite Engine for games, create a blank game or an engine example, and validate
@@ -71,4 +110,4 @@ and Cursor to ESP Pilot and the ESP Component Registry.
 Start with the [documentation index](docs/README.md). Agents follow [AGENTS.md](AGENTS.md)
 and the [skill index](.agents/skills/README.md). For ongoing observation,
 `python mosaico.py iris run --project projects/my_app` prints the Gateway Web
-workbench URL; see the [Gateway guide](docs/project-gateway.md).
+workbench URL; see the [Gateway guide](docs/device-operations.md).

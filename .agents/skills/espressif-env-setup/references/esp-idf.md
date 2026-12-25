@@ -78,7 +78,7 @@
 
 1. [prerequisites.md](prerequisites.md)。Windows 先完成 `esp-idf-windows.md` 终端选定。
 2. 若 Phase 0 **未指定**版本且尚未展示选项 → 按 [defaults.md § 独立 ESP-IDF](defaults.md#独立-esp-idf-默认版本必须现查并展示在维护线) 现查并**列出在维护线 + 稳定 tag** → 客户选定后定稿 `YOUR_IDF_VERSION` 与 `YOUR_INSTALL_PATH`。
-3. [common.md § 第一步](common.md#第一步--pip-镜像配置) → [§ 第二步](common.md#第二步--网络检查与-git-镜像配置)（直连或乐鑫 `insteadOf`；与「现查版本」分开：现查已优先打乐鑫）。
+3. [common.md § 第一步](common.md#第一步--pip-镜像配置) → [§ 第二步](common.md#第二步--网络检查与-git-镜像配置)（直连或已验证的镜像地址；与「现查版本」分开：现查已优先打乐鑫）。
 4. **克隆独立 IDF（不要 `--recursive`）** → 立刻 [common.md § 第三步](common.md#第三步--验证并修复-submodule任意-esp-idf-树均适用) 拉子模块（`YOUR_IDF_PATH` = `YOUR_INSTALL_PATH`）。
    - 父仓 clone 失败 → [troubleshooting-git.md § Q1](troubleshooting-git.md)
    - `submodule update` 失败/中断（wifi lib、openthread 等）→ [§ Q2](troubleshooting-git.md)（**不要**走 Q1）

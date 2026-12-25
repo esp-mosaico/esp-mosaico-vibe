@@ -26,51 +26,9 @@ Use the committed configuration for your client; there is no need to run an
 `mcp add` command or copy these entries into global settings. Configuration files
 contain only server names, URLs and the transport where required. They retain
 client defaults for timeouts and tool authorization and contain no credentials.
-The read-only checks below succeeded without authentication when this integration
-was verified. If a service later requests authentication, use the client's login
-flow and keep credentials in its local credential store.
+Offline, consult the workspace and pinned component documentation.
 
-### Codex
-
-The shared configuration is [`.codex/config.toml`](../.codex/config.toml).
-Codex loads project configuration only for trusted projects. Open and trust this
-workspace through the client's normal flow, then restart the session to load the
-servers. From the workspace root, check the effective configuration:
-
-```sh
-codex mcp list
-codex mcp get esp-pilot
-codex mcp get esp-component-registry
-```
-
-These commands show configuration, not successful tool calls. In an interactive
-Codex session, use `/mcp` to inspect connection status and available tools, then
-run the read-only checks below. See [Codex MCP documentation](https://developers.openai.com/codex/mcp).
-
-### Claude Code
-
-The shared configuration is [`.mcp.json`](../.mcp.json). Start Claude Code at the
-workspace root and complete its workspace trust and project MCP approval prompts.
-Check discovery with:
-
-```sh
-claude mcp list
-claude mcp get esp-pilot
-claude mcp get esp-component-registry
-```
-
-Unapproved project servers can appear as pending approval. After approval, these
-commands also check server health. Use `/mcp` in the session to inspect status and
-tools, then run the read-only checks below. See [Claude Code project scope](https://code.claude.com/docs/en/mcp#project-scope).
-
-### Cursor
-
-The shared configuration is [`.cursor/mcp.json`](../.cursor/mcp.json). Open this
-workspace root in Cursor, complete any workspace trust prompts, and open the MCP
-section of Cursor Settings. Confirm both servers are enabled and connected and
-inspect their tool lists. Restart the connection or reload the window after
-configuration changes if necessary. Run the read-only checks below in Agent chat,
-following the client's tool approval prompts. See [Cursor MCP documentation](https://cursor.com/docs/mcp).
+Codex `.codex/config.toml` · Claude Code `.mcp.json` · Cursor `.cursor/mcp.json`
 
 ## Verify useful queries
 

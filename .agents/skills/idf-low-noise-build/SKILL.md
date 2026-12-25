@@ -1,9 +1,13 @@
 ---
 name: idf-low-noise-build
-description: Run low-noise ESP-IDF builds while preserving complete logs and extracting bounded compiler, linker, CMake, Ninja, and partition-size diagnostics. Use for idf.py build requests, ESP-IDF compilation failures, warning summaries, build artifact verification, or targeted inspection of stored build logs. Do not use for fresh ESP-IDF installation, flashing, serial monitoring, OTA, or device recovery.
+description: Run low-noise ESP-IDF builds while preserving complete logs and extracting bounded compiler, linker, CMake, Ninja, and partition-size diagnostics. Use for 编译固件、构建失败、打测试固件, idf.py build requests, ESP-IDF compilation failures, warning summaries, build artifact verification, or targeted inspection of stored build logs. Do not use for fresh ESP-IDF installation, flashing, serial monitoring, OTA, or device recovery.
 ---
 
 # IDF Low-Noise Build
+
+Resolve workspace paths from the selected Vibe checkout or `ESP_MOSAICO_VIBE`.
+Read bundled references and scripts relative to this skill. Keep an external
+application’s path separate and pass it explicitly when using the Vibe CLI.
 
 Use the runner pinned in `submodule/esp-mosaico-utils/mosaico-tools`. Resolve the
 utilities submodule from the workspace root and invoke the pinned runner directly.
@@ -11,6 +15,8 @@ utilities submodule from the workspace root and invoke the pinned runner directl
 ```text
 python3 <workspace>/submodule/esp-mosaico-utils/mosaico-tools/skills/idf-low-noise-build/scripts/idf_low_noise_build.py
 ```
+
+On Windows, use `python` or `py -3` if `python3` is unavailable.
 
 ## Prepare the build
 
@@ -41,7 +47,9 @@ Run the normal incremental build:
 python3 <runner> --project <project-dir> build
 ```
 
-The runner invokes the selected installation's `export.sh` and then the original `idf.py build`.
+The runner exports the selected ESP-IDF environment via `idf_tools.py export --format key-value`
+(no manual `export.sh`, `export.bat`, or `export.ps1` activation required) and then invokes the
+original `idf.py build`.
 It does not replace CMake/Ninja, change job parallelism, or disable ESP-IDF incremental builds.
 It redirects combined stdout/stderr to a per-run `raw.log`, writes an ANSI-free `clean.log`,
 and prints only a summary. On failure it prints the earliest recognized root-cause excerpt.

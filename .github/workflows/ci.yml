@@ -28,9 +28,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Initialize launcher dependency
+      - name: Initialize pinned workspace dependencies
         run: >-
-          git -c url."https://github.com/".insteadOf=git@github.com: submodule update --init submodule/esp-mosaico-utils
+          git -c url."https://github.com/".insteadOf=git@github.com: submodule update --init submodule/esp-mosaico-utils submodule/esp-mosaico-bsp
 
       - name: Set up Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
@@ -38,10 +38,17 @@ jobs:
           python-version: "3.10"
 
       - name: Install Host test dependencies
-        run: python -m pip install --disable-pip-version-check pytest Pillow
+        run: python -m pip install --disable-pip-version-check pytest PyYAML tomli cryptography -r submodule/esp-mosaico-utils/mosaico-tools/requirements-ideas.txt
+
+      - name: Check skill routing, isolated installation and host helpers
+        run: |
+          python -m pytest -q tests/skills .agents/skills/mosaico-idea-icons/scripts
+          python -m unittest discover -s .agents/skills/mosaico-ideas-release/tests
 
       - name: Prepare pinned native game Host tools
-        run: python mosaico.py game prepare
+        run: |
+          python mosaico.py game prepare --json > "$RUNNER_TEMP/engine.json"
+          python tests/skills/check_engine_docs.py "$RUNNER_TEMP/engine.json"
 
       - name: Check repository launcher
         run: python mosaico.py --version

@@ -5,12 +5,20 @@
 Vibe Mode 保存设置，不代表另一个应用启动后已自动应用。开发 UI 或游戏时，先确认
 需要继承哪些设置，再在应用的设备适配层读取；便携模型不直接访问 NVS 或 Wi-Fi 驱动。
 
+## 一次配网，多个应用复用
+
+联网应用默认使用 Vibe Mode 已保存的网络。应用启动或用户主动重试时，在任务中调用
+Hello World 模板的 `app_config_load_wifi()`。它通过 `mosaico_shared_get()` 读取
+`wifi_ssid` 和 `wifi_password`，只检查配置是否可用。应用网络服务在设置 STA 配置前选择
+`WIFI_STORAGE_RAM`，使用后清理临时副本，并确认实际联网状态。
+
+读取失败时保留离线功能。配置缺失或无效时，引导用户在 Vibe Mode 配网后重试。
+连接超时只报告网络状态，保留已有配置。尊重用户主动离线的选择。验收时在 Vibe Mode
+换网、删除凭据后分别重新启动应用，确认应用读取新值、不回退到旧副本。
+
 ## 存储约定与职责
 
-以下是既有 Vibe Mode 存储约定，不是新的稳定公共 API。当前固定版本的 utils 公开包不包含
-Vibe 私有设置源码（已发布 Vibe Mode 固件版本见[上游参考文档](README_CN.md#上游参考文档)中的发布页，
-最低支持版本见 `submodule/esp-mosaico-utils/mosaico-tools/product_contract.json`）；
-升级固件时应在对应固件工程中复核类型与默认值。
+以下是既有 Vibe Mode 存储约定，不是新的稳定公共 API。升级时对照对应版本的 Vibe Mode 固件源码复核类型和默认值。
 优先使用已有公共读取接口，没有接口时使用集中、只读的应用适配器。
 分区名取自 `mosaico_recovery_contract.h` 的 `MOSAICO_SYSMETA_PARTITION`，当前为 `sysmeta`。
 
@@ -19,12 +27,11 @@ Vibe 私有设置源码（已发布 Vibe Mode 固件版本见[上游参考文档
 | Wi-Fi 名称、密码 | `shared` / `wifi_ssid`、`wifi_password` | NVS 字符串；读取成对凭据并验证长度，开放网络的空密码有效 |
 | 亮度 | `vibe_prefs` / `brightness` | `u32`，当前有效范围 20–100，缺失/越界默认 80；面板百分比，不是软件 RGB 增益 |
 | 语言 | `vibe_prefs` / `lang` | `u32`，1 英文、2 简体中文；Vibe 有旧 `settings/language` 迁移逻辑，不在应用中重复写迁移 |
-| 息屏时间 | `vibe_prefs` / `timeout` | `u32`，秒，0 表示不自动息屏；当前上限 600，缺失/越界默认 0 |
-| 自动旋转、触觉 | `vibe_prefs` / `rotate`、`haptics` | `u32` 布尔；当前默认分别为关、开 |
+| 息屏时间 | `vibe_prefs` / `timeout` | `u32`，秒，0 表示不自动息屏；缺失时默认 0，历史值及越界值的处理以目标固件为准 |
+| 触觉 | `vibe_prefs` / `haptics` | `u32` 布尔，默认开 |
 | 自定义共享条目 | `shared` / 用户键 | NVS 字符串；只读取应用声明需要的键 |
 
-`open_confirm`、`confirm_cnt` 是 Vibe 打开应用的确认策略，不直接当作游戏或应用内
-交互设置。旧 `wifi` namespace 由 Vibe 的网络模块迁移到 `shared`；应用不反向迁移或
+旋转和启动确认策略因固件版本而异，应用不要依赖这些键存在。旧 `wifi` namespace 由 Vibe 的网络模块迁移到 `shared`；应用不反向迁移或
 创建另一套全局凭据。凭据存在也不代表当前已经联网，连接状态需从应用自己的网络服务获取。
 
 ## 应用适配

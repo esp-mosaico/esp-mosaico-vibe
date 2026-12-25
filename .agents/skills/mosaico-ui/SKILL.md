@@ -1,14 +1,20 @@
 ---
 name: mosaico-ui
 description: >
-  Design, implement, and improve ESP-Mosaico device UI pages and applications
-  through design confirmation, prioritizing simulator validation before
-  device validation.
-  Use for new UI, visual or interaction changes, and UI performance issues.
-  Not for browser applications or Gateway Web workbench UI.
+  Design or change native device screens and interactions (界面、天气时钟、设计稿、增加中英文切换).
+  Includes implementing approved references on the device. Excludes web-only work, game
+  mechanics, read-only review, frame profiling and board faults.
 ---
 
 # Mosaico UI
+
+Before running workspace commands, check the selected root and `docs/project-init.md`.
+Prepare only missing pinned dependencies for the requested stage, preserve local
+edits, and resume the original task. Offline, report gaps and use verified local inputs.
+
+Resolve workspace paths from the selected Vibe checkout or `ESP_MOSAICO_VIBE`.
+Read bundled references and scripts relative to this skill. Keep an external
+application’s path separate and pass it explicitly when using the Vibe CLI.
 
 Use three feedback loops to resolve user intent, executable behavior, and
 hardware experience. After design confirmation, prioritize the simulator to
@@ -16,7 +22,17 @@ expose and fix problems before device validation. New and existing applications
 share this workflow; start on hardware for issues that require real hardware
 evidence or cannot be exercised in the simulator, and explain that limitation.
 
+For dense controls or accidental taps, use the [interaction audit](references/interaction-audit.md).
+For multilingual pages, check `docs/localization.md` in the Vibe workspace.
+
 ## Choose the entry point
+
+For a new device UI, confirm the design and use the project guide (`docs/project-init.md`)
+to create it with `python mosaico.py project init <name>`. For GSP use the
+first native preview (`docs/project-init.md#first-native-preview`) and
+`python mosaico.py project sim --project <path> --interactive`. Plan for
+Vibe Mode Wi-Fi (`docs/vibe-settings.md`) before designing network settings.
+Use fixture data when the device or service is unavailable.
 
 Identify the target page, the user's goal, and any existing design or runtime
 evidence. For an existing UI, inspect its implementation and reproduce the
@@ -51,6 +67,18 @@ headers, footers and edge controls. A rectangular framebuffer or screenshot
 does not establish physical visibility; account for the R60 mask even when the
 simulator displays a square surface. This radius describes the panel corners,
 not a required style for UI cards or buttons.
+
+For a visual check, run the optional [R60 overlay](scripts/overlay_r60.py)
+from this skill directory with Pillow installed. Use a square device frame or
+mockup and a new output filename. The radius scales with the capture.
+
+```sh
+python3 scripts/overlay_r60.py --input capture.png --output preview-r60.png --json
+```
+
+Inspect the red corners for clipped labels and controls. The overlay leaves the
+original intact. It cannot assess hit boxes or prove hardware visibility.
+Keep the untinted capture for release.
 
 ## 1. Design confirmation
 
@@ -149,17 +177,17 @@ image counts, or approval for decorative details.
 ## Repository execution support
 
 When an app needs Vibe brightness, Wi-Fi credentials, language or other shared
-settings, follow [settings reuse](../../../docs/vibe-settings.md). Read them in
+settings, follow settings reuse (`docs/vibe-settings.md`). Read them in
 the device adapter; do not assume automatic inheritance or overwrite global preferences.
 
-- Follow [AGENTS.md](../../../AGENTS.md) for repository-wide constraints.
+- Follow `AGENTS.md` for repository-wide constraints.
   Preserve the Recovery contract and resolve ESP-IDF before running its tools.
-- For device validation, follow the [CLI guide](../../../docs/mosaico-cli.md)
-  and [Gateway evidence checks](../../../docs/project-gateway.md#live-evidence-and-next-steps).
+- For device validation, follow the CLI guide (`docs/mosaico-cli.md`)
+  and Gateway evidence checks (`docs/device-operations.md#live-evidence-and-next-steps`).
 - For new apps, prefer GSP when it fits and start from
-  [hello_world](../../../submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/README.md). New apps belong in `projects/`;
+  hello_world (`submodule/esp-mosaico-utils/mosaico-tools/templates/hello_world/README.md`). New apps belong in `projects/`;
   a new page within an existing app inherits its framework and conventions.
-- Use the [product preview guide](../../../submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md)
+- Use the product preview guide (`submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md`)
   for GSP runtime constraints and the portable UI boundary. Run the target app's backend for
   logic, not scene-only rendering. Keep controls and dynamic text native
   rather than substituting the concept image for the working UI.

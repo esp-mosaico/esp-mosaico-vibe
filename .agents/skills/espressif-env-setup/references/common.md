@@ -16,105 +16,20 @@
 
 ## 第一步 — pip 镜像配置
 
-配置 pip 使用阿里云镜像（与克隆步骤无 session 依赖，可单独执行）：
-
-Linux / macOS：
-```bash
-python3 -m pip config set global.index-url https://mirrors.aliyun.com/pypi/simple
-```
-
-Windows CMD / PowerShell：
-```bat
-python -m pip config set global.index-url https://mirrors.aliyun.com/pypi/simple
-```
-
-> 备用镜像详见 `mirrors.md`。
-
----
+复用现有 Python 环境。按[下载来源](mirrors.md)为单次安装选择包源。
 
 ## 第二步 — 网络检查与 Git 镜像配置
 
-将各 SDK Phase 0 确认的版本与安装路径替换进后续 clone 命令。
+先按[下载来源](mirrors.md)判断当前 SDK 及其子模块能否访问。优先使用已验证的本地版本。
+离线缺件时明确仓库和提交。允许联网时选择官方仓库或已确认含目标版本的镜像。
+独立 IDF 先克隆父仓，切换至工作区要求的提交或用户选定版本，再按第三步初始化依赖。
 
-**决策流程（权威来源；主判据是 `git ls-remote`，不是 ping）：**
-
-```
-1. 用户是否明确要求「使用国内镜像 / 强制国内」？
-   ├─ 是 → 国内镜像模式（乐鑫）
-   └─ 否 → 继续
-2. 清干扰配置后，对 GitHub 与乐鑫各做一次 git ls-remote（见下方速度对比）
-   ├─ 仅一侧成功 → 用成功侧（乐鑫成功则国内模式；仅 GitHub 成功则直连）
-   ├─ 两侧都成功 → 选更快一侧；相差约 20% 以内优先 GitHub 直连
-   └─ 两侧都失败 → 告知用户；可再试国内模式 / 离线包（troubleshooting-git.md Q1）
-3. ping www.google.com 仅作参考（公司网常禁 ICMP，失败≠必须国内）
+```sh
+git clone https://github.com/espressif/esp-idf.git YOUR_INSTALL_PATH
+git -C YOUR_INSTALL_PATH checkout YOUR_IDF_VERSION
 ```
 
-> 乐鑫镜像收录 ESP-IDF / ESP-AT / ESP-ADF 等；本 skill **只提供这三套搭建流程**。其它仓库（如 esp-who）即便在镜像站可见，也不在本 skill 范围。
-
-### 速度对比（用户未强制国内时必做）
-
-测前按 [mirrors.md § 清除全部极狐](mirrors.md#clear-jihulab-insteadof)：**先检查** → 有残留才清 → 清后再确认（无残留则跳过清除）：
-```bash
-# 摘要：极狐已干净后，再：
-git config --global --unset url."https://git.espressif.com.cn/".insteadOf
-```
-
-**Linux / macOS：**
-```bash
-time git ls-remote https://github.com/espressif/esp-idf.git HEAD
-time git ls-remote https://git.espressif.com.cn/espressif/esp-idf.git HEAD
-```
-
-**Windows PowerShell：**
-```powershell
-Measure-Command { git ls-remote https://github.com/espressif/esp-idf.git HEAD } | Select-Object TotalSeconds
-Measure-Command { git ls-remote https://git.espressif.com.cn/espressif/esp-idf.git HEAD } | Select-Object TotalSeconds
-```
-
-**Windows CMD（若无 PowerShell 计时）：**
-```bat
-curl -o NUL -s -w "github %{time_total}\n" --connect-timeout 15 https://github.com/espressif/esp-idf
-curl -o NUL -s -w "espressif %{time_total}\n" --connect-timeout 15 https://git.espressif.com.cn/espressif/esp-idf
-```
-
-**判定：** 一侧失败 → 用另一侧；都成功 → 更快侧；约 20% 以内 → 优先 GitHub。测 IDF 仓库即可代表同组织 AT/ADF 相对快慢。
-
-> Agent：把两次实测数字告诉用户，再进入「情况一」或「情况二」。
-
-### 情况一：直连模式（GitHub 更快或接近）
-
-```bash
-# 先按 [mirrors.md § 清除全部极狐](mirrors.md#clear-jihulab-insteadof)：检查 → 有则清 → 清后再确认；再按 [§ 直连模式](mirrors.md#direct-mode) 解除乐鑫 insteadOf
-git config --global --unset url."https://git.espressif.com.cn/".insteadOf
-```
-
-随后按各 SDK 文档 clone。**独立 ESP-IDF：clone 不要加 `--recursive`**（大仓如 wifi lib / openthread 放到第三步单独拉，失败走 Q2 而非 Q1）：
-```bash
-git clone -b YOUR_IDF_VERSION https://github.com/espressif/esp-idf.git YOUR_INSTALL_PATH
-# 接着必须进入第三步：git submodule update --init --recursive -f
-```
-
-### 情况二：国内镜像模式（用户强制国内 / 乐鑫更快或仅乐鑫可达）
-
-```bash
-# 1) 按 [mirrors.md § 清除全部极狐](mirrors.md#clear-jihulab-insteadof)：检查 → 有则清 → 清后再确认（勿只 unset 总开关）
-# 2) 再按 [§ 国内镜像模式](mirrors.md#domestic-mirror-mode) 配乐鑫
-git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"
-# 3) 若刚执行过清除：再确认 git config --global --get-regexp jihulab 无输出
-```
-
-仍用 **GitHub URL** clone（自动走乐鑫）。**独立 ESP-IDF：不要 `--recursive`**：
-```bash
-git clone -b YOUR_IDF_VERSION https://github.com/espressif/esp-idf.git YOUR_INSTALL_PATH
-# 接着必须进入第三步拉子模块
-```
-
-AT / ADF 的 clone 见 `esp-at.md` / `esp-adf.md` Phase 1。
-
-> 子模块失败（含 wifi lib / openthread 等大仓超时）→ [troubleshooting-git.md](troubleshooting-git.md) § **Q2**（**不要**当整仓 clone 失败走 Q1）
-> 整仓（父仓库）克隆失败 → [troubleshooting-git.md](troubleshooting-git.md) § Q1
-> `IDF_GITHUB_ASSETS` 在各平台 install 前设置，不在此处配置。
----
+已有目录先检查本地修改，必要时改用单独的 checkout。
 
 ## 第三步 — 验证并修复 submodule（任意 esp-idf 树均适用）
 
@@ -136,7 +51,7 @@ AT / ADF 的 clone 见 `esp-at.md` / `esp-adf.md` Phase 1。
 > 4. 若该 Agent **超时会 kill**：禁止在短超时下对同一目录反复全量 clone（易留半拉仓库）；应一次把等待设够，或改走 [troubleshooting-git.md § Q2 方案 2a](troubleshooting-git.md) 浅取。
 > 5. 加长等待只能规避「假失败」；真 404 / 极狐残留 / RPC failed 仍走 [troubleshooting-git.md § Q2](troubleshooting-git.md)。
 
-> **独立 IDF 克隆策略（强制）：** 父仓 `git clone` **禁止** `--recursive`；子模块**只**在本步用 `git submodule update --init --recursive -f` 拉取。这样 wifi lib / openthread 等失败会落在本步，按 **Q2** 定点修，而不会被误判成「整仓 clone 失败 → Q1」。
+> **独立 IDF 克隆策略（强制）：** 父仓 `git clone` **禁止** `--recursive`；子模块**只**在本步用 `git submodule update --init --recursive` 拉取。这样 wifi lib / openthread 等失败会落在本步，按 **Q2** 定点修，而不会被误判成「整仓 clone 失败 → Q1」。
 
 > **失败即停、必须读 FAQ：**
 > - `git submodule update` **中途失败/被中断**，或
@@ -152,13 +67,13 @@ AT / ADF 的 clone 见 `esp-at.md` / `esp-adf.md` Phase 1。
 Linux / macOS：
 ```bash
 cd YOUR_IDF_PATH
-git submodule update --init --recursive -f
+git submodule update --init --recursive
 ```
 
 Windows CMD：
 ```bat
 cd /d YOUR_IDF_PATH
-git submodule update --init --recursive -f
+git submodule update --init --recursive
 ```
 
 检查仓库状态：

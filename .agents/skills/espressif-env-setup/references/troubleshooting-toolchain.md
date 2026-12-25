@@ -18,7 +18,7 @@ python --version    # Windows
 
 报错包含 `SSLError: certificate verify failed`：
 ```bash
-python3 -m pip config set global.trusted-host mirrors.aliyun.com
+python3 -m pip debug
 ```
 
 macOS 专属：运行 Python 目录下的 `Install Certificates.command`。
