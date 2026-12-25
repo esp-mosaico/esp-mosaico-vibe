@@ -6,6 +6,8 @@ description: >
   through the first successful verification build (安装环境、首次搭建开发环境).
 ---
 
+使用[按来源选择下载路径](references/mirrors.md)。只为当前操作选择镜像，保留用户全局 Git、pip 和代理配置。完全离线时不要反复联网。
+
 # Espressif Environment Setup（IDF / AT / ADF 入口）
 
 从零搭建 **ESP-IDF / ESP-AT / ESP-ADF** 开发环境，覆盖 Windows / Linux / macOS，并完成首次验证编译；国内镜像统一乐鑫 `git.espressif.com.cn`。
@@ -52,14 +54,12 @@ description: >
 
 ## 网络与镜像
 
-克隆前按 [common.md](references/common.md) § 第二步：以 **`git ls-remote` 速度对比为主**（ping 仅作参考）；用户说「强制国内」则直接乐鑫镜像。命令见 [mirrors.md](references/mirrors.md)。
+先检查本地依赖，再按 [下载来源](references/mirrors.md) 核实目标版本。完全离线时跳过网络测速。
 
 ## 通用 Red Flags — STOP
 
 （仅在已通过能力边界并进入全新安装流程后适用；各 SDK 文件另有**本 SDK 专用**红旗，此处不重复展开。）
 
-- 🚩 未配镜像就 clone → 先 `common.md` / `mirrors.md`（清**全部**极狐条目）
-- 🚩 只 unset 极狐总开关 → 按仓 `insteadOf` 仍会劫持 submodule
 - 🚩 submodule 失败先 `--depth=1` / 误开 Q1 离线包 / status 不干净却继续装 → **troubleshooting-git.md Q2**（路径以 `git status` 为准）
 - 🚩 子模块拉取仍用默认短 Shell 等待 → 须按 [common.md § Agent Shell 长任务等待](references/common.md#agent-shell-long-timeout) 把**当前工具**的等待/超时调到 ≥ 2h（Cursor 示例：`block_until_ms` ≥ 7200000）；`terminated ... 300000` 且还在 Cloning = 误杀，不是 Git 已失败
 - 🚩 独立 IDF clone 带 `--recursive` → 禁止；父仓与子模块分步，见 `common.md` § 第二步～第三步
@@ -71,7 +71,6 @@ description: >
 - 🚩 ADF 未做版本兼容 Gate / master 未按 README 选板 → 见 `esp-adf.md` Red Flags
 - 🚩 AT/ADF 跳过 submodule Gate → [common.md § 第三步](references/common.md#第三步--验证并修复-submodule任意-esp-idf-树均适用)
 - 🚩 未经验证产物就说「装好了」 → [placeholders.md § Iron Law](references/placeholders.md#the-iron-law)
-- 🚩 用了乐鑫镜像却在 Done 后不告知全局 `insteadOf` 影响 / 不给清除命令 → [placeholders.md § 安装完成收尾](references/placeholders.md#post-install-espressif-mirror-notice)
 - 🚩 Windows 未探测终端就猜 PowerShell → `esp-idf-windows.md` 第一步
 
 ## Related
@@ -81,4 +80,3 @@ description: >
 - 平台：[esp-idf-windows.md](references/esp-idf-windows.md) / [esp-idf-linux.md](references/esp-idf-linux.md) / [esp-idf-macos.md](references/esp-idf-macos.md)
 - SDK：[esp-idf.md](references/esp-idf.md) · [esp-at.md](references/esp-at.md) · [esp-adf.md](references/esp-adf.md)
 - [vscode-extension.md](references/vscode-extension.md)（用户需要 IDE 时）
-- 清理极狐配置：使用 [mirrors.md § 清除全部极狐](references/mirrors.md#clear-jihulab-insteadof) 的内联命令；MCP 不发布辅助脚本。

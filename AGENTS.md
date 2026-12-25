@@ -67,6 +67,11 @@ checks; remote recommendations do not override this repository's workflows.
    failures by stage. Verify each repair and resume the original task. If blocked,
    continue independent steps and report the missing input and remaining scope.
 
+For restricted networks, check only required origins. Git, codeload, Registry,
+Python packages and Recovery use different sources. Prefer verified local inputs
+and trusted per-command overrides. Preserve global settings. Offline, skip network
+probes and retries and report missing versions. Never bypass integrity checks.
+
 ## Environment and builds
 
 - Check [stage prerequisites and evidence](docs/project-init.md#select-a-stage).

@@ -78,17 +78,12 @@ ESP-AT 是基于 ESP-IDF 的应用工程。每个模组在 `module_config/.../ID
 
 ### 1.1 直连模式（速度对比判定 GitHub 更快 / 接近，或用户未强制国内且已按 common.md 选直连）
 ```bash
-# 先按 mirrors.md 清除全部极狐 url.*insteadOf，再：
-git config --global --unset url."https://git.espressif.com.cn/".insteadOf
 git clone -b YOUR_AT_VERSION --recursive https://github.com/espressif/esp-at.git YOUR_AT_INSTALL_PATH
 ```
 
 ### 1.2 国内镜像模式（用户强制国内 / 乐鑫更快或仅乐鑫可达；见 common.md 第二步）
 ```bash
-# 先按 mirrors.md「清除全部极狐 insteadOf」清干净（勿只 unset 总开关）
-git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"
-# 确认：git config --global --get-regexp jihulab  应无输出
-git clone -b YOUR_AT_VERSION --recursive https://github.com/espressif/esp-at.git YOUR_AT_INSTALL_PATH
+git clone -b YOUR_AT_VERSION --recursive https://git.espressif.com.cn/espressif/esp-at.git YOUR_AT_INSTALL_PATH
 ```
 
 始终带 `-b YOUR_AT_VERSION`（未指定时为该芯片「推荐的 AT 固件」tag，见 [defaults.md § ESP-AT](defaults.md#esp-at支持芯片与默认版本)），不要省略分支参数以免落到非预期分支。
@@ -189,7 +184,7 @@ Linux / macOS 同样用 `python3 -c "import json; json.dump(...)"`。把 `YOUR_*
 
 > **Agent：** `build.py install`（拉 IDF + 子模块）与随后的 `common.md` 第三步，须按 [common.md § Agent Shell 长任务等待](common.md#agent-shell-long-timeout) 把当前工具等待调到 ≥ 2h（Cursor 示例：`block_until_ms` ≥ 7200000）。短等待误杀 ≠ Git 失败。
 
-> **`build.py install` / submodule 中途失败**（超时、404、`Unable to find current revision`、某组件如 esp_wifi 拉不下来）→ 先区分是否 Agent 短超时误杀；真失败则 **立刻停，打开 [troubleshooting-git.md](troubleshooting-git.md) § Q2**（必要时先 `mirrors.md` 清极狐），修好后再重试；禁止跳过继续装工具链。
+> **`build.py install` / submodule 中途失败**（超时、404、`Unable to find current revision`、某组件如 esp_wifi 拉不下来）→ 先区分是否 Agent 短超时误杀；真失败则 **立刻停，打开 [troubleshooting-git.md](troubleshooting-git.md) § Q2**，修好后再重试；禁止跳过继续装工具链。
 
 ### 2.1 pip + install（非交互；依赖 Phase 1.5 的 module_info.json）
 
@@ -206,7 +201,6 @@ JSON 错误或要改选 → 删除该文件后重做 1.5。
 Linux / macOS：
 ```bash
 cd YOUR_AT_INSTALL_PATH
-python3 -m pip config set global.index-url https://mirrors.aliyun.com/pypi/simple
 export IDF_GITHUB_ASSETS="dl.espressif.com/github_assets"
 # export IDF_TOOLS_PATH="YOUR_TOOLS_PATH"   # 仅自定义工具链时
 ./build.py install
@@ -215,7 +209,6 @@ export IDF_GITHUB_ASSETS="dl.espressif.com/github_assets"
 Windows PowerShell：
 ```powershell
 cd YOUR_AT_INSTALL_PATH
-python -m pip config set global.index-url https://mirrors.aliyun.com/pypi/simple
 $env:IDF_GITHUB_ASSETS = "dl.espressif.com/github_assets"
 # $env:IDF_TOOLS_PATH = "YOUR_TOOLS_PATH"   # 仅自定义工具链时
 python build.py install
@@ -224,7 +217,6 @@ python build.py install
 Windows CMD：
 ```bat
 cd /d YOUR_AT_INSTALL_PATH
-python -m pip config set global.index-url https://mirrors.aliyun.com/pypi/simple
 set IDF_GITHUB_ASSETS=dl.espressif.com/github_assets
 :: set IDF_TOOLS_PATH=YOUR_TOOLS_PATH
 python build.py install

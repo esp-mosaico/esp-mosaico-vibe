@@ -19,35 +19,11 @@ NO "环境装好了" CLAIM UNTIL 验证产物 bin 存在且大小非零
 
 在此之前**禁止**说「装好了 / 应该没问题了」。
 
-### 安装完成收尾 — 乐鑫镜像提示（条件）
-
 <a id="post-install-espressif-mirror-notice"></a>
 
-验证产物已通过、准备向客户报告 Done 时：
+## 安装完成收尾
 
-```
-本次搭建是否配置了乐鑫官方 Git 镜像？
-（即执行过：git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"）
-├─ 否（直连模式）→ 不必提镜像收尾
-└─ 是 → 报告成功后**必须加一句**告知客户（见下方模板）
-```
-
-**须告知：** 该 `insteadOf` 是**全局**的，之后凡 `https://github.com/` 的 clone / submodule 都会被重定向到 `git.espressif.com.cn`。乐鑫镜像**未收录**的非乐鑫仓库可能失败、变慢或拉错源。
-
-**向客户输出的提示模板（可原样或略改）：**
-
-```
-说明：本次安装配置了乐鑫官方 Git 镜像（将 github.com 重定向到 git.espressif.com.cn）。
-这会影响之后克隆非乐鑫官方仓库的工程。若不需要该镜像，可清除重定向：
-
-  git config --global --unset url."https://git.espressif.com.cn/".insteadOf
-
-清除命令见 mirrors.md「直连模式」。
-```
-
-命令权威出处：[mirrors.md § 直连模式](mirrors.md#direct-mode)。
-
----
+说明实际使用的来源、版本和验证结果。仅使用单次覆盖时无需清理用户配置。
 
 ## 父目录 vs 仓库根目录
 
