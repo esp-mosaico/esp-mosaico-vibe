@@ -14,9 +14,13 @@ Establish the requested output before running a build or contacting a service.
 
 1. Resolve the application and workspace. Preserve local changes. Identify the
    version and tested build. Inventory existing files and report what is missing.
-2. If asked to prepare materials, draft a summary, controls, hardware, services,
-   return path and update notes from verified behavior. For packaging only, list
-   missing items before modifying the project. Never alter runtime code to fill
+2. If asked to prepare materials, draft the standardized listing sections from
+   `docs/templates/website-README.template.md` using verified facts: compatibility
+   and **Vibe Mode dev/tested version** (plus `minimum_recovery_version` if set),
+   **peripherals and hardware** (required/optional modules and fallback), **required
+   configuration** (network, external services/API keys/costs, app/hardware settings,
+   USB takeover exit), controls, return path and update notes. For packaging only,
+   list missing items before modifying the project. Never alter runtime code to fill
    a listing field.
 3. Use the workspace `docs/templates/` files only as starting points. Prepare
    `mosaico-ideas.json`, website text and referenced files, plus both device

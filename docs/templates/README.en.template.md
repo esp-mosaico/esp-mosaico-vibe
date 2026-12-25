@@ -7,19 +7,42 @@
 
 {{SUMMARY}}
 
-Current release **v{{VERSION}}**
+## Compatibility and versions
 
-## Features and requirements
+| Item | Value |
+| --- | --- |
+| Hardware | ESP-Mosaico (ESP32-S31, 16 MB Flash, 480×480 touch display) |
+| App version | v{{VERSION}} |
+| Vibe Mode dev/tested version | {{TESTED_VIBE_MODE_VERSION_AND_MINIMUM_RECOVERY_VERSION}} |
+| App UI language | {{APP_UI_LANGUAGE}} |
 
-{{VERIFIED_FEATURES}}
+## Peripherals and hardware
 
-{{REQUIRED_AND_OPTIONAL_HARDWARE_NETWORK_AND_SERVICES}}
+| Category | Module or peripheral | Requirement | Connection and notes |
+| --- | --- | --- | --- |
+| Onboard | {{ONBOARD_PERIPHERALS_OR_BASE_ONLY}} | {{REQUIRED_OR_OPTIONAL}} | {{NOTES}} |
+| Expansion slot | {{EXPANSION_MODULES_OR_NONE}} | {{REQUIRED_OPTIONAL_OR_NONE}} | {{SLOT_AND_FALLBACK}} |
+| External accessories | {{EXTERNAL_ACCESSORIES_OR_NONE}} | {{REQUIRED_OPTIONAL_OR_NONE}} | {{WIRING_POWER_OR_FALLBACK}} |
+
+## Required configuration
+
+| Item | Requirement |
+| --- | --- |
+| Network | {{OFFLINE_OR_WIFI_SETUP}} |
+| External services and keys | {{NONE_OR_SERVICE_API_KEY_AND_COST}} |
+| App and hardware settings | {{NONE_OR_CALIBRATION_SWITCHES_AND_SETTINGS}} |
+| USB transport behavior | {{STANDARD_ESP_IRIS_OR_USB_OTG_TAKEOVER_AND_EXIT}} |
 
 ## Quick start and controls
 
 {{BUILD_INSTALL_AND_CONTROLS}}
 
-{{VERIFIED_RETURN_TO_VIBE_MODE}}
+**Return to Vibe Mode**: {{VERIFIED_RETURN_TO_VIBE_MODE}}
+
+## Demo media
+
+- Demo video: {{DEMO_VIDEO_NOTES_SINGLE_LANGUAGE_16_9_MP4}}
+- Covers and screenshots: {{MEDIA_SOURCE_AND_NATIVE_480X480_NOTES}}
 
 ## Credits and permissions
 

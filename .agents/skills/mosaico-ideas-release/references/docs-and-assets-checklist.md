@@ -33,12 +33,28 @@ the firmware and assets to a server.
   for ZIP-only recipients. Keep required notices with the files they cover.
   Do not add license fields to the platform manifest.
 
-## Listing and privacy
+## Listing format and privacy
 
-Describe verified behavior, controls, hardware, network, external service costs,
-API key requirements and the actual return path to Vibe Mode. For updates give
-user-visible changes and preserve unrelated listing settings. For USB takeover,
-test the documented exit with the release build.
+Use the standardized sections from `docs/templates/website-README.template.md`
+(and paired `README.en.template.md` / `README_CN.template.md` for public repos)
+so every software listing presents comparable facts instead of ad-hoc headings:
+
+1. **Compatibility and versions** (`兼容环境与版本` / `Compatibility and versions`):
+   target hardware (`ESP-Mosaico`, `ESP32-S31`), app version, the **Vibe Mode version
+   developed and tested against** (plus `minimum_recovery_version` if set, or state
+   “no minimum set”), and app UI language (`zh-CN` / `en` / bilingual).
+2. **Peripherals and hardware** (`硬件与外设需求` / `Peripherals and hardware`):
+   structured table distinguishing onboard peripherals, required vs. optional
+   expansion modules, external accessories (wiring/power), and fallback behavior
+   when optional hardware is absent (or explicitly state no extra hardware required).
+3. **Required configuration** (`所需配置` / `Required configuration`):
+   network requirement (offline vs. Wi-Fi setup), external services/API keys/costs,
+   first-run calibration or hardware/in-app settings, USB transport behavior
+   (standard ESP-Iris vs. USB-OTG takeover and its tested exit), and the **verified
+   return path to Vibe Mode**.
+
+For updates give user-visible changes and preserve unrelated listing settings.
+For USB takeover, test the documented exit with the release build.
 
 Open the actual images and inspect representative video frames and thumbnails.
 Check for Wi-Fi details, identifiers, tokens, QR codes, locations, photos,
@@ -46,32 +62,37 @@ notifications and debug overlays. Use demo data or recapture. Inspect metadata
 and remove private information before sharing. Automated checks cannot establish
 ownership, visual safety, accurate colors or correct framing.
 
-## Cover, gallery and icon
+## Cover, gallery, video and icon specs
 
-| Destination | Preparation |
-| --- | --- |
-| Device capture | Preserve the full native 480×480 frame. Keep original captures separate from artwork. |
-| Website covers | Prefer a consistent 16:9 layout at 1280×720 or 1920×1080. Other ratios are valid. Keep approved images when they still work. |
-| Body illustrations | Use the ratio that keeps detail readable. No widescreen requirement. |
-| Generated device icon | Provide a permitted static source. Let Utils scale and pad it. |
-| Prebuilt device icon | If present, use a static, non-interlaced 64×64 8-bit RGBA PNG up to 64 KiB. |
+| Destination | Hard limit (validator) | Recommended spec |
+| --- | --- | --- |
+| Website cover (`website.covers`, 0–9) | Single-frame JPEG/PNG/GIF/WebP; `1–4096 px/side`; **`≤ 10 MiB` each** | `16:9` at **`1280×720`** or **`1920×1080`**, PNG/JPEG, **`≤ 2 MiB`** for fast card loading |
+| Body illustrations (`website.resources`, 0–100) | Single-frame JPEG/PNG/GIF/WebP; `1–4096 px/side`; **`≤ 10 MiB`** (non-images `≤ 20 MiB`) | Ratio free; keep native **`480×480`** device captures intact without cropping or stretching |
+| Attachments (`website.attachments`, 0–20) | Images same as above (`≤ 10 MiB`, `1–4096 px/side`); others **`≤ 20 MiB`** | Include checksums and required notices |
+| Device source icon (`generate` mode) | Single-frame JPEG/PNG/GIF/WebP; `1–4096 px/side`; **`≤ 10 MiB`** | Clean square static artwork; Utils scales and center-pads to `64×64` |
+| Prebuilt device icon (`display.icon`) | Exact **`64×64 px`**, `8-bit RGBA PNG`, non-interlaced, non-animated, **`≤ 64 KiB`** (65,536 B) | Export with crisp alpha transparency |
+| Package & display budgets | Outer ZIP **`≤ 100 MiB`**; `.irisfw` **`≤ 32 MiB`**; per-locale device set **`≤ 1 MiB`** (bilingual `≤ 2 MiB`); `display.json` **`≤ 32 KiB`** | Keep assets lean; check `covers[].bytes` in `audit-repo` / `upload --preview` |
+| Demo video (web editor gallery only) | Not allowed in ZIP; GIF rejected on web upload; no published hard size/duration cap | **`1280×720` (16:9)**, H.264 `yuv420p` `faststart`, `30 fps`, **`20–50 s`**, **`~1–5 MiB`** |
 
 Keep important UI, captions and credits visible at thumbnail size. Extend the
 scene or add a separate text area around a square capture. Do not stretch the UI
 or crop controls. Check contrast, glyphs, language, time and navigation. Preview
 both the listing card and carousel. Use locale-appropriate covers in each README.
 
-The pinned Utils validator enforces ZIP rules. The cover array holds 0–9 static
-images in display order. Each must be a single-frame JPEG, PNG, GIF or WebP,
-up to 10 MiB and 4096 pixels per side. The web editor can have narrower support.
-Use PNG or JPEG for cross-channel compatibility. Keep video out of ZIP covers.
+The pinned Utils validator enforces ZIP rules. The web editor can have narrower
+format support (use PNG or JPEG for cross-channel compatibility). Keep video and
+animated GIF/APNG/WebP out of ZIP covers.
 
 ## Video and final checks
 
-Offer a [demo video](demo-video-guide.md) for new or substantially changed
-experiences when no current clip exists. Skip repeat prompts for small fixes.
-After an authorized draft upload, check project identity, version and actual
-media order. Use the gallery for video, normally after the first static cover.
+Recommend a [demo video](demo-video-guide.md) for new or substantially changed
+experiences when no current clip exists. For bilingual apps, recommend **separate
+single-language Chinese and English 16:9 MP4s** (do not mix Chinese and English
+captions on the same frame); if uploading only one clip for a bilingual app,
+prefer English first (or Chinese only for Chinese-only apps). Skip repeat prompts
+for small fixes. After an authorized draft upload, check project identity,
+version and actual media order. Use the gallery for video, normally after the
+first static cover (static cover in slot 1, video(s) in slot 2+).
 Reopen preview and play it. A download link alone does not show inline playback.
 Confirm the final credits, privacy and claims before requesting submission.
 Treat submission and public availability as separate outcomes.

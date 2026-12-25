@@ -48,11 +48,19 @@ recreate the lock just to clear a mismatch. Keep local work offline.
 ## Review the release material
 
 Use the [publication checklist](references/docs-and-assets-checklist.md) for
-attribution, rights, privacy, media, source publication and draft verification.
-Run `audit-repo` when sources are available. Keep public repository conventions
-separate from the platform ZIP contract. Use `--check-urls` only for authorized
-online checks. A Chinese-only application and bilingual device presentations
-are separate concerns. Never change the application just to satisfy a listing.
+attribution, rights, privacy, standardized listing sections, media size/dimension
+rules, source publication and draft verification. Run `audit-repo` when sources
+are available. Every public listing should clearly declare:
+
+1. **Compatibility & Vibe Mode dev/tested version** (including any `minimum_recovery_version`, without hardcoding workspace manifest versions in shared docs).
+2. **Peripherals & hardware** (onboard peripherals, required/optional expansion modules, external accessories, and fallback when absent).
+3. **Required configuration** (network/offline, external services/API keys/costs, in-app/hardware settings, USB-OTG takeover exit, and verified return path to Vibe Mode).
+4. **Image specs & bilingual demo video** (exact ZIP/image size and pixel limits; for new or major releases, recommend single-language 16:9 demo MP4s in Chinese and/or English uploaded via the web gallery, never mixed-caption frames or videos inside the ZIP).
+
+Keep public repository conventions separate from the platform ZIP contract.
+Use `--check-urls` only for authorized online checks. A Chinese-only application
+and bilingual device presentations are separate concerns. Never change the
+application just to satisfy a listing.
 
 Report missing or questionable permissions by file. Ask about unresolved issues
 before sending anything. With only a ZIP, inspect the actual website and media

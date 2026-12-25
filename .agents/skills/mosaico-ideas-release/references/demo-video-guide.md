@@ -17,8 +17,11 @@ production notes only if a video is wanted.
 
 ## Language & content rules
 
-- **Default to pure English:** Switch the app UI to English (when supported) and render all overlay titles, subtitles, and event pills in **pure English** so international `mosaico.ai` visitors understand immediately.
-- **When to use Chinese:** Only when the user explicitly asks for Chinese, or when the app UI is strictly Chinese-only (after asking whether to add English UI). Keep overlay text **strictly single-language** (never mix Chinese and English captions on the same frame). For bilingual apps inside an English video, a brief 1–2 s live toggle showing `EN ↔ 简体中文 → EN` is fine.
+- **Bilingual release recommendation (Chinese & English):** For any new or major release, recommend preparing **single-language 16:9 demo MP4s**:
+  - **Bilingual apps (preferred):** record **two separate clips** — an **English** clip (`dist/<slug>-v<version>-demo-en.mp4`, slot 2) and a **Chinese** clip (`dist/<slug>-v<version>-demo-zh.mp4`, optional slot 3). Keep each frame strictly single-language (never mix Chinese and English captions on the same frame).
+  - **If uploading only one clip:** default to **pure English** whenever the app supports English so international `mosaico.ai` visitors understand immediately. A brief 1–2 s live UI toggle showing `EN ↔ 简体中文 → EN` is fine inside an English clip.
+  - **Chinese-only apps:** use **pure Chinese** (only after checking whether English UI should be added first).
+- **Recommended video specs:** `1280×720` (16:9) or `1920×1080`, `30 fps`, H.264 `yuv420p` with `+faststart`, `20–50 s`, target size `~1–5 MiB`, silent by default (or cleared/original audio encoded as AAC).
 - **Real dynamic motion — NOT a static screenshot slideshow:** Every chapter must show real transitions, animations, or interactive feedback demonstrating the **app's core advantages and differentiators** (e.g., 3D motion/transforms, scrolling, live charts/sensors, camera front/rear flip with live mirror, motion/color tracking, module hot-plug auto-detect, interactive toggles and toasts, low-power mode transitions).
 - **Storyboard before recording:** Plan **4–8 focused chapters** (one highlight per chapter). Typical runtime is **~20–50 s** (~30 s for 6–8 crisp scenes; up to ~50 s for a multi-subsystem walkthrough). Play at **1.0× real time** so interactions read naturally; wait for route transitions and animations to settle before firing the next input. Seamless looping is a plus for short showcases.
 - **Watch state-order side effects:** Sequence actions so an earlier toggle does not ruin a later beat (for example, show RGB color tracking *before* turning on a bright fill light that washes out blue detection).
