@@ -17,6 +17,11 @@ Use `docs/game-development.md` or `docs/game-development_CN.md` there.
 Locate Engine references with `python mosaico.py game prepare --json`.
 Use the pinned runtime unless explicitly developing the engine.
 
+For source browsing check the matching cached example first. Use
+`python mosaico.py game prepare --example <name>` only when retrieval is needed
+and online. First retrieval needs the pinned SDK. Stop before creating an app
+for a read-only request. Host downloads may require GitHub codeload separately.
+
 User games belong in `projects/`; runtime and reusable reference games belong
 to the Engine. Use shared C gameplay/rendering on Host and device, never a
 separate Python or browser renderer. Inspect real APIs before implementation.

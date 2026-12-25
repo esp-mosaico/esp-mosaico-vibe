@@ -95,6 +95,16 @@ take precedence over standalone BSP examples, nested component instructions and
 engine scripts. Keep their native interfaces for their own development contexts.
 Do not use a historical engine checkout or cached version as the project pin.
 
+## Project and repository ownership
+
+For continuation, inspect the configured projects directory, current app,
+handoff and default selection. Ask only when multiple candidates remain.
+Before a Git operation check `git -C <path> rev-parse --show-toplevel`,
+branch, local changes and the intended remote. User code belongs to the
+independent app repository. Vibe owns guides, skills and dependency pointers.
+Keep upstream edits in their owning repository. Do not stage across roots
+or invent a remote for a new app.
+
 ## Task routing
 
 Choose the requested outcome, target runtime and stopping point first. Reuse
@@ -170,8 +180,12 @@ Unless the developer approves another architecture, every application must:
 
 ## Device operations and acceptance
 
-- Treat requests to “flash/burn firmware”, “烧录”, “刷机” or “下载固件” as device
-  installation/update tasks; these words do not select ROM Download Mode.
+- Resolve the destination first. For “下载固件到电脑” use the official release
+  resources in [device operations](docs/device-operations.md). Do not start a
+  Gateway or run recovery, including dry runs, for file retrieval.
+  For ambiguous “下载固件”, ask where it should go if context cannot decide.
+  “烧录”, “刷机” and installation on a selected board imply device work.
+  Select recovery only when base firmware restoration is intended.
   Before device work, load [mosaico-device-operations](.agents/skills/mosaico-device-operations/SKILL.md)
   and follow its ownership, target selection, evidence and acceptance workflow.
 - Use only `python mosaico.py` for device operations. Do not invoke `idf.py flash`,

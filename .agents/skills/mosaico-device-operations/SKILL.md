@@ -2,7 +2,7 @@
 name: mosaico-device-operations
 description: >
   Inspect live Mosaico state, logs or screenshots and perform requested installation or
-  recovery through mosaico.py (烧录、刷机、下载固件、真机日志、恢复设备). Excludes offline configuration
+  recovery through mosaico.py (烧录、刷机、下载到开发板、真机日志、恢复设备). Excludes offline configuration
   review, implementation and PC previews.
 ---
 
@@ -15,6 +15,9 @@ edits, and resume the original task. Offline, report gaps and use verified local
 Resolve the selected Vibe root from the workspace or `ESP_MOSAICO_VIBE`.
 Read `docs/device-operations.md` or `docs/device-operations_CN.md` there.
 Follow the workspace AGENTS.md and use only `python mosaico.py` for device work.
+
+For file retrieval alone, follow the workspace device guide. Avoid all device
+discovery, including `recover --dry-run`. Resolve an ambiguous destination first.
 
 ## Establish scope and target
 

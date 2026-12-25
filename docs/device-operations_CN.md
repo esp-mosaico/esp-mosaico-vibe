@@ -16,6 +16,13 @@ Agent 可连接运行 ESP-Iris 的正常应用或 Vibe Mode。离线、握手失
 处于 ROM 模式或固件损坏；先检查归属、活动操作及连接，遵循
 [实时证据规则](device-operations_CN.md#实时证据与下一步)。
 
+## 只下载到电脑
+
+需要 Vibe Mode 基础固件时，从[发行页](https://vibe-mode.mosaico.esp-claw.com/)选择匹配的完整包。
+核对目标与发布校验信息。仅获取文件时不要运行 `recover`，即使 `--dry-run` 也可能访问 Gateway。
+六位 Idea 编号用于设备端下载。获取电脑上的源码或 ZIP 时查找作者公开提供的对应文件，
+没有公开资源就说明缺项。已有 ZIP 可用 `python mosaico.py project validate <zip>` 离线校验。
+
 ## 选择操作
 
 `python mosaico.py iris test enter-recovery` 从可达的正常应用进入已有

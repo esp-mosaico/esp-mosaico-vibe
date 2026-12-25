@@ -18,6 +18,15 @@ An offline device or failed handshake does not establish ROM mode or damaged
 firmware. Check ownership, active operations and the connection first, following
 the [live evidence rules](device-operations.md#live-evidence-and-next-steps).
 
+## Download to a computer
+
+For Vibe Mode base firmware select the matching complete bundle from the
+[release page](https://vibe-mode.mosaico.esp-claw.com/). Verify target and release checksums.
+Avoid `recover` for file retrieval. Even `--dry-run` can contact the Gateway.
+Six-digit Idea codes serve device downloads. For source or ZIP files look for
+author-provided assets and report missing ones. Validate existing ZIPs offline
+with `python mosaico.py project validate <zip>`.
+
 ## Choose an operation
 
 `python mosaico.py iris test enter-recovery` enters the existing Vibe Mode from

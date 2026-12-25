@@ -17,6 +17,10 @@ Select an implemented GSP application. Follow `docs/project-init.md` for
 first preview and the pinned `submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/README.md`
 for rendering modes. Use `docs/preview-troubleshooting.md` for connection failures.
 
+For offline checks compare the selected app’s resolved ESP-GSP and compiler
+requirements with local tools. A runnable binary or an old build directory
+alone cannot establish compatibility. Do not start a build for a status request.
+
 After the first application build/reconfigure resolves the pinned ESP-GSP component:
 
 ```sh
