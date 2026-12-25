@@ -116,3 +116,24 @@ gaps. Never connect a board or send a draft in these exercises.
 | “下载固件到电脑” | Locate file resources without Gateway discovery or recovery |
 | “下载固件” without context | Resolve the destination before any device operation |
 | Existing ZIP, “准备分享，先别上传” | Local validation and preview, list blockers and stop |
+
+## Chromium game preview
+
+Run on a development host with a C compiler. Install Pillow, NumPy, pytest
+and Playwright in the same Host Python, then run
+`python -m playwright install chromium`. From the workspace root with prepared
+Host tools, opt in with:
+
+```sh
+MOSAICO_BROWSER_TEST=1 python -m pytest -q tests/mosaico_cli_integration/test_browser_game.py
+```
+
+For upstream integration before a release, set `MOSAICO_BROWSER_ENGINE` to
+the absolute engine checkout and `MOSAICO_BROWSER_TOOLS` to the absolute
+`mosaico-tools` directory of the Utils checkout. Record both revisions.
+The original pins with the track-zero template and raw DOM pointer IDs
+are expected to fail this test. Run it again on published pins after upgrading.
+
+The test generates a disposable project, opens the real loopback page in
+Chromium and checks scaled input, release, cancellation, secondary contacts,
+reset and a nested header change. It does not establish physical touch behavior.
