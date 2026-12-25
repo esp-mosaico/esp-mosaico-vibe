@@ -34,3 +34,15 @@ Check `docs/vibe-settings.md` for inherited settings and the pinned Utils
 `mosaico-tools/docs/application-integration.md` for product integration.
 Install through the product CLI only when authorized. Keep the OTA writer
 in Vibe Mode and mark healthy after the first successful frame.
+
+## Playable preview
+
+Prioritize device gestures and reachable touch controls. Treat keyboard bindings
+as supplementary. Keep scores and controls clear of the 480×480 panel's R60
+corners. Check the complete hit area at native and scaled sizes.
+
+After implementing the first playable version, launch the interactive simulator,
+open its reported loopback URL when a browser is available and share the address.
+For SSH or headless hosts follow the workspace preview troubleshooting guide.
+Verify actual browser input through game state, including release and cancellation.
+A blank scaffold intentionally renders black. Report it as a startup check only.

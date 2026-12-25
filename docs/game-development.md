@@ -105,3 +105,11 @@ See [preview troubleshooting](preview-troubleshooting.md) for local/SSH connecti
 Host does not cover every Scene, UI, save or audio module. Validate touch,
 display, audio and performance through the [device evidence workflow](device-operations.md#live-evidence-and-next-steps);
 Host timings are not device FPS.
+
+Activating ESP-IDF may switch Python. Run `mosaico.py game sim` with the
+absolute path to the Host Python that has Pillow and NumPy installed.
+Design for touch first. Test press, drag, release and cancellation at the
+displayed scale. If an older template accepts only track zero, compare the
+browser's actual contact IDs and check that a secondary release cannot cancel
+the primary contact. Check scores, pause and back controls against the R60
+corners of the native 480×480 frame.

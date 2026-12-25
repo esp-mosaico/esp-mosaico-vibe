@@ -83,3 +83,9 @@ python ../../mosaico.py iris system-update --bundle "/absolute/path/to/my_platfo
 Host 需要 C 编译器和 Pillow，纹理/资源转换工具还需 NumPy。运行设备共用的 C 模型与 RGB565 绘制，不另写浏览器游戏逻辑。按实际玩法检查输入、计分、碰撞、暂停和重开，必要时用录制回放复验；固定帧数运行成功不能替代交互检查。
 
 浏览器应检查实际点击、键盘和缩放后的坐标；本机/SSH 地址与连接问题见[预览排查](preview-troubleshooting_CN.md)。当前 Host 未覆盖所有 Scene、UI、存档和音频模块；触摸、显示、音频与实际性能按[设备验收](device-operations_CN.md#实时证据与下一步)检查，Host 耗时不作为设备 FPS。
+
+开启 ESP-IDF 环境可能切换 Python。预览时用已安装 Pillow 和 NumPy 的 Host Python
+绝对路径执行 `mosaico.py game sim`，不要依赖 SDK 的 Python 环境。
+以设备触摸为主要输入，验证缩放后的按下、拖动、松开和取消。旧模板若只接受编号 0，
+需核对浏览器实际传入的触点 ID，避免副指松开中断主指。
+在 480×480 原生画面按 R60 检查四角，尤其是分数、暂停和返回按钮。
