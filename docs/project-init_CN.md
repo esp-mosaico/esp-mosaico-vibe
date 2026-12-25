@@ -25,6 +25,26 @@ python mosaico.py project init my_app
 显式 `--project` 相对调用目录解析。可从工作区内任意嵌套目录调用入口，
 或通过 `--workspace PATH` 指定工作区。
 
+## 工作区与离线依赖
+
+先检查根目录的 `.mosaico.json` 和 `mosaico.py`。只读源码与设计不依赖 CLI。
+下方创建命令中的子模块初始化只适用于 Git 工作区。
+
+1. Git 工作区用 `git submodule status` 查看缺失或偏离版本的子模块。
+   对已初始化的依赖，用 `git -C <path> status --short` 检查本地修改，
+   对比 `git rev-parse HEAD:<path>`、索引和实际 HEAD。保留暂存的指针更新。
+2. 仅补当前任务缺失的依赖。已有本地提交时优先使用 `git submodule update --init --no-fetch <path>`。
+   完全离线且尚未克隆时只使用已验证的本地仓库。缺少目标提交时报告路径和所需 SHA。
+   对齐锁定版本与升级分开处理。遇到冲突，保留用户分支、未提交文件和未跟踪文件，
+   在独立目录准备匹配版本。不要自动强制切换、清理或更新到远端最新版。
+3. Fork 或本地克隆的相对地址可能指向不存在的同级仓库。检查 `.gitmodules`、
+   工作区 origin 和本地子模块 URL。只为当前操作指定已验证来源，完成后复核实际提交。
+4. 源码 ZIP 缺少 Git 记录。保留应用，优先使用完整发行包或另建匹配的 Git 工作区。
+   未能确认版本时不要拼接不同来源的源码。完整包可供创建工程，正式源码交付仍需 Git 版本证据。
+
+Utils 可用后用 `python mosaico.py project init my_app --dry-run` 验证创建条件。
+只检查环境时到此停止。`doctor` 报 SDK 缺失仍可创建工程。
+
 ## 按任务选择环境与证据
 
 沿用已选工程和引擎，目标有歧义时先澄清。按需用 `python mosaico.py doctor` 诊断主机，

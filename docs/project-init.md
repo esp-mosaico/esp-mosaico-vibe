@@ -33,6 +33,30 @@ are resolved relative to the calling directory. You can invoke the entry point
 from any nested directory in the workspace, or select a workspace with
 `--workspace PATH`.
 
+## Workspace and offline dependencies
+
+Locate `.mosaico.json` and `mosaico.py` first. Design and source reading need no CLI.
+The submodule initialization below applies only to Git workspaces.
+
+1. Inspect `git submodule status`. For initialized dependencies run
+   `git -C <path> status --short` and compare `git rev-parse HEAD:<path>`,
+   the index and checkout HEAD. Preserve staged pointer changes.
+2. Prepare only required dependencies. For existing local commits prefer
+   `git submodule update --init --no-fetch <path>`. Offline, use only verified
+   local repositories for missing clones. Report unavailable paths and SHAs.
+   Keep pin restoration separate from upgrades. Preserve branches, edits and
+   untracked files. Isolate conflicts in a separate checkout. Never force
+   checkout, clean files or switch to remote tips as a routine repair.
+3. Relative URLs on forks and local clones can resolve to missing siblings.
+   Check `.gitmodules`, origin and local submodule URLs. Scope any verified
+   source override to the operation and verify the resulting revision.
+4. Source ZIPs lack Git metadata. Preserve apps and use a full release archive
+   or a matching checkout alongside them. Avoid mixing unverified sources.
+   A full archive supports scaffolding. Source delivery still needs Git evidence.
+
+With Utils ready, verify scaffolding via `python mosaico.py project init my_app --dry-run`.
+Stop there for diagnostics. Missing SDK checks in doctor do not block scaffolding.
+
 ## Select a stage
 
 Reuse the selected project and engine. Resolve ambiguous targets before changes.
