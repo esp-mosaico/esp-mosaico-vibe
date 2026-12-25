@@ -93,9 +93,10 @@ def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkey
     cover = tmp_path / "cover.png"
     Image.new("RGB", (480, 480)).save(cover)
 
-    def listing(text):
+    def listing(text, category=1):
         with zipfile.ZipFile(archive, "w") as out:
             out.writestr("manifest.json", json.dumps({
+                "project": {"category_id": category},
                 "firmware": {"path": "firmware/app.irisfw"},
                 "website": {"readme": {"path": "page.md"}, "covers": [{"path": "cover.png"}]},
             }))
@@ -123,6 +124,19 @@ def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkey
         tool.main()
         return json.loads(capsys.readouterr().out)
 
+    listing("Clean", None)
+    blocked = invoke("--preview", "--create")
+    assert blocked["blockers"] and blocked["preview_id"] is None
+    with pytest.raises(SystemExit):
+        invoke("--yes", "--create")
+    assert "category_id" in capsys.readouterr().err
+    listing("Clean")
+    token = invoke("--preview", "--create")["preview_id"]
+    for flags in (["--create"], ["--update", "other", "--preview-id", token],
+                  ["--create", "--server", "https://other.example", "--preview-id", token]):
+        with pytest.raises(SystemExit):
+            invoke("--yes", *flags)
+        assert "preview-id" in capsys.readouterr().err
     listing("{{应用名称}}")
     with pytest.raises(SystemExit):
         invoke("--yes", "--create")
@@ -143,7 +157,8 @@ def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkey
         invoke("--yes", "--create", "--reviewed-sha256", previous)
     assert "changed" in capsys.readouterr().err
     assert not sent
-    result = invoke("--yes", "--create", "--reviewed-sha256", digest)
+    token = invoke("--preview", "--create")["preview_id"]
+    result = invoke("--yes", "--create", "--reviewed-sha256", digest, "--preview-id", token)
     assert len(sent) == 1 and result["status"] == "draft"
     assert any("gallery" in r for r in result["reminders"])
 

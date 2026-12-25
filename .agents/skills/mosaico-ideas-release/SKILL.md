@@ -65,7 +65,7 @@ infer clearance from technical validation. Keep a local-only request offline.
   validates locally. Read the report to the user before sending files. Resolve
   issues from both the source audit and ZIP preview. A path match or ZIP hash
   is not evidence of permission. Never supply a review acknowledgment automatically.
-- Use `--release-kind new` for first listings, `major` for substantial changes
+- Resolve `blockers` before transfer. Pass the matching `--preview-id` with `--yes` only after authorization. Use `--release-kind new` for first listings, `major` for substantial changes
   and `patch` for small updates. Reuse current media and prior decisions if valid.
   Offer a [video](references/demo-video-guide.md) only when appropriate.
 

@@ -100,6 +100,10 @@ python3 "$TOOL" categories --server https://mosaico.ai --group software
 python3 "$TOOL" account-status --project "$PROJECT" --workspace "$VIBE" --server https://mosaico.ai
 ```
 
+Use `preview_id` from the local preview as `PREVIEW_ID` only after checking the
+server, action, target, ZIP and release kind. Repeat those options exactly.
+A null ID means local blockers remain. Fix them and preview again. This ID
+does not confirm permissions or check the live category.
 Confirm the intended account. Stop on mismatch and obtain permission before changing logins.
 If the ZIP preview reports possible distribution restrictions, the helper pauses
 before transfer. Only after confirmation of the actual rights, add
@@ -109,7 +113,7 @@ verify ownership. Never discard a restriction to make the check pass.
 
 ```sh
 python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
-  --server https://mosaico.ai --package "$RELEASE_ZIP" --create --yes
+  --server https://mosaico.ai --package "$RELEASE_ZIP" --create --yes --preview-id "$PREVIEW_ID"
 ```
 
 Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.

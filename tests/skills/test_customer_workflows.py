@@ -120,3 +120,5 @@ def test_hello_listing_offline(tmp_path):
     assert preview["command"] == "upload-preview"
     assert preview["sha256"] == result["sha256"] == hashlib.sha256(package.read_bytes()).hexdigest()
     assert preview["covers"] == audit["covers"]
+    if "category_id" not in author["project"]:
+        assert preview["blockers"] and preview["preview_id"] is None

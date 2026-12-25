@@ -62,6 +62,7 @@ From the Vibe root, substitute the actual project and ZIP paths. Use the exact Z
 python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py upload --preview --workspace . --project projects/my_app --package "$PWD/dist/release.zip" --create
 ```
 
+Resolve `blockers` and preview again until `preview_id` is available. The ID binds the ZIP, site, target and release kind. Confirm the live category separately.
 Show the user the target, hash, rights and media findings. Resolve outstanding
 issues and repeat preview if the ZIP or destination changes. With authorization,
 follow the [transfer workflow](../.agents/skills/mosaico-ideas-release/references/release-workflow.md)

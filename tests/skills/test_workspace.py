@@ -326,12 +326,14 @@ def test_upload_accepts_official_app_irisfw_zip(tmp_path):
     )
     pkg = tmp_path / "official.zip"
     with zipfile.ZipFile(pkg, "w") as zf:
-        zf.writestr("manifest.json", json.dumps({"firmware": {"path": "firmware/app.irisfw"}}))
+        zf.writestr("manifest.json", json.dumps({"project": {"category_id": 1}, "firmware": {"path": "firmware/app.irisfw"}}))
         zf.writestr("firmware/app.irisfw", b"dummy")
     env = dict(os.environ, MOSAICO_RELEASE_PYTHON=sys.executable)
+    cmd = [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "upload",
+           "--project", tmp_path, "--package", pkg, "--create", "--cli", mock_cli]
+    preview = json.loads(subprocess.check_output([*cmd, "--preview"], env=env))
     proc = subprocess.run(
-        [sys.executable, "-B", RELEASE / "ideas_release_tool.py", "upload",
-         "--project", tmp_path, "--package", pkg, "--create", "--yes", "--cli", mock_cli],
+        [*cmd, "--yes", "--preview-id", preview["preview_id"]],
         env=env, capture_output=True, text=True, check=True,
     )
     out = json.loads(proc.stdout)

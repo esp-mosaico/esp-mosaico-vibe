@@ -849,9 +849,17 @@ def cmd_upload(args: argparse.Namespace) -> None:
     kind = args.release_kind or ("new" if args.create else "patch")
     findings = publication_check(pkg, proj, "upload", kind)
     with zipfile.ZipFile(pkg) as archive:
-        fw_entry = json.loads(archive.read("manifest.json"))["firmware"]["path"]
-    preview = dict(command="upload-preview", sha256=digest, target=args.update or "create",
-                   release_kind=kind, **findings)
+        manifest = json.loads(archive.read("manifest.json"))
+    fw_entry = manifest["firmware"]["path"]
+    category = manifest["project"].get("category_id")
+    blockers = []
+    if type(category) is not int or category < 1:
+        blockers.append("Set project.category_id to an enabled site category and repackage before upload.")
+    scope = dict(sha256=digest, server=server, action="create" if args.create else "update",
+                 target=args.update or "create", release_kind=kind)
+    preview_id = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
+    preview = dict(command="upload-preview", **scope, category_id=category, blockers=blockers,
+                   preview_id=None if blockers else preview_id, **findings)
     if args.preview:
         print(json.dumps(preview, ensure_ascii=False, indent=2))
         return
@@ -862,6 +870,12 @@ def cmd_upload(args: argparse.Namespace) -> None:
     if findings["review"] and not args.reviewed_sha256:
         die("Review distribution notices before uploading. After confirming permission, "
             "pass --reviewed-sha256 with the previewed ZIP hash.")
+    if blockers:
+        die(" ".join(blockers))
+    if not args.update and not args.create:
+        die("Specify a nonempty update target.")
+    if args.preview_id != preview_id:
+        die("Missing or stale --preview-id. Preview the exact ZIP, server, target and release kind again.")
     up_args = ["project", "upload", str(pkg), "--server", server, "--json"]
     if args.create:
         up_args.append("--create")
@@ -870,7 +884,15 @@ def cmd_upload(args: argparse.Namespace) -> None:
     if args.yes:
         up_args.append("--yes")
 
-    res = run_mosaico(cli_info, proj, up_args)
+    # Give Utils a private snapshot so a concurrent rebuild cannot replace the reviewed ZIP.
+    with tempfile.TemporaryDirectory() as directory:
+        staged = Path(directory) / pkg.name
+        staged.write_bytes(pkg.read_bytes())
+        if hashlib.sha256(staged.read_bytes()).hexdigest() != digest:
+            die("ZIP changed during transfer preparation. Preview again.")
+        up_args[2] = str(staged)
+        res = run_mosaico(cli_info, proj, up_args)
+        res["package"] = str(pkg)
     res["firmware_entry"] = fw_entry
     res["reminders"] = publication_reminders("draft", kind)
     print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -1089,6 +1111,7 @@ def main() -> None:
     action = p_up.add_mutually_exclusive_group(required=True)
     action.add_argument("--yes", action="store_true", help="Send the authorized draft after checking the ZIP")
     action.add_argument("--preview", action="store_true", help="Check local ZIP, rights and media without uploading")
+    p_up.add_argument("--preview-id", help="Exact preview identifier required with --yes")
     p_up.add_argument("--reviewed-sha256", help="Reviewed ZIP hash after resolving distribution notices")
     for command in (p_aud, p_pkg, p_up):
         command.add_argument("--release-kind", choices=("new", "major", "patch"),

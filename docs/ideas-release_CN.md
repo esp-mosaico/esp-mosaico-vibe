@@ -50,6 +50,7 @@ python mosaico.py project validate dist/release.zip --json
 python3 .agents/skills/mosaico-ideas-release/scripts/ideas_release_tool.py upload --preview --workspace . --project projects/my_app --package "$PWD/dist/release.zip" --create
 ```
 
+先处理 `blockers`，重新预览取得 `preview_id`。它关联 ZIP、站点、目标和发布类型，线上分类可用性仍要另行确认。
 向用户展示目标、哈希、版权和素材提示，解决未确认项。ZIP 或目标变化后重新预览。
 得到授权后按[上传流程](../.agents/skills/mosaico-ideas-release/references/release-workflow.md)核对账号和目标，只发送一次。
 在网站检查草稿、图库顺序及视频播放。送审和公开发布分别确认。
