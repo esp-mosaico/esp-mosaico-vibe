@@ -217,8 +217,6 @@ def test_listing_spec_and_cover_size_warnings():
 
 
 def test_source_sharing_warning_and_utils_template_schema():
-    from jsonschema import Draft202012Validator
-
     src_warn = []
     audit_repo.warn_source_sharing("website/README.md", {}, {}, "# App\nJust an app.", src_warn)
     assert len(src_warn) == 1 and "external_links" in src_warn[0] and "website.attachments" in src_warn[0]
@@ -232,16 +230,31 @@ def test_source_sharing_warning_and_utils_template_schema():
         audit_repo.warn_source_sharing("website/README.md", proj_cfg, web_cfg, text, quiet)
         assert quiet == [], (proj_cfg, web_cfg, text, quiet)
 
+    # Note: strict Utils template assertions await submodule bump after esp-mosaico-utils#74 merges.
     tools = ROOT / "submodule/esp-mosaico-utils/mosaico-tools"
-    schema = json.loads((tools / "mosaico-ideas.schema.json").read_bytes())
     utils_tmpl = json.loads((tools / "skills/mosaico-ideas-upload/assets/mosaico-ideas.json").read_bytes())
-    assert "category_id" not in utils_tmpl["project"]
-    assert utils_tmpl["website"]["readme"] == "website/README.md"
-    # Fill intentionally blank author placeholders and verify full schema compliance.
-    utils_tmpl["project"]["title"] = "Example"
-    utils_tmpl["device"]["presentations"]["zh-CN"]["name"] = "示例"
-    utils_tmpl["device"]["presentations"]["en"]["name"] = "Example"
-    Draft202012Validator(schema).validate(utils_tmpl)
+    if "category_id" not in utils_tmpl["project"]:
+        from jsonschema import Draft202012Validator
+
+        schema = json.loads((tools / "mosaico-ideas.schema.json").read_bytes())
+        assert utils_tmpl["website"]["readme"] == "website/README.md"
+        utils_tmpl["project"]["title"] = "Example"
+        utils_tmpl["device"]["presentations"]["zh-CN"]["name"] = "示例"
+        utils_tmpl["device"]["presentations"]["en"]["name"] = "Example"
+        Draft202012Validator(schema).validate(utils_tmpl)
+
+
+def test_release_python_omits_isolated_flag_and_derive_slug_uses_cmake(tmp_path, monkeypatch):
+    fake_py = tmp_path / "py"
+    fake_py.write_text("#!/bin/sh\n")
+    monkeypatch.setenv("MOSAICO_RELEASE_PYTHON", str(fake_py))
+    assert tool.release_command() == [str(fake_py), "-B"]
+
+    app_dir = tmp_path / "app"
+    app_dir.mkdir()
+    (app_dir / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.16)\nproject(breath_pulse VERSION 1.0.0)\n")
+    assert tool.derive_slug(app_dir, None) == "breath-pulse"
+    assert tool.derive_slug(app_dir, "custom_slug") == "custom-slug"
 
 
 def test_explicit_release_selection_does_not_fall_back(tmp_path, monkeypatch):

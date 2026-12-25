@@ -244,8 +244,10 @@ def release_env_command() -> list[str]:
 
 def release_command() -> list[str]:
     cmd = release_env_command()
-    if not release_python():
-        cmd.append("python")
+    if release_python():
+        # Preserve user site-packages for an explicitly supplied local interpreter.
+        return [*cmd, "-B"]
+    cmd.append("python")
     return [*cmd, "-I", "-B"]
 
 
@@ -487,9 +489,25 @@ def inspect_irisfw(
     }
 
 
+_GENERIC_DIR_NAMES = {"app", "project", "src", "repo", "source"}
+
+
 def derive_slug(project_dir: Path, slug_arg: str | None) -> str:
-    raw = (slug_arg or project_dir.resolve().name).lower().replace("_", "-")
-    slug = SAFE_SLUG_RE.sub("-", raw).strip("-")
+    raw = slug_arg
+    if not raw:
+        dir_name = project_dir.resolve().name
+        if dir_name.lower() in _GENERIC_DIR_NAMES:
+            cmake = project_dir.resolve() / "CMakeLists.txt"
+            if cmake.is_file():
+                m = re.search(
+                    r"\bproject\s*\(\s*([A-Za-z0-9_-]+)",
+                    cmake.read_text(encoding="utf-8", errors="replace"),
+                )
+                if m:
+                    raw = m.group(1)
+        if not raw:
+            raw = dir_name
+    slug = SAFE_SLUG_RE.sub("-", raw.lower().replace("_", "-")).strip("-")
     if not slug:
         die("Could not derive a valid ASCII slug; pass --slug <name>.")
     return slug
