@@ -127,6 +127,12 @@ def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkey
     listing("Clean", None)
     blocked = invoke("--preview", "--create")
     assert blocked["blockers"] and blocked["preview_id"] is None
+    assert blocked["content_type"] == "software"
+    with pytest.raises(SystemExit):
+        invoke("--yes", "--create")
+    assert "category_id" in capsys.readouterr().err
+    # Missing category_id must block before --reviewed-sha256 even when review notices exist.
+    listing("仅供本地评估", None)
     with pytest.raises(SystemExit):
         invoke("--yes", "--create")
     assert "category_id" in capsys.readouterr().err
@@ -147,6 +153,7 @@ def test_draft_checks_precede_transfer_and_follow_the_exact_zip(tmp_path, monkey
     assert any("16:9 video" in r for r in first["reminders"])
     patch = invoke("--preview", "--update", "existing")
     assert not any("16:9 video" in r for r in patch["reminders"])
+    assert any("replaces all draft metadata" in w for w in patch["warnings"])
     major = invoke("--preview", "--update", "existing", "--release-kind", "major")
     assert any("16:9 video" in r for r in major["reminders"])
     with pytest.raises(SystemExit):

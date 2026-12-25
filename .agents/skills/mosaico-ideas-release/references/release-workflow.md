@@ -116,7 +116,7 @@ python3 "$TOOL" upload --project "$PROJECT" --workspace "$VIBE" \
   --server https://mosaico.ai --package "$RELEASE_ZIP" --create --yes --preview-id "$PREVIEW_ID"
 ```
 
-Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.
+Use `--update "$PUBLIC_ID"` in place of `--create` to replace that project's unsubmitted draft. The Agent API has no draft-read or CAS endpoint: replacing overwrites all draft metadata, so inspect the current draft on the website first. Record the returned public ID, status, archive hash, and draft URL if provided. After an uncertain upload, inspect the listing before any retry. The Agent API protects published versions. Treat `VERSION_ALREADY_PUBLISHED` as a version conflict. A new firmware version requires a real source version bump, rebuild, and the verification required for that release.
 
 ## Edit an already published IDEA
 

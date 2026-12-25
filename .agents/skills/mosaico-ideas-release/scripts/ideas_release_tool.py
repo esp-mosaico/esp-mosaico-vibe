@@ -845,27 +845,35 @@ def cmd_upload(args: argparse.Namespace) -> None:
     with zipfile.ZipFile(pkg) as archive:
         manifest = json.loads(archive.read("manifest.json"))
     fw_entry = manifest["firmware"]["path"]
+    content_type = manifest["project"].get("content_type", "software")
     category = manifest["project"].get("category_id")
     blockers = []
     if type(category) is not int or category < 1:
-        blockers.append("Set project.category_id to an enabled site category and repackage before upload.")
+        blockers.append(
+            f"Set project.category_id to an enabled {content_type} site category and repackage before upload."
+        )
+    if args.update:
+        findings["warnings"].append(
+            "Updating an unsubmitted draft replaces all draft metadata (no CAS or remote draft GET API). "
+            "Inspect the current draft on the website before confirming."
+        )
     scope = dict(sha256=digest, server=server, action="create" if args.create else "update",
                  target=args.update or "create", release_kind=kind)
     preview_id = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
-    preview = dict(command="upload-preview", **scope, category_id=category, blockers=blockers,
-                   preview_id=None if blockers else preview_id, **findings)
+    preview = dict(command="upload-preview", **scope, content_type=content_type, category_id=category,
+                   blockers=blockers, preview_id=None if blockers else preview_id, **findings)
     if args.preview:
         print(json.dumps(preview, ensure_ascii=False, indent=2))
         return
     # Keep stdout machine-readable and flush the checklist before any cloud write.
     print(json.dumps(preview, ensure_ascii=False), file=sys.stderr, flush=True)
+    if blockers:
+        die(" ".join(blockers))
     if args.reviewed_sha256 is not None and args.reviewed_sha256.lower() != digest:
         die("The ZIP changed since review. Preview it again before upload.")
     if findings["review"] and not args.reviewed_sha256:
         die("Review distribution notices before uploading. After confirming permission, "
             "pass --reviewed-sha256 with the previewed ZIP hash.")
-    if blockers:
-        die(" ".join(blockers))
     if not args.update and not args.create:
         die("Specify a nonempty update target.")
     if args.preview_id != preview_id:

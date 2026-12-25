@@ -26,8 +26,9 @@ For an authorized upload check the service account and live project status.
 Use an enabled category ID from the target service. Never guess the category.
 
 - Create only for a new listing. For an unsubmitted draft use its public ID,
-  distinct from the six-digit device code. **Updating replaces all metadata.**
-  Compare the current listing, covers, links and gallery before replacement.
+  distinct from the six-digit device code. **Updating replaces all metadata**
+  (no remote draft-read or CAS API exists yet). Compare the current listing,
+  covers, links and gallery on the website before replacement.
 - For a published app use the owner's Edit page. Preserve unchanged content.
   For a pending update check its status. For returned work read the feedback first.
 - If the target is unclear or the upload response was lost, inspect the site
