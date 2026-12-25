@@ -64,6 +64,18 @@ does not establish physical visibility; account for the R60 mask even when the
 simulator displays a square surface. This radius describes the panel corners,
 not a required style for UI cards or buttons.
 
+For a visual check, run the optional [R60 overlay](scripts/overlay_r60.py)
+from this skill directory with Pillow installed. Use a square device frame or
+mockup and a new output filename. The radius scales with the capture.
+
+```sh
+python3 scripts/overlay_r60.py --input capture.png --output preview-r60.png --json
+```
+
+Inspect the red corners for clipped labels and controls. The overlay leaves the
+original intact. It cannot assess hit boxes or prove hardware visibility.
+Keep the untinted capture for release.
+
 ## 1. Design confirmation
 
 **Question:** What should the user see, and how should they operate it?
