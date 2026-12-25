@@ -29,3 +29,16 @@ description: >
 
 Return the capability, required parts, BSP references, conflicts, evidence and
 unverified items. For feasibility questions stop at the assessment.
+
+## Example: check feasibility before implementation
+
+“Can I press any key on a 3×3 pad and light only that key?”
+
+- Look up the actual module variant in the pinned BSP. Check for nine physical
+  inputs and independently addressable lights separately. A grid of lights
+  alone does not establish key input or a one-to-one mapping.
+- Trace a key event to a light index in the matching driver and example.
+  Check orientation, shared pins, power and conflicts with attached modules.
+- Report whether the requested arrangement works, cite the checked sources,
+  and mark any unverified mapping or hardware assumptions. If variants differ,
+  ask for the identifying detail that changes the answer. Stop before coding.
