@@ -27,7 +27,7 @@ not turn replacement into a partial update.
 
 ## Select the application and workspace
 
-Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. For offline use, set `MOSAICO_RELEASE_PYTHON` to the absolute path of a prepared interpreter with Utils Ideas and ESP-Iris host requirements. The audit script needs Pillow for source icons. Without an explicit interpreter, packaging uses uv and may need dependency downloads on first use. Use the host's Python launcher and shell quoting.
+Set `TOOL` to the absolute path of `scripts/ideas_release_tool.py` in this skill, `PROJECT` to the application source, and `VIBE` to an ESP-Mosaico Vibe checkout with `.mosaico.json` and initialized utilities. Run the helper with Python 3.10 or newer. For offline use, set `MOSAICO_RELEASE_PYTHON` to the absolute path of a prepared interpreter with Utils Ideas and ESP-Iris host requirements. The audit script needs Pillow for source icons. Without an explicit interpreter, packaging uses uv and may need dependency downloads on first use. On macOS, generated covers or presentations may require `brew install libraqm` if text shaping is unavailable. The examples below use POSIX shell syntax; on Windows use `python` or `py -3` instead of `python3`, and substitute PowerShell syntax (`$env:VAR`, `$PWD.Path`) when running outside Bash or WSL.
 
 ```sh
 # Reproducible source builds only. Finalize release inputs before starting.

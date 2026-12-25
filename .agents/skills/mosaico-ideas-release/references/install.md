@@ -25,7 +25,24 @@ for skill_dir in "$HOME/.gemini/config/skills" "$HOME/.claude/skills"; do
 done
 ```
 
-A directory copy works when symlinks are unavailable. Open a fresh session and confirm the skill appears in the host's skill list or slash-command picker. For a repository-local installation use its `.agents/skills/` for Antigravity, Codex, and Cursor, and `.claude/skills/` for Claude Code. For remote sessions install the skill on the worker, add it to the repository using the client's supported path, or import the folder through the client's skill settings.
+A directory copy works when symlinks are unavailable. On Windows PowerShell, copy the folder directly instead of using `ln -s` (`install_skills.sh --copy` requires Git Bash or WSL):
+
+```powershell
+$sourceSkill = Join-Path $HOME ".agents\skills\mosaico-ideas-release"
+if (-not (Test-Path (Join-Path $sourceSkill "SKILL.md"))) { exit 1 }
+foreach ($skillDir in @(
+  (Join-Path $HOME ".gemini\config\skills"),
+  (Join-Path $HOME ".claude\skills")
+)) {
+  New-Item -ItemType Directory -Force -Path $skillDir | Out-Null
+  $entry = Join-Path $skillDir "mosaico-ideas-release"
+  if (-not (Test-Path $entry)) {
+    Copy-Item -Recurse -Path $sourceSkill -Destination $entry
+  }
+}
+```
+
+Open a fresh session and confirm the skill appears in the host's skill list or slash-command picker. For a repository-local installation use its `.agents/skills/` for Antigravity, Codex, and Cursor, and `.claude/skills/` for Claude Code. For remote sessions install the skill on the worker, add it to the repository using the client's supported path, or import the folder through the client's skill settings.
 
 [Antigravity skill locations](https://antigravity.google/docs/skills/) · [Claude Code skill locations](https://code.claude.com/docs/en/skills) · [Codex skill locations](https://developers.openai.com/codex/skills) · [Cursor Agent Skills](https://cursor.com/docs/skills)
 

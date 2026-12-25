@@ -62,8 +62,11 @@ ffprobe -v error \
   -show_entries format=duration,size,bit_rate:stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_frames \
   -of default=noprint_wrappers=1 \
   "dist/${SLUG}-v${VERSION}-demo.mp4"
-shasum -a 256 "dist/${SLUG}-v${VERSION}-demo.mp4"
+sha256sum "dist/${SLUG}-v${VERSION}-demo.mp4"     # Linux
+# shasum -a 256 "dist/${SLUG}-v${VERSION}-demo.mp4"  # macOS
 ```
+
+On Windows PowerShell, compute the SHA-256 hash with `Get-FileHash -Algorithm SHA256 "dist\$SLUG-v$VERSION-demo.mp4"`.
 
 Confirm `codec_name=h264`, `pix_fmt=yuv420p`, `1280×720`, `30/1`, and `faststart` (`moov` atom before `mdat`) for instant browser playback and HTTP 206 seeking.
 
