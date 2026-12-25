@@ -6,6 +6,19 @@
 工作区配置、文档和 Agent 指引。utils 与 BSP 通过固定版本子模块接入；
 Raylib Lite Engine 通过 Registry 组件依赖接入。
 
+## 获取工作区
+
+已有工作区可直接打开。首次使用 Git 时执行
+
+```sh
+git clone https://github.com/esp-mosaico/esp-mosaico-vibe.git
+cd esp-mosaico-vibe
+```
+
+GitHub 的 Download ZIP 不含 Git 元数据和子模块。请在旁边克隆，保留原目录中的应用。
+若发行页提供 `*-full.zip`，可解压到新目录使用随包源码，跳过子模块初始化。
+无法访问 GitHub 时，先检查本地副本和已配置的可信镜像。详见[工程准备](docs/project-init_CN.md)。
+
 ## 用 AI 开始开发
 
 在编程助手中打开这个目录，试着直接描述需求：

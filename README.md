@@ -7,6 +7,21 @@ agent. The repository supplies the CLI entry, workspace settings, documentation
 and Agent guidance. Utils and BSP use pinned submodules; Raylib Lite Engine uses
 a Registry component dependency. Applications are created on demand.
 
+## Get the workspace
+
+Open an existing checkout directly. For a fresh Git checkout run
+
+```sh
+git clone https://github.com/esp-mosaico/esp-mosaico-vibe.git
+cd esp-mosaico-vibe
+```
+
+GitHub source ZIPs omit Git metadata and submodule contents. Clone alongside
+the extracted tree and preserve user projects. If a release provides a
+`*-full.zip`, extract it separately and skip submodule initialization.
+When GitHub is unreachable check local copies and configured trusted mirrors.
+See [project setup](docs/project-init.md).
+
 ## Start with AI
 
 Open this folder in your coding agent. Try one request:
