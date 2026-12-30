@@ -1,3 +1,4 @@
 interface:
   display_name: "Mosaico Device Operations"
-  short_description: "Inspect, update, and recover ESP-Mosaico devices"
+  short_description: "Inspect devices, manage shared settings, install or recover"
+  default_prompt: "Use $mosaico-device-operations to verify the intended board and its ownership before the requested device operation."

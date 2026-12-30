@@ -1,13 +1,13 @@
 # 前提条件：Python / Git（所有 SDK 共用）
 
-ESP-IDF、ESP-AT、ESP-ADF（及后续上层 SDK）**安装前都必须就绪**：
+ESP-IDF **安装前必须就绪**：
 
 | 依赖 | 最低版本 |
 |------|----------|
 | Python | **3.10+** |
 | Git | **2.x** |
 
-> **适用：** 走 `esp-idf.md` / `esp-at.md` / `esp-adf.md` 任一流程时，Phase 1 第一步均执行本文。
+> **适用：** 走 `esp-idf.md` 流程时，Phase 1 第一步执行本文。
 > **Windows：** 须先完成 `references/esp-idf-windows.md` **第一步（终端选定）**，再执行下文 Windows 检测/安装；后续命令固定在选定终端。
 > **Linux / macOS：** 系统包装依赖见 `references/esp-idf-linux.md` / `references/esp-idf-macos.md`；装完后仍须用下文「验证」确认 `python3`/`git` 可用。
 

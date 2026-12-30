@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Games"
+  short_description: "Build, simulate and profile Raylib Lite gameplay"
+  default_prompt: "Use $mosaico-game-development to implement the requested game and verify its gameplay in the native simulator."

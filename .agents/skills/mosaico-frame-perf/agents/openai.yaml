@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico GSP Frame Performance"
+  short_description: "Profile frame time, stalls and memory use in existing GSP Canvas apps"
+  default_prompt: "Use $mosaico-frame-perf to profile the selected GSP Canvas application without changing its intended output."
