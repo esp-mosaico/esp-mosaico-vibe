@@ -48,7 +48,7 @@ python mosaico.py iris system-update --project projects/my_game
 
 默认 `blank` 模板呈现黑色 480×480 RGB565 画布，包含 Host/设备入口、Iris 服务和
 保留分区布局，没有示例玩法、GSP 占位画布、atlas、音频或游戏资源分区。固件使用
-工作区固定 ESP-IDF；空白或未验证设备先按[更新方式](mosaico-cli_CN.md#选择更新方式)初始化。
+兼容的 ESP-IDF 环境（`>=6.2`，见 [AGENTS.md](../AGENTS.md)）；空白或未验证设备先按[更新方式](mosaico-cli_CN.md#选择更新方式)初始化。
 
 | 路径 | 职责 |
 | --- | --- |
@@ -85,7 +85,7 @@ IDF 将固件引擎下载到 `managed_components/`。组件包不含 PC Host 仿
 `game create/new` 支持 `shooter`、`sky-hop`、`tower-defense`、`last-zone`、
 `living-worlds`、`neon-rift-rally` 及 `blank`。完整示例通过固定版本的 Registry 组件
 下载，携带自己的 `shared/` 启动器和 Board，再复制到用户工程。
-首次下载需要固定的 ESP-IDF 环境（`IDF_PATH` 或 `--idf-path`）；已有缓存时，
+首次下载需要兼容的 ESP-IDF 环境（`IDF_PATH` 或 `--idf-path`，`>=6.2`）；已有缓存时，
 创建不需要 SDK 或联网。空白和示例模板的 `--dry-run` 都不下载依赖。
 
 单独下载并定位示例，可在期望存放示例的父目录执行上游命令：

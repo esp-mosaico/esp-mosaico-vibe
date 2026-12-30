@@ -48,8 +48,7 @@ migration described in the game guide.
 
 Vibe Mode sources and precompiled binaries are not checked into utils; `mosaico.py
 recover` fetches and verifies reviewed bundles from the multi-source Recovery API
-on demand (or uses `--recovery-bundle-dir` for local bundles). Source builds
-require an explicit external firmware project (`--source current --source-path PATH`).
+on demand (or uses `--recovery-bundle-dir` for local offline bundles).
 Update CMake includes, component paths,
 automation and fixtures to `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
 (or [upstream references](README.md#upstream-references)).
@@ -115,6 +114,7 @@ or overwrite retained identity/credentials to bypass migration checks.
 For existing 0.2 Gateway history, follow [project storage](project-gateway.md#project-history-and-evidence),
 including independent state/credential backups before database upgrades.
 
-The exact ESP-IDF revision and Python/target requirements remain those in
-[AGENTS.md](../AGENTS.md). Source updates do not automatically replace reviewed
-prebuilt firmware or update a connected device.
+The ESP-IDF compatibility policy (`>=6.2`, recommended CI-verified commit) and
+Python/target requirements remain those in [AGENTS.md](../AGENTS.md). Source
+updates do not automatically replace reviewed prebuilt firmware or update a
+connected device.

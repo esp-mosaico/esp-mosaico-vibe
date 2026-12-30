@@ -100,7 +100,7 @@ JSON 中 `idf.version` 是用于判定的版本，`idf.version_source` 标明来
 {"runner": "builtin", "configdep": "auto"}
 ```
 
-`configdep` 支持 `auto`（默认）、`on`、`off`。锁定的 configdep 0.2.3 会把
+`configdep` 支持 `auto`（默认）、`on`、`off`。锁定的 `configdep` 工具会把
 源文件中的 `CONFIG_*` 宏名转成路径，可能产生 Windows 保留名 `AUX` 等。
 因此 `auto` 在 Windows 上默认关闭此优化，其他平台沿用 ESP-IDF 默认值。
 `auto` 尊重已有的 `IDF_CONFIGDEP_ENABLE` 环境变量；显式 `on` / `off`
@@ -145,8 +145,8 @@ python mosaico.py iris crash --project projects/my_app --archive
 | 场景 | 命令 |
 | --- | --- |
 | 空白或未经验证的设备，或排查连接后 normal/Vibe Mode 仍均不可达 | `python mosaico.py recover` |
-| 新应用，或分区布局、外部资源变化 | `python mosaico.py iris system-update --project projects/my_app` |
-| 仅修改应用代码，且完整分区表与设备一致 | `python mosaico.py iris app-update --project projects/my_app` |
+| 新应用、分区布局/外部资源变化，或不确定是否变化（推荐默认） | `python mosaico.py iris system-update --project projects/my_app` |
+| 确认仅修改应用代码，且完整分区表与设备一致 | `python mosaico.py iris app-update --project projects/my_app` |
 
 `recover` 准备经过评审的基础固件并验证 Vibe Mode 就绪；之后还需安装并验收目标
 应用。它仅支持本机 Gateway；默认（`--source reviewed`）从公开多源 Recovery API
@@ -158,10 +158,6 @@ python mosaico.py iris crash --project projects/my_app --archive
 （或 `MOSAICO_RECOVERY_API_URLS` / `recovery.api_urls`）覆盖清单源。最低支持版本由
 utils 的 `mosaico-tools/product_contract.json` 中 `minimum_recovery_version` 定义；
 `iris app-update` 同样支持 `--recovery-version` 做精确版本校验。
-从单独的 Vibe Mode 固件工程构建候选包时，`recover --source current` 要求指定
-`--source-path PATH`。使用该候选包校验应用更新时，执行
-`iris app-update --recovery-source current --recovery-source-path PATH`。
-两个路径都指向固件工程，相对于当前目录解析。
 
 从工程构建的 `system-update` 包包含应用、分区表及工程声明的资源镜像，保留
 Vibe Mode 固定前缀和 bootloader。仅预留但未使用的 `game_assets` 不需要镜像；

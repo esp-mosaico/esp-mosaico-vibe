@@ -3,11 +3,12 @@
 [简体中文](project-init_CN.md) | [Documentation index](README.md)
 
 A fresh workspace has no pre-created applications. This workspace requires Python 3.10+
-and Git 2.28+, even if individual public tools support older versions. Initialize only
-utils to create an application:
+and Git 2.28+, even if individual public tools support older versions. Initialize the
+workspace submodules (or only `submodule/esp-mosaico-utils` if you only want to scaffold
+an application without building yet):
 
 ```sh
-git submodule update --init submodule/esp-mosaico-utils
+git submodule update --init --recursive
 python mosaico.py project init my_app --dry-run
 python mosaico.py project init my_app
 ```
@@ -57,17 +58,24 @@ from any nested directory in the workspace, or select a workspace with
 
 ## First native preview
 
-Activate ESP-IDF at exactly `7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe` for
-`esp32s31`; do not follow the latest `master`. From a fresh workspace root,
-the complete sequence is below. Skip creation if `my_app` already exists:
+Activate a compatible ESP-IDF environment (**`>=6.2`** with `esp32s31` support;
+recommended CI-verified commit: `7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`).
+From a fresh workspace root, run the sequence below (skip initialization/creation
+if submodules and `my_app` already exist):
 
 ```sh
-git submodule update --init submodule/esp-mosaico-utils submodule/esp-mosaico-bsp
+git submodule update --init --recursive
 python mosaico.py project init my_app
-git -C "$IDF_PATH" rev-parse HEAD
+python submodule/esp-mosaico-utils/mosaico-tools/skills/idf-low-noise-build/scripts/idf_low_noise_build.py --project projects/my_app doctor
 idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
+
+The project-level `idf_low_noise_build.py ... doctor` checks Python, `esp32s31`,
+and the application's ESP-IDF constraints without requiring the ESP-Iris host
+environment (`python mosaico.py doctor` checks ESP-Iris readiness as well, so run
+it when preparing live device operations after a successful
+`python mosaico.py iris list --project projects/my_app` or `recover` call).
 
 `reconfigure` resolves the pinned ESP-GSP (defined in
 `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json` and the template's

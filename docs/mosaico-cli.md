@@ -100,7 +100,7 @@ unavailable or cannot be parsed. No local `v6.2-dev` tag is needed. The low-nois
 build doctor uses the same rule; Python and target checks still run.
 
 The `.mosaico.json` `build` object accepts `"configdep": "auto"` (default),
-`"on"` or `"off"`. The pinned configdep 0.2.3 maps `CONFIG_*` references in
+`"on"` or `"off"`. The pinned `configdep` tool maps `CONFIG_*` references in
 source files to paths that can contain Windows reserved names such as `AUX`.
 Auto therefore disables this optimizer on Windows and retains IDF's default on
 other hosts. Auto honors an existing `IDF_CONFIGDEP_ENABLE`; explicit on/off
@@ -155,8 +155,8 @@ restrictions are described in [Gateway device selection](project-gateway.md#devi
 | Scenario | Command |
 | --- | --- |
 | Blank or unverified device, or neither normal nor Vibe Mode is reachable after connection checks | `python mosaico.py recover` |
-| New application, partition layout changes or external resource changes | `python mosaico.py iris system-update --project projects/my_app` |
-| Application code changes only, with the complete partition table matching the device | `python mosaico.py iris app-update --project projects/my_app` |
+| New application, partition layout/resource changes, or unsure whether layout/resources changed (recommended default) | `python mosaico.py iris system-update --project projects/my_app` |
+| Confirmed application code changes only, with the complete partition table matching the device | `python mosaico.py iris app-update --project projects/my_app` |
 
 `recover` prepares the reviewed base firmware and verifies that Vibe Mode is ready.
 The target application still needs to be installed and accepted afterward. It
@@ -171,11 +171,6 @@ precompiled bundle, or `--recovery-api-url` (or `MOSAICO_RECOVERY_API_URLS` /
 `recovery.api_urls`) to override manifest sources. The minimum allowed version is
 defined by `minimum_recovery_version` in utils' `mosaico-tools/product_contract.json`;
 `iris app-update` also accepts `--recovery-version` for exact-version validation.
-For a candidate build from a separate Vibe Mode firmware project,
-`recover --source current` requires `--source-path PATH`. To validate an app update
-against that candidate, use
-`iris app-update --recovery-source current --recovery-source-path PATH`. Both
-paths identify the firmware project and resolve relative to the working directory.
 
 A `system-update` bundle built from a project contains the application, partition
 table and resource images declared by the project. It preserves the fixed Vibe Mode

@@ -15,8 +15,8 @@ no local MCP process, ESP-IDF installation or board is needed.
 | `esp-component-registry` | <https://components.espressif.com/mcp> | Search for ESP-IDF components and retrieve component documentation. |
 
 For component selection, search first, then retrieve the selected component's
-details. Check results against this workspace's pinned ESP-IDF, target and
-component versions and the owning source before integration. Remote recommendations
+details. Check results against this workspace's ESP-IDF policy (`>=6.2`), target,
+component versions, and owning source before integration. Remote recommendations
 do not replace the application, build or device workflows in [AGENTS.md](../AGENTS.md).
 See the [Espressif service overview](https://mcp.espressif.com/) for service capabilities.
 
