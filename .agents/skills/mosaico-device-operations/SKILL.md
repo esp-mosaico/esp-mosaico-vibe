@@ -24,7 +24,7 @@ To enter existing Vibe Mode from a reachable application, use
    Reuse the task's project, selected device and authorization. A status/log request
    ends with evidence and diagnosis; it does not authorize reboot, update or recovery.
    A recovery request need not include installing a different application.
-2. For project-scoped operations, apply the [project-selection rules](../../../docs/mosaico-cli_CN.md#选择工程与设备).
+2. For project-scoped operations, apply the [project-selection rules](../../../docs/mosaico-cli.md#select-a-project-and-device).
    If the project or device is ambiguous, ask for the missing selection before
    dependent operations. Do not change configured defaults merely to run a command.
 3. Inspect host ownership and discovery before connecting:
@@ -38,13 +38,13 @@ To enter existing Vibe Mode from a reachable application, use
    does not claim/connect a device; create an application first in an empty workspace.
    A discovery-only request can end here, labeling cached
    or unverified records as such. Live device claims require the next step.
-4. If another project owns the device, follow [handoff rules](../../../docs/project-gateway_CN.md#跨项目协调).
+4. If another project owns the device, follow [handoff rules](../../../docs/project-gateway.md#coordination-across-projects).
    Do not kill its Gateway or clear ownership to obtain access. Interruption with
    `--force` must be within the authorized scope. A timeout does not grant ownership.
    Follow active operation/takeover records to resolution before starting another
    write; never change boards after failed explicit selection or during reconnect.
-5. For a live operation, apply [device selection](../../../docs/project-gateway_CN.md#设备发现与选择)
-   and [state evidence checks](../../../docs/project-gateway_CN.md#实时证据与下一步).
+5. For a live operation, apply [device selection](../../../docs/project-gateway.md#device-discovery-and-selection)
+   and [state evidence checks](../../../docs/project-gateway.md#live-evidence-and-next-steps).
    After coordinating ownership, use `iris run --project <project>` or `iris claim`
    for a handshake. Use `iris device-status --json` to confirm live identity, Boot ID
    and firmware mode; ROM identity is established by the product recovery workflow.
@@ -56,10 +56,10 @@ CLI for device writes and preserve stored preferences during updates.
 
 ## Inspect and diagnose
 
-Read the [CLI command reference](../../../docs/mosaico-cli_CN.md#命令职责) for
+Read the [CLI command reference](../../../docs/mosaico-cli.md#command-responsibilities) for
 `iris logs`, `iris memory` and `iris crash`; choose only evidence relevant to the issue.
 Use a snapshot or bounded observation unless continuous monitoring was requested.
-For a debugging session across commands, follow [Gateway session usage](../../../docs/project-gateway_CN.md#开始和结束调试).
+For a debugging session across commands, follow [Gateway session usage](../../../docs/project-gateway.md#start-and-end-debugging).
 Read identity/state with `iris device-status --json` and existing operation records
 with `iris operation-status <operation-id> --json`. For visual evidence, use
 `iris screenshot <output-path> --json`, then inspect the saved device image directly.
@@ -76,12 +76,13 @@ evidence. Finish with the diagnosis, evidence paths and any necessary next actio
 ## Install or update an application
 
 1. Identify the intended project/version and whether code, partition layout or external
-   resources changed. Use [update selection](../../../docs/mosaico-cli_CN.md#选择更新方式):
-   `iris system-update` for new apps/layouts/resources; `iris app-update` only for
-   code-only changes with an identical full partition table. Keep the intended layout.
+   resources changed. Use [update selection](../../../docs/mosaico-cli.md#select-an-update-method):
+   default to `iris system-update` for new apps, layout/resource changes, or whenever
+   unsure; use `iris app-update` only for confirmed code-only changes with an identical
+   full partition table. Keep the intended layout.
 2. Confirm affected simulator validation is complete for UI/game delivery before installation;
    retain the documented exceptions for hardware-dependent issues or missing coverage.
-   Use the pinned build environment required by AGENTS.md.
+   Use a verified compatible ESP-IDF build environment per AGENTS.md.
    Preserve logs and valid core dumps before
    operations that could destroy them. Blank/unverified devices need provisioning first.
 3. Execute the selected update through `mosaico.py` for the selected project/device.
@@ -102,15 +103,13 @@ installation. First distinguish ownership/connection failures and active transit
 from evidence requiring recovery, using the state checks above.
 
 Follow [physical entry steps](../../../docs/device-modes.md#physical-entry)
-and [ROM operation tracking](../../../docs/project-gateway_CN.md#rom-恢复操作).
+and [ROM operation tracking](../../../docs/project-gateway.md#rom-recovery-operations).
 Use `python mosaico.py recover` for blank/unverified devices or when neither normal
 nor Vibe Mode Iris is reachable. Preserve accessible evidence before proceeding.
 By default (`--source reviewed`), `recover` fetches and verifies an ABI-compatible
 reviewed Vibe Mode bundle from the multi-source Recovery API and caches it locally;
 use `--offline`, `--recovery-version`, `--recovery-bundle-dir` or
 `--recovery-api-url` for cached, pinned, local-bundle or mirror workflows.
-For authorized validation of a Vibe Mode candidate, supply the separate firmware
-project with `recover --source current --source-path PATH`.
 Manual ROM entry is the last resort: when required, give the documented physical
 sequence, wait for the developer to complete it, then detect and verify the connection
 and resume the product command. Never substitute direct flashing or whole-flash erase.

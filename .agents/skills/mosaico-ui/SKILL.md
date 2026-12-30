@@ -163,5 +163,5 @@ the device adapter; do not assume automatic inheritance or overwrite global pref
   for GSP runtime constraints and the portable UI boundary. Run the target app's backend for
   logic, not scene-only rendering. Keep controls and dynamic text native
   rather than substituting the concept image for the working UI.
-- Use the project's pinned build environment and update documentation for separately packaged
+- Use a compatible build environment per AGENTS.md and update documentation for separately packaged
   scenes, fonts, and images so device checks cannot silently use stale assets.

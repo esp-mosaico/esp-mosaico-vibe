@@ -1,6 +1,6 @@
 [submodule "bsp"]
 	path = submodule/esp-mosaico-bsp
-	url = ../esp-mosaico-bsp
+	url = https://github.com/esp-mosaico/esp-mosaico-bsp.git
 [submodule "submodule/esp-mosaico-utils"]
 	path = submodule/esp-mosaico-utils
-	url = ../esp-mosaico-utils.git
+	url = https://github.com/esp-mosaico/esp-mosaico-utils.git

@@ -3,10 +3,11 @@
 [English](project-init.md) | [返回索引](README_CN.md)
 
 全新工作区没有预置应用。本工作区要求 Python 3.10+、Git 2.28+，即使个别公共工具
-支持更低版本也须遵守。只初始化 utils 即可创建应用：
+支持更低版本也须遵守。建议一次性初始化子模块（如果仅创建工程、暂不预览或构建，
+最少只需初始化 `submodule/esp-mosaico-utils`）：
 
 ```sh
-git submodule update --init submodule/esp-mosaico-utils
+git submodule update --init --recursive
 python mosaico.py project init my_app --dry-run
 python mosaico.py project init my_app
 ```
@@ -46,17 +47,22 @@ Hello World 按职责组织：
 
 ## 首次原生预览
 
-激活 ESP-IDF 固定提交 `7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`，
-目标为 `esp32s31`；不要直接跟随最新 `master`。从全新工作区根目录执行以下连续命令；
-如果 `my_app` 已创建，跳过创建命令：
+激活兼容的 ESP-IDF 环境（**`>=6.2`** 且支持 `esp32s31`；推荐 CI 验证提交：
+`7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`）。
+从全新工作区根目录执行以下连续命令（若子模块和 `my_app` 已存在可跳过前两步）：
 
 ```sh
-git submodule update --init submodule/esp-mosaico-utils submodule/esp-mosaico-bsp
+git submodule update --init --recursive
 python mosaico.py project init my_app
-git -C "$IDF_PATH" rev-parse HEAD
+python submodule/esp-mosaico-utils/mosaico-tools/skills/idf-low-noise-build/scripts/idf_low_noise_build.py --project projects/my_app doctor
 idf.py -C projects/my_app -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/my_app --interactive
 ```
+
+项目级 `idf_low_noise_build.py ... doctor` 仅校验 Python、`esp32s31` 与应用的
+ESP-IDF 版本约束，不依赖 ESP-Iris 宿主机虚拟环境（`python mosaico.py doctor`
+还会检查 ESP-Iris 工具环境，适用于成功执行 `python mosaico.py iris list --project projects/my_app`
+或 `recover` 后的真机操作准备阶段）。
 
 `reconfigure` 解析固定版本的 ESP-GSP（定义在 `submodule/esp-mosaico-utils/mosaico-tools/gsp-toolchain.json`
 及模板 `main/idf_component.yml`）与其他组件依赖，不编译固件。

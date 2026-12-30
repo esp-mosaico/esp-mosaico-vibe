@@ -14,24 +14,29 @@ python3 <workspace>/submodule/esp-mosaico-utils/mosaico-tools/skills/idf-low-noi
 
 ## Prepare the build
 
-Read the repository's `AGENTS.md` for the required SDK revision and environment policy.
+Read the repository's `AGENTS.md` for the ESP-IDF compatibility policy (minimum version,
+target support, and recommended CI-verified commit).
 Resolve the ESP-IDF installation in this order: explicit `--idf-path`, `IDF_PATH`, active
 `idf.py`, then `build/project_description.json`. If resolution is missing or conflicting,
 record the unresolved environment as a build prerequisite; do not guess a release or install path.
-Before ESP-IDF work, verify the resolved checkout against the repository's pinned SHA:
+Run `doctor` before the first build in a workspace to check Python compatibility, support for
+the configured target (`esp32s31`), and the declared `dependencies.idf` constraints of the
+application and Vibe Mode when included in the build. Do not replace an unsupported target
+with a similar chip.
+
+```bash
+python3 <runner> --project <project-dir> doctor
+```
+
+For CI parity or exact issue reproduction, also compare the checkout revision against the
+recommended CI-verified commit in `AGENTS.md`:
 
 ```bash
 git -C <idf-path> rev-parse HEAD
 ```
 
-Cached paths, `build/project_description.json` and version strings alone are not sufficient.
-Run `doctor` before the first build in a workspace. Check Python compatibility, support for
-the configured target and the declared `dependencies.idf` constraints of the application
-and Vibe Mode when included in the build. Do not replace an unsupported target with a similar chip.
-
-```bash
-python3 <runner> --project <project-dir> doctor
-```
+Cached paths, `build/project_description.json`, and `doctor` alone do not prove an exact
+commit match when strict CI parity is required.
 
 ## Build with bounded output
 

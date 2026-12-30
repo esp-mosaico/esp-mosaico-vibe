@@ -64,8 +64,9 @@ The default `game build` compiles the firmware. For this Iris-ready project,
 The default `blank` template starts with a black 480×480 RGB565 surface. It
 includes Host/device entry points, Iris services and the retained layout, with
 no example gameplay, GSP canvas placeholder, atlas, audio or game resource partition.
-Firmware uses the workspace's pinned ESP-IDF; provision a blank or unverified
-board first as described in [update selection](mosaico-cli.md#select-an-update-method).
+Firmware uses a compatible ESP-IDF checkout (`>=6.2`, see [AGENTS.md](../AGENTS.md));
+provision a blank or unverified board first as described in
+[update selection](mosaico-cli.md#select-an-update-method).
 
 | Path | Responsibility |
 | --- | --- |
@@ -111,8 +112,8 @@ use a separate build directory if stale paths prevent reconfiguration.
 `game create/new` supports `shooter`, `sky-hop`, `tower-defense`, `last-zone`,
 `living-worlds` and `neon-rift-rally`, plus `blank`. Examples are downloaded from
 the pinned Registry version with their private `shared/` launcher and Board, then
-copied into the user project. The first download needs the pinned ESP-IDF
-environment (`IDF_PATH`, or `--idf-path`); a cached example needs no SDK or network
+copied into the user project. The first download needs a compatible ESP-IDF
+environment (`IDF_PATH`, or `--idf-path`, `>=6.2`); a cached example needs no SDK or network
 for creation. Both blank and example creation dry runs do not download anything.
 
 To download and locate an example independently, the upstream command is:

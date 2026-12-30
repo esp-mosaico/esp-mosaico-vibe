@@ -40,8 +40,7 @@ Iris 包装工程按当前源码位置生成，不复用旧包装工程的构建
 | 发布游戏及其自带启动器/Board 适配器 | `game prepare --example <name> --json` 返回的 Registry 示例缓存 |
 
 Vibe Mode 源码和预编译二进制不随 utils 仓库检出；`mosaico.py recover` 按需从公开多源
-Recovery API 下载、校验并缓存已审查固件包（本地离线包可使用 `--recovery-bundle-dir`），
-源码构建需显式指定独立固件工程（`--source current --source-path PATH`）。
+Recovery API 下载、校验并缓存已审查固件包（本地离线包可使用 `--recovery-bundle-dir`）。
 根据 `submodule/esp-mosaico-utils/mosaico-tools/docs/application-integration.md`
 （在线链接见[上游参考文档](README_CN.md#上游参考文档)）
 更新 CMake include、组件路径、自动化脚本和测试夹具。Recovery 组件名、命令、协议字段
@@ -93,5 +92,5 @@ CLI 拒绝 schema 1。模板描述仍使用 schema 1，两者独立。显式选�
 不得通过全片擦除或覆盖保留身份/凭据来绕过迁移检查。已有 0.2 Gateway 历史迁移见
 [项目存储](project-gateway_CN.md#项目历史与证据)，数据库升级前须独立备份状态与凭据。
 
-精确 ESP-IDF 提交及 Python/芯片目标要求仍以 [AGENTS.md](../AGENTS.md) 为准。
-更新源码不会自动替换已审查预构建包，也不会更新已连接设备。
+ESP-IDF 兼容性要求（`>=6.2` 及推荐 CI 验证提交）与 Python/芯片目标要求仍以
+[AGENTS.md](../AGENTS.md) 为准。更新源码不会自动替换已审查预构建包，也不会更新已连接设备。

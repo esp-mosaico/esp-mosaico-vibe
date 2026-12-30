@@ -13,8 +13,8 @@
 | `esp-pilot` | <https://mcp.esp-pilot.espressif.com/mcp> | 查询 ADF/GMF 多媒体能力与例程、Board Manager 参考资料和相关远程技能。 |
 | `esp-component-registry` | <https://components.espressif.com/mcp> | 搜索 ESP-IDF 组件并获取组件文档。 |
 
-选择组件时，先搜索，再获取选定组件的详情。集成前，应结合工作区固定的
-ESP-IDF、目标芯片、组件版本及所属源码核对结果。远程建议不能替代
+选择组件时，先搜索，再获取选定组件的详情。集成前，应结合工作区的 ESP-IDF 要求
+（`>=6.2`）、目标芯片、组件版本及所属源码核对结果。远程建议不能替代
 [AGENTS.md](../AGENTS.md) 中的应用、构建和设备操作流程。
 服务能力见 [Espressif 服务介绍](https://mcp.espressif.com/)。
 
