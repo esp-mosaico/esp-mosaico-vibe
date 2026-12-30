@@ -1,6 +1,10 @@
 # Simulator preview connection troubleshooting
 
-[简体中文](simulator-preview_CN.md) | [Documentation index](README.md)
+[Documentation index](README.md)
+
+For startup use [native GSP preview](project-init.md#first-native-preview)
+or [game simulation](game-development.md#start-with-a-blank-game).
+This page covers connectivity after launch.
 
 Start the project simulator and record its listening address and port. Use
 `127.0.0.1` when the browser and service run on the same machine. With SSH,
