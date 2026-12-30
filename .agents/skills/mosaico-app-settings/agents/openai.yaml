@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico App Settings"
+  short_description: "Design app setup, shared preferences and credentials"
+  default_prompt: "Use $mosaico-app-settings to separate device preferences from app data, design first use and recovery, and check which settings the selected firmware actually applies."
