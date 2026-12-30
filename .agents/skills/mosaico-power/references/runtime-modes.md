@@ -36,8 +36,8 @@ ESP_ERROR_CHECK(esp_pm_configure(&config));
 ## Vibe 实现与版本边界
 
 以下是具备 `CONFIG_VIBE_DFS_ENABLE`、`CONFIG_VIBE_LIGHT_SLEEP_ENABLE` 和
-`CONFIG_VIBE_USB_WAKEUP` 的 Vibe 固件配置参考。公开 utils 随附已审查固件包；
-具体开关、阈值和唤醒支持应按安装的固件版本核对。此表不表示其他 App 自动继承这些策略。
+`CONFIG_VIBE_USB_WAKEUP` 的 Vibe 固件配置参考。已审查的 Vibe Mode 固件包通过公开多源
+Recovery API 按需获取；具体开关、阈值和唤醒支持应按安装的固件版本核对。此表不表示其他 App 自动继承这些策略。
 
 | 状态 | 进入与配置 | 显示、通信与退出 |
 | --- | --- | --- |

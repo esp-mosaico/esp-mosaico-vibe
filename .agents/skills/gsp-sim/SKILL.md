@@ -13,9 +13,11 @@ if absent). Create an application with `python mosaico.py project init <name>`;
 the template is owned by utils, and there is no pre-created Hello World in this
 workspace.
 
-After the first application build/reconfigure resolves the pinned ESP-GSP component:
+Resolve the pinned ESP-GSP component once with `reconfigure` (requires an activated
+ESP-IDF environment for `esp32s31`), then run the native PC simulator:
 
 ```sh
+idf.py -C projects/<name> -D IDF_TARGET=esp32s31 reconfigure
 python mosaico.py project sim --project projects/<name> --interactive
 python mosaico.py project sim --project projects/<name> --headless --duration 3
 ```
