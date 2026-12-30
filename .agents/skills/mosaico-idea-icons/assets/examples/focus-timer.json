@@ -1,0 +1,74 @@
+{
+  "id": "focus-timer",
+  "accent": "orange",
+  "shapes": [
+    {
+      "type": "circle",
+      "cx": 54,
+      "cy": 60,
+      "r": 35
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          54,
+          23
+        ],
+        [
+          54,
+          25
+        ]
+      ]
+    },
+    {
+      "type": "rect",
+      "x": 44,
+      "y": 15,
+      "w": 20,
+      "h": 8,
+      "r": 3,
+      "fill": "accent",
+      "stroke": "none"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          78,
+          35
+        ],
+        [
+          83,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "points": [
+        [
+          54,
+          42
+        ],
+        [
+          54,
+          60
+        ],
+        [
+          67,
+          67
+        ]
+      ],
+      "stroke": "accent"
+    },
+    {
+      "type": "circle",
+      "cx": 54,
+      "cy": 60,
+      "r": 3,
+      "fill": "accent",
+      "stroke": "none"
+    }
+  ]
+}
