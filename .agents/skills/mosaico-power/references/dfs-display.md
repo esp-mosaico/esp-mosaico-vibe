@@ -1,19 +1,35 @@
-# DFS 与显示 DMA
+# DFS and display DMA
 
-适用于 PSRAM 帧缓冲、异步 SPI DMA 的显示路径。先检查驱动已有 PM 支持；需要应用侧保护时使用 `ESP_PM_CPU_FREQ_MAX`，不要把 `ESP_PM_APB_FREQ_MAX` 当成 CPU 最高频率约束。
+For PSRAM framebuffers with asynchronous SPI DMA, check the driver's existing
+power management first. When application protection is needed, use
+`ESP_PM_CPU_FREQ_MAX`. An APB maximum lock alone does not require maximum CPU frequency.
 
-## 设置顺序
+## Transfer sequence
 
-1. 用 `esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "display", &lock)` 创建显示锁，检查返回值。
-2. 同一显示所有者串行处理绘图、亮度、旋转和面板模式命令。
-3. 提交前 `esp_pm_lock_acquire(lock)`，完成绘制和所有分块提交。
-4. 等待驱动的完成事件/fence，确认最后一段 DMA 已结束，再 `esp_pm_lock_release(lock)`。
-5. 提交或排空失败时保留约束，确认传输结束后再释放；不要在 DMA 读帧缓冲时改写或释放它。
+1. Create the lock with `esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "display", &lock)` and check the result.
+2. Serialize rendering, brightness, rotation and panel mode commands through one display owner.
+3. Check `esp_pm_lock_acquire(lock)` before drawing and submitting all chunks.
+4. Wait for the driver's completion event or fence for the last chunk before `esp_pm_lock_release(lock)`.
+5. If submission or drain fails, retain protection until outstanding transfers finish. Never free or overwrite an active DMA buffer.
 
-`draw_bitmap()` 返回不代表异步 DMA 完成。按驱动接口等待传输，不虚构通用排空 API。
+Returning from `draw_bitmap()` does not prove asynchronous completion. Use the
+actual driver's synchronization mechanism. Before light sleep, confirm the app
+still permits sleep, no build is in flight, the last frame was presented,
+LCD DMA drained and peripherals are ready.
 
-| 现象 | 优先检查 |
+## Compare under matching conditions
+
+See `docs/hardware-integration.md` in the workspace. Record configuration and load.
+
+| Comparison | Observe |
 | --- | --- |
-| 一直高频 | 可运行任务、轮询周期、未释放 PM 锁；可用 `esp_pm_dump_locks()` 检查 |
-| 降频后花屏/abort | 回退已知可用频率，检查 PSRAM/XIP、锁范围和 DMA 尾部 |
-| 调用读频率总是高频 | 当前任务本身正在运行；用驻留统计判断空闲降频 |
+| Fixed high frequency and direct PSRAM DMA | Baseline frame intervals and artifacts |
+| DFS with direct PSRAM DMA versus SRAM staging | Stability during frequency changes. See the Hello Mosaico example. |
+| TE on/off with full and partial updates | Tearing, worst frame interval and four-pixel alignment of both X and width on CO5300 |
+| Repeated AOD and light sleep cycles | Restored brightness, touch, Wi-Fi and complete final frame |
+
+| Symptom | First checks |
+| --- | --- |
+| Stuck at high frequency | Runnable tasks, polling and unreleased locks. Inspect `esp_pm_dump_locks()` where enabled. |
+| Corruption or abort after frequency drops | Restore a known good clock and check PSRAM/XIP, SRAM staging, lock scope and final transfer completion. |
+| Every frequency sample reads high | The observing task is running. Use residency statistics to measure idle behavior. |
