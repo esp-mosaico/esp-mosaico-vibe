@@ -34,7 +34,7 @@
 - [Hello Mosaico](https://github.com/esp-mosaico/mosaico-idea-hello/tree/c6e9a315f4ac117dc1f7e46ac153542a79a17310)
 - [Modular USB Host and media components](https://github.com/esp-mosaico/mosaico-idea-usb-host/tree/ac7ecf1ce53c986551e3c873dfe0775453d12c73) — zero-UI ESP-IDF components for `usbh` USB Host, hardware JPEG/PPA, Opus/MP3/WAV audio, a `/nand` media store, Vibe settings/Wi-Fi, and callback Iris JPEG screenshots.
 - [Standalone C11 SDK components](https://github.com/esp-mosaico/mosaico-idea-sdk/tree/f4157393bed39512a567a34959f406cd13bfb864) — host-and-ESP32-S31 C11 components for `mosaico_gfx` 2D rasterization, PSRAM `mosaico_canvas_font`/`mosaico_fonts`, `mosaico_dsp` FFT/YIN, `mosaico_audio`, lunar calendar, QR, and timezone.
-- [Utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/671d33cf71e5ed28bf58995cb9fd72133c26f113/mosaico-tools/README.md)
+- [Utils command guide](https://github.com/esp-mosaico/esp-mosaico-utils/blob/2ee2c7609a316a51ab1adaca79858f7453161db1/mosaico-tools/README.md)
 - [BSP examples](https://github.com/esp-mosaico/esp-mosaico-bsp/blob/1179a0714eabce50a22ce8a396036ce1cf4ce4ea/README.md#examples)
 - [Raylib Lite Engine source reference (pinned in utils' raylib-toolchain.json)](https://github.com/espressif2022/raylib-lite-engine/blob/040b84e75640c325bca45515a4135f4b1640fd82/README.md)
 
