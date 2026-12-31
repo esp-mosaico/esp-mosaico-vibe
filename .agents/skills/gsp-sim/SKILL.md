@@ -42,7 +42,9 @@ hardware dependencies outside the portable UI. Report remaining board checks.
 
 ## Project languages
 
-Read the app's `mosaico-locales.json` before capturing. Exercise each locale in
+Read the app's `mosaico-locales.json` when present. Use the approved set for
+ports, full rebuilds and UI redesigns. For small edits and release-only work,
+keep existing UI languages without introducing a new plan. Exercise each locale in
 the running controller, capture home and action states under `preview/<tag>/`,
 and record the real locale and source in `locale-evidence.json` as specified
 in `docs/localization.md`. Inspect every label for missing characters and

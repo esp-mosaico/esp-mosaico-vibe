@@ -107,8 +107,10 @@ Never ask users to type long keys or tokens on a 480×480 on-screen keyboard, an
 never accept plaintext LAN credentials. Check what
 the selected template actually provides before promising a ready-made portal.
 
-For new Ideas, cover Simplified Chinese and English on both the device and
-phone, including validation, confirmation, errors and receipts. Add requested
+For new Ideas, ports, full rebuilds and UI redesigns, preserve all original
+languages and cover Simplified Chinese and English on both device and phone.
+For small changes, use existing languages for validation, confirmation, errors
+and receipts without changing language preferences. Add requested
 languages without changing the baseline unless explicitly directed. A phone
 display preference must not silently change the system language.
 

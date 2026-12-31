@@ -2,16 +2,53 @@
 
 [Vibe Mode settings](vibe-settings.md)
 
-For a new Idea with visible text, include **Simplified Chinese (`zh-CN`) and
-English (`en`)** in the [design brief](development-workflow.md#editable-design-brief),
-implementation and acceptance by default. Do not wait for a language request
-or infer a single language from the conversation. Cover setup, missing data,
-errors, menus, HUD and results. Text-free screens need no artificial labels.
-For a scoped change to an existing app, preserve supported languages and
-report gaps outside scope. Honor an explicit request for a different set.
+## Existing Idea scope
 
-Add other languages on request or as part of the approved design. For example, “add French and Spanish”
-means `zh-CN`, `en`, `fr` and `es` unless the user narrows the scope.
+Classify the requested work before editing. For text-bearing products use
+the following defaults in the [design brief](development-workflow.md#editable-design-brief),
+implementation and acceptance. Honor an explicitly requested language set.
+Text-free screens need no artificial labels.
+
+| Work | App UI languages |
+| --- | --- |
+| New Idea | Simplified Chinese (`zh-CN`) and English (`en`) |
+| Port to a new or existing project (`port`) | All source and target languages plus `zh-CN` and `en` |
+| Reimplement the whole app (`rebuild`) or redesign its UI (`ui-redesign`) | All original languages plus `zh-CN` and `en` |
+| Fix, incremental feature, new page or local styling (`minor`) | Keep the existing set. Localize changed strings for those languages only. |
+| Repackage, update a listing, cover or screenshots (`release-only`) | Keep the app unchanged. Verify actual support and report gaps. |
+
+Recompiling firmware, changing a version number or choosing `--release-kind major`
+does not mean a full rebuild. Preserve the startup language, saved preferences
+and fallback unless a change is requested. Do not infer UI support from the
+conversation, a language getter, launcher translations or the store page.
+
+For ports and redesigns, inspect the source before replacing it. Record the
+original tags from settings, message catalogs and running screens. Include
+the target's existing languages too. Repeat `--original-locale` for each tag.
+For example, to port a Spanish/French app into an initialized target:
+
+```sh
+python mosaico.py project locale-check --project projects/my_app --scope port --original-locale es --original-locale fr --plan-only --json
+```
+
+The command only reports the target set. Save the approved plan before coding,
+implement missing languages across menus, setup, errors and results, then rerun
+the same command without `--plan-only` to check coverage and acceptance evidence.
+Use the same pre-edit inventory for both runs. Without original tags the tool
+can only use the current plan and flags the missing baseline for review.
+If the user explicitly changes the language set, record that choice and use
+ordinary `locale-check` against that approved plan instead of inferring defaults.
+
+For minor work and release-only tasks, do not create a plan just to migrate
+a legacy project. If the app has no plan, report the limit of manual verification.
+Keep required bilingual device presentations independent of runtime languages.
+When development and publication are requested together, finish scoped app
+acceptance first. The scope is transient and never changes the release ZIP.
+
+Add other languages on request or as part of the approved design. For a new
+Idea, “add French and Spanish” means `zh-CN`, `en`, `fr` and `es` unless the user
+narrows the scope. Adding a requested language to an existing app does not
+by itself constitute a UI redesign.
 Verify accents, punctuation, plural forms, formatted values and long labels.
 Use the device language by default. Keep `sysmeta/vibe_prefs/lang` strictly `1`
 (`en`) or `2` (`zh-CN`); never invent a system language code or maintain a
@@ -67,7 +104,8 @@ independently of listing translation.
 
 ## Project language plan
 
-When the requester uses a third language, reply in that language and propose it
+When designing a new Idea or a substantial change, reply in the requester’s
+language. If it is a third language, propose it
 for the mockup and app alongside the usual Chinese and English UI.
 Agree separately on listing text and media languages. For a Spanish audience
 propose English copy and authentic Spanish UI captures.

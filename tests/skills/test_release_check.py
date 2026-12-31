@@ -167,3 +167,25 @@ def test_spanish_plan_keeps_release_one(tmp_path, monkeypatch):
     page.write_text(main.replace("## Credits", "## Not credits"))
     invalid = run(project)
     assert not invalid["ok"] and any("credits" in b["message"].lower() for b in invalid["blockers"])
+
+
+def test_scope_is_local_and_major_publication_is_not_a_ui_rebuild(tmp_path):
+    project = tmp_path / "existing"
+    project.mkdir()
+    (project / "CMakeLists.txt").write_text("project(existing)\n")
+    ui = project / "screen.txt"
+    ui.write_text("Entrada / Salida")
+    for scope in ("port", "rebuild", "ui-redesign", "minor", "release-only"):
+        cmd = [sys.executable, "-B", ROOT / "mosaico.py", "project", "locale-check",
+               "--project", project, "--scope", scope, "--original-locale", "es", "--plan-only", "--json"]
+        report = json.loads(subprocess.check_output(cmd, cwd=ROOT))
+        expected = ["es"] if scope in ("minor", "release-only") else ["es", "zh-CN", "en"]
+        assert report["ok"] and report["target_locales"] == expected
+    assert {p.name for p in project.iterdir()} == {"CMakeLists.txt", "screen.txt"}
+    first = run(project, "--release-kind", "major", "--language", "en")
+    assert first["blockers"][0]["stage"] == "materials"
+    assert not (project / "mosaico-locales.json").exists()
+    assert not (project / "locale-evidence.json").exists()
+    assert ui.read_text() == "Entrada / Salida"
+    device = json.loads((project / "mosaico-ideas.json").read_text())["device"]
+    assert set(device["presentations"]) == {"en", "zh-CN"}

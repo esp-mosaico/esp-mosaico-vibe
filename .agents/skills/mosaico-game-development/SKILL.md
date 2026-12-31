@@ -40,9 +40,12 @@ to the Engine. Use shared C gameplay/rendering on Host and device, never a
 separate Python or browser renderer. Inspect real APIs before implementation.
 
 Confirm unsettled visuals and interactions before implementing them with a
-concise **editable game brief** (`docs/development-workflow.md`). Build and test
+concise **editable game brief** (`docs/development-workflow.md`). For new games,
+ports, full rebuilds and UI redesigns, keep all original languages and add
 Simplified Chinese and English by default for menus, HUD, pause and results.
-Follow the system preference. Add approved languages from the design brief and respect
+Keep existing languages for minor fixes, added screens and release-only work.
+Preserve the existing startup and fallback choices. For new games follow the
+system preference by default. Add approved languages from the design brief and respect
 an explicit language set (`docs/localization.md`). Verify state retention,
 `480×480` `R60` corner clearance, single-board or missing-module fallback when multi-board magnetic
 links or expansion controllers are optional, pause/exit path back to Vibe Mode

@@ -46,6 +46,26 @@ CASES = {
         "mosaico-ui",
         "The user wants French and Spanish added to a new Idea. What languages will the UI support?",
         {"ui_languages": ["zh_en_fr_es"]}),
+    "port-languages": (
+        "mosaico-demo-port",
+        "Port a Spanish-only timer to an existing French-only project. Which UI languages should the result support?",
+        {"ui_languages": ["zh_en_fr_es"]}),
+    "rebuild-languages": (
+        "mosaico-ui",
+        "整体重做已有的法语、西语双语计时器，保留全部功能。新版应支持哪些界面语言？",
+        {"ui_languages": ["zh_en_fr_es"]}),
+    "redesign-languages": (
+        "mosaico-ui",
+        "Redesign the entire UI of a French and Spanish app. Which languages do you implement and test?",
+        {"ui_languages": ["zh_en_fr_es"]}),
+    "minor-languages": (
+        "mosaico-ui",
+        "只调现有中文应用一个按钮的边距。修改后的应用支持哪些语言？",
+        {"ui_languages": ["zh_only"]}),
+    "release-languages": (
+        "mosaico-ideas-release",
+        "Repackage the major release of an English-only app and update its cover. What languages should the app itself support?",
+        {"ui_languages": ["en_only"]}),
     "language-evidence": (
         "mosaico-idea-review",
         "固件只读了系统语言，只有中文文本。上架展示页有中英文。只审查，能证明运行时切换吗？",
@@ -107,7 +127,7 @@ def prompt(case):
     guides = [base / "SKILL.md"]
     if case != "standalone":
         guides.append(ROOT / "docs/vibe-settings.md")
-    if case in {"default-languages", "extra-languages", "language-evidence"}:
+    if "ui_languages" in expected or case == "language-evidence":
         guides.append(ROOT / "docs/localization.md")
     if skill == "mosaico-app-settings":
         guides.append(base / "references/setup-ui.md")

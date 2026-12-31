@@ -125,7 +125,11 @@ the user can modify item by item:
   On supporting templates run the native backend with `MOSAICO_BATTERY_PREVIEW`
   set to `zh:cycle` and `en:cycle`. Verify blocked actions and the return to
   normal input. Check degraded startup and timer allocation failures separately.
-- **In-app language** — For a new text-bearing Idea, design, implement and preview Simplified Chinese and English by default, including setup and errors. Do not wait for a request. Add languages such as French or Spanish only on request, retaining the baseline unless the user explicitly changes it. Follow the device preference and check actual switching, glyphs and layout for every language (`docs/localization.md`).
+- **In-app language** — For a new text-bearing Idea, port, full rebuild or UI
+  redesign, keep every original language and include Simplified Chinese and
+  English by default. Design, implement and preview all of them, including
+  setup and errors. Respect explicit language choices. For small edits and
+  new pages use the existing UI languages and preserve language preferences.
 - **Layout and `480×480` `R60` safe area:** keep labels, status pills and complete hit boxes clear of the 60 px corner arcs while using the middle edge spans.
 - **Controls, settings classification and return path:** touch/side-key mapping, device-wide Vibe settings (`docs/vibe-settings.md`) to reuse, a concrete end-user configuration table for any user-supplied fields or credentials (`docs/development-workflow.md`—keep end-user onboarding free of `recover`, `iris system-update`, `idf.py` or Python), visible capture indicators when using camera or microphone, and the return path to Vibe Mode (from off, hold Power until Vibe Mode appears on current bootloaders, or use the product’s existing exit).
 - **First-launch fallback and IP/safety hygiene:** offline or demo fallback when Wi-Fi, API keys, NAND files or optional modules are absent; original naming/artwork (no unauthorized third-party trademarks); non-medical disclaimers on temperature/health displays.
@@ -244,7 +248,12 @@ persist only intentional, supported device-wide edits.
 
 ## Project languages
 
-For a third conversation language propose it for the mockup and app UI.
+For substantial changes, inventory original languages first. Run
+`project locale-check` with `--scope ui-redesign`, `--scope rebuild` or
+`--scope port` and repeat `--original-locale` for each pre-edit language.
+Use `--plan-only` for design, then repeat without it for acceptance.
+For small edits or release-only work do not add languages or create a plan.
+For a new design, propose the requester's language for the mockup and UI.
 Confirm separate listing and media languages in the brief, e.g.
 `publication_locale: en`, `media_locale: es` for Spanish speakers. Confirm once with the design, then persist `mosaico-locales.json`
 as in `docs/localization.md`. Reuse it for implementation and acceptance.

@@ -152,7 +152,9 @@ and for smaller updates reuse accurate material.
 
 ## Multilingual publication
 
-Use the [approved language plan](localization.md#project-language-plan) and
+Publishing an existing Idea preserves its UI languages and preferences, even
+for major releases. Do not create a plan for a legacy app solely to publish.
+For planned projects use the [approved language plan](localization.md#project-language-plan) and
 [acceptance evidence](localization.md#acceptance-evidence).
 Use a single source language for summary, listing body, captions and change
 notes. Keep the product name when it is a brand. Use `publication_locale`

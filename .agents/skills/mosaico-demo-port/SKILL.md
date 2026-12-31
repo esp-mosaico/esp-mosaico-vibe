@@ -33,9 +33,11 @@ requested deliverable. A port alone does not authorize board writes or publishin
   revision, startup path, inputs, state transitions, resources and storage.
 - Agree on what should match and which desktop-only features need alternatives
   in a concise **editable port brief** (`docs/development-workflow.md`).
-  For a new Idea retain existing languages and include Simplified Chinese and
-  English by default. Implement and test both unless the user specifies a
-  different set. Add further languages on request (`docs/localization.md`).
+  For any text-bearing port, inventory source and target languages before edits.
+  Preserve all of them and add Simplified Chinese and English by default.
+  Run `project locale-check --scope port` with the project and one
+  `--original-locale` per original tag. Use `--plan-only` for the brief and
+  omit it for acceptance. Respect explicit language choices (`docs/localization.md`).
   Define a usable first-launch demo or setup screen when
   external ROMs, servers or API keys are absent, and replace third-party brand
   names or copyrighted assets unless rights are confirmed. Reuse an approved

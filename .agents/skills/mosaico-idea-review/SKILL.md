@@ -31,8 +31,10 @@ checkout or infer shared behavior from an app-local value.
 2. Use the [acceptance checklist](references/review-checks.md) for screens,
    inputs, transitions, persistence and peripherals. Compare slot, orientation,
    buttons and actual output after a port. Detection alone cannot prove output.
-   Review Simplified Chinese and English by default for a new Idea. Include
-   additional requested languages and respect the approved scope. Separate
+   For new Ideas, ports, full rebuilds and UI redesigns, check Simplified
+   Chinese and English plus every original language unless explicitly scoped
+   otherwise. For small fixes and releases compare with the existing UI only.
+   Report gaps without adding languages. Separate
    locale reads, resource coverage and observed runtime switching.
    For battery-powered Ideas trace startup, the bilingual warning, write
    coordination and actual shutdown request. Record missing protection as a
@@ -58,6 +60,8 @@ checkout or infer shared behavior from an app-local value.
 ## Project languages
 
 Read `mosaico-locales.json` and `locale-evidence.json` when present.
-Run `python mosaico.py project locale-check --project PATH --json` in Vibe.
+For planned projects run `python mosaico.py project locale-check --project PATH --json`.
+For existing apps add the applicable `--scope` and repeat `--original-locale`
+from the pre-edit inventory in the brief. Use `docs/localization.md` for scope rules.
 Compare the recorded language with actual screens and verify state retention,
 restart, missing glyphs and clipping. Compare captions with the actual UI and media_locale. A different publication_locale is permitted. Report incomplete evidence honestly.

@@ -128,9 +128,9 @@ separately (`release_zip_valid`, `source_archive_verified`,
 everything into a single `ok: true`.
 
 Keep public repository conventions separate from the platform ZIP contract.
-Use `--check-urls` only for authorized online checks. Check Simplified Chinese
-and English by default and additional requested languages against actual
-in-app evidence. Report missing or unverified modes before claiming readiness.
+Use `--check-urls` only for authorized online checks. Check the existing UI
+languages against actual in-app evidence. Report missing or unverified modes
+before claiming readiness. A release version never triggers a UI rewrite.
 Honor an explicitly narrower scope. Bilingual device presentations remain
 required independently. Never change an app during a release-only request.
 
@@ -170,7 +170,10 @@ installed bootloader version. Boot selects ROM download mode.
 
 ## Carry the design through release
 
-Read `mosaico-locales.json` and `locale-evidence.json` at the app root.
+Read `mosaico-locales.json` and `locale-evidence.json` if present. A release-only
+task never adds app languages or changes startup and fallback preferences.
+Do not retrofit a language plan onto a legacy app to publish it. Keep both
+launcher presentations even for a single-language application.
 Use one language for title (except brand names), summary, all eight standard
 sections, captions and changelog. Use `publication_locale` (zh-CN or en).
 For other audiences use English copy by default. Do not append a duplicate
@@ -187,7 +190,6 @@ Keep the project root README in English, including language names (write
 "Simplified Chinese" there). Keep localized listing copy in website/README.md.
 Distinguish sim_bridge results from check_app tests and report exit errors.
 Run `project locale-check` for planned apps, then `project release-check`.
-Keep device/zh-CN and
-device/en only. Never upload the local plan or evidence as manifest fields.
+Keep device/zh-CN and device/en only. Never upload the local plan or evidence as manifest fields.
 Review mismatches and check the final ZIP preview. Do not change an existing
 app's languages during a release-only task.

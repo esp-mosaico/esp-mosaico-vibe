@@ -144,14 +144,16 @@ For review plus release, hand off the project revision and evidence.
 - For an existing [independent app](docs/standalone-app.md), preserve its repository
   layout and select the workspace and external project explicitly.
 - Confirm unsettled UI/game designs before implementing; reuse existing confirmation.
-- For new Ideas with user-facing text, include Simplified Chinese and English
-  in the design, implementation and acceptance checks without waiting for a
-  language request. Add other languages only when requested. Respect explicit
-  scope changes. For other conversation languages propose the UI, initial
-  language, fallback, mockup, listing text and media languages in one design decision.
-  Save the agreed app-local `mosaico-locales.json` and reuse it through release.
-  Follow [localization](docs/localization.md) and avoid claiming
-  runtime support from listing translations or a language getter.
+- New text-bearing Ideas, ports, full rebuilds and UI redesigns default to
+  Simplified Chinese and English **plus all original UI languages**. Inventory
+  source and target before editing. Honor explicit user language choices.
+  For a minor change, added page or release-only task, keep the app languages,
+  default and fallback unchanged. Do not infer scope from the release version.
+  For new designs, agree on UI languages, initial language, fallback, mockup,
+  listing text and media languages once in the brief. Save the approved
+  `mosaico-locales.json` for implementation and release. Follow
+  [localization](docs/localization.md) for scoped acceptance. Never infer
+  UI support from the launcher, website or a language getter.
 - Follow [hardware integration](docs/hardware-integration.md) and use the pinned BSP.
 - Every battery-powered Idea must handle low charge and protective shutdown
   in its own firmware. Preserve the template guard and UI when replacing demo
