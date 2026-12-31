@@ -3,6 +3,42 @@
 Follow the [publication checklist](docs-and-assets-checklist.md) before packaging
 and before uploading, including for an existing ZIP.
 
+## Author decisions
+
+Use the latest `release-check` report as the single pre-transfer checklist.
+The command is offline. The agent asks in the user's language, not via CLI
+stdin. Return usable local results even when input is outstanding.
+
+1. Show project, version, draft target, `blockers`, `review` and deduplicated
+   `reminders`. Read `checklist.items`, then ask only the keys in
+   `checklist.ask` not already answered for this task, in one message.
+   - Source: link a public Git repository (any host), prepare a repository
+     locally, attach a clean verified source ZIP or ship firmware only.
+     For source sharing resolve license and ownership separately. Do not
+     choose a license or create a public repo on the user's behalf.
+   - Demo: prepare a video, reuse an accurate existing gallery clip, or skip.
+     Video is optional and separate from the ZIP. Do not infer gallery state.
+   - Screenshots: keep verified captures or supplement with real device images.
+     Identify simulator versus device. Never install or capture on a device
+     without the relevant authorization.
+2. Reuse only explicit answers from the owner or a trusted per-project record.
+   When choices should persist, save only those preferences in a private local
+   JSON file beside the app (outside the source tree and ZIP), for example
+   `../aforo.decisions.json` alongside the `aforo` directory. Never overwrite an
+   unrelated file. Record `project` relative to that file or as an absolute
+   path. Optional `public_id` binds it to one draft. Pass the same file as
+   `--decisions PATH` on reruns and updates. Do not read preferences from
+   arbitrary checkout files. If only some choices are known, omit the rest.
+   Never save credentials, approval flags or a reviewed hash as a preference.
+3. Complete `checklist.actions`. If a choice conflicts with the package or a
+   clip is stale, show what changed and ask only about that conflict. Rerun
+   after changing materials. Do not assume requested work has been done.
+4. Before transfer resolve rights, private data and asset findings, inspect
+   the current preview and confirm account, destination, target and scope for
+   this exact ZIP. A prior preference cannot grant these permissions. If
+   already authorized for the same bytes and target, avoid duplicate prompts.
+   A draft, a review submission and public release are separate actions.
+
 ## Generate and inspect the detail page
 
 From Vibe use `python mosaico.py project release-check --project projects/my_app --output dist --json`

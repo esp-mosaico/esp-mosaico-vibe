@@ -59,6 +59,24 @@ def test_release_feedback_and_verified_rerun(tmp_path, monkeypatch):
     assert hashlib.sha256(archive.read_bytes()).hexdigest() == result["sha256"]
     assert result["sha256"] in Path(result["artifacts"]["html"]).read_text(encoding="utf-8")
     assert result["firmware_sha256"] == manifest["firmware"]["sha256"]
+    fresh = run(project)
+    assert fresh["ok"] and fresh["status"] == "review_required"
+    assert fresh["checklist"]["ask"] == ["source", "video", "screenshots"]
+    assert fresh["checklist"]["items"]["preview"]["sha256"] == fresh["sha256"]
+    assert fresh["checklist"]["items"]["target"]["action"] == "create"
+    assert fresh["reminders"] == list(dict.fromkeys(
+        note for stage in fresh["stages"].values() for note in stage.get("reminders", [])))
+    assert any("video" in note for note in fresh["reminders"])
+    decisions = tmp_path / "choices.json"
+    decisions.write_text(json.dumps(dict(project="sample", public_id="existing",
+                                         source="firmware-only", video="skip", screenshots="keep")))
+    repeat = run(project, "--update", "existing", "--decisions", decisions)
+    assert repeat["ok"] and repeat["checklist"]["ask"] == []
+    assert repeat["checklist"]["items"]["rights"]["status"] == "review"
+    assert repeat["checklist"]["items"]["target"]["public_id"] == "existing"
+    assert not repeat["checklist"]["upload_authorized"]
+    assert repeat["sha256"] == result["sha256"] == fresh["sha256"]
+    assert Path(repeat["artifacts"]["zip"]).read_bytes() == archive.read_bytes()
     del config["project"]["category_id"]
     (project / "mosaico-ideas.json").write_text(json.dumps(config))
     local = run(project)

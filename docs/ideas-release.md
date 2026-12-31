@@ -59,6 +59,32 @@ upload but still allows local preview. Use `--update PUBLIC_ID` only when
 previewing replacement of that specific draft. For existing ZIPs use the
 individual read-only checks below without rebuilding.
 
+### Pre-release decisions
+
+Read the top-level `checklist` and `reminders` even if the command exits 0.
+The agent asks first-time authors about source distribution, demo video and
+device captures in one pass. Reuse explicit decisions on later runs. Ignore
+guesses based on generated copy, attachments or the absence of a video.
+Use [the author workflow](../.agents/skills/mosaico-ideas-release/references/release-workflow.md#author-decisions).
+An optional owner-approved file outside the app can contain this example:
+
+```json
+{
+  "project": "my_app",
+  "source": "firmware-only",
+  "video": "skip",
+  "screenshots": "keep"
+}
+```
+
+For `projects/my_app`, store the example alongside that directory as
+`projects/my_app.decisions.json` only after the author selects those options.
+Pass `--decisions projects/my_app.decisions.json` to release-check. No
+choices are saved automatically. A selected action is not proof of completion.
+Confirm rights, preview and authorization for the actual destination and
+ZIP separately. `ok` reports technical eligibility only. `review_required`
+is not permission to upload or submit.
+
 ### Individual stages for diagnosis
 
 Only when isolating packaging failures, build a separate diagnostic archive:

@@ -4,6 +4,10 @@ Use NOTES to supplement [report.py](../scripts/report.py). Cite actual
 artifacts. In a manual report include the original source, delivery path,
 source and build commits, workspace lock and repository layout.
 
+Lead with the latest `release-check` checklist. Separate open questions from
+reused choices, pending work and transfer checks. Include the exact preview
+and target. Never equate exit 0 with approval.
+
 | Scope | Evidence to record |
 | --- | --- |
 | Application | Features, baseline, repairs, changed behavior and unresolved risks |

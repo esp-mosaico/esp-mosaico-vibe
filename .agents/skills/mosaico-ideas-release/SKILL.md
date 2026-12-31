@@ -35,6 +35,14 @@ Use the actual app path and release Python. For a frozen build add
 identified unsubmitted draft. No account login, upload or submission is part
 of this command. Do not manually chain the individual stages for this flow.
 
+**Read the top-level `checklist` on every run, including exit 2.** Show it in
+the requester's language. Ask the unresolved choices together before finalizing
+a first release, even when the current ZIP has no technical blockers. On
+updates reuse explicit answers and show what was retained. Never treat a
+generated firmware-only statement, absent attachment or missing gallery video
+as an author decision. For local-only work return the preview and unresolved
+choices without requesting transfer. See [author decisions](references/release-workflow.md#author-decisions).
+
 1. On a new project the command creates missing starter files and stops.
    Read the project language plan first. Without a plan, `--language en` selects English and `--language es` also uses the English template. **Read the generated
    website/README.md before writing.** Keep its headings, table headers and
@@ -142,6 +150,11 @@ infer clearance from technical validation. Keep a local-only request offline.
 
 ## Transfer and verify
 
+- Present the source, demo, screenshot, rights/privacy, final preview and
+  destination rows together. Resolve outstanding choices and actions. Review
+  concrete findings and show the final HTML and ZIP digest. Do not ask again
+  for an answer already valid for this exact scope. Never carry forward
+  transfer consent to a different file, account or target.
 - Start with `upload --preview` using the intended ZIP and target. This only
   validates locally. Read the report to the user before sending files. Resolve
   issues from both the source audit and ZIP preview. A path match or ZIP hash
