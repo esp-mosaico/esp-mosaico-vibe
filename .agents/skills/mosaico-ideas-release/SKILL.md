@@ -1,7 +1,8 @@
 ---
 name: mosaico-ideas-release
 description: >
-  Design or check website covers (IDEA 封面、首图遮挡、分类标签), prepare listing
+  Prepare bilingual project READMEs with localized screenshots (项目展示文档、双语配图),
+  design or check website covers (IDEA 封面、首图遮挡、分类标签), prepare listing
   materials, validate an Ideas ZIP or manage authorized drafts and
   updates (发布配置说明、首次发布、打包上架、上传草稿、更新已发布应用). Excludes test firmware alone, hardware installation
   and translating the running app.
@@ -167,6 +168,18 @@ on and release when Vibe Mode appears. Holding AI while powering on is an
 alternative. Check the installed bootloader or a verified in-app exit before
 claiming device verification. An app update alone does not establish the
 installed bootloader version. Boot selects ROM download mode.
+
+## Project README pair
+
+For a project documentation or source handoff, prepare English `README.md`
+and Simplified Chinese `README_CN.md` with reciprocal links and matching
+instructions. Embed English screenshots in the former and Chinese screenshots
+in the latter. Use the same real home and action states under `preview/en/`
+and `preview/zh-CN/`. Follow `docs/ideas-release.md#project-readme-screenshots`.
+Run `python mosaico.py project readme-check --project PATH --json` when
+available, inspect both pages and include the files in the source archive.
+If a language is absent, caption a complete set from the real default locale.
+Never require two website READMEs or alter the app for a documentation task.
 
 ## Carry the design through release
 

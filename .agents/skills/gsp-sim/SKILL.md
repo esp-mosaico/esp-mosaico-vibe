@@ -46,6 +46,11 @@ If the design includes Settings, use the native controller to open it,
 change language when supported, cancel and return. Verify the main state
 survives and the opening gesture cannot activate controls underneath.
 
+For bilingual project READMEs capture matching states on the same build.
+Use `preview/en/home.png` and `preview/zh-CN/home.png`, plus a matching
+action filename in both directories. Keep originals for source distribution.
+Do not mix screenshots from different languages to reach the two-state minimum.
+
 Read the app's `mosaico-locales.json` when present. Use the approved set for
 ports, full rebuilds and UI redesigns. For small edits and release-only work,
 keep existing UI languages without introducing a new plan. Exercise each locale in

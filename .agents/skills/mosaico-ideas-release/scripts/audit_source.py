@@ -33,7 +33,7 @@ _DEFAULT_CLI_TREE: dict[tuple[str, ...], set[str]] = {
     },
     ("iris", "takeover"): {"abort", "reconcile", "resume", "start", "status"},
     ("iris", "test"): {"enter-recovery", "recovery-wifi"},
-    ("project",): {"init", "listing-init", "listing-preview", "package", "release-check", "sim", "upload", "validate"},
+    ("project",): {"init", "listing-init", "listing-preview", "package", "readme-check", "release-check", "sim", "upload", "validate"},
 }
 _MOSAICO_CMD_RE = re.compile(
     r"(?:^|[\s$`(;&|])(?:python3?|py\s+-3)\s+(?:-[A-Za-z]+\s+)*(?:[^\s\"']*[/\\])?mosaico\.py\s+([^\n`]+)"

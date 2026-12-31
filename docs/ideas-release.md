@@ -150,6 +150,39 @@ and [demo video guide](../.agents/skills/mosaico-ideas-release/references/demo-v
 Review screenshots and metadata for private data, verify playback in the saved draft,
 and for smaller updates reuse accurate material.
 
+## Project README screenshots
+
+When preparing a source project for display or handoff, maintain two root
+guides with matching facts, version, controls and developer steps. Use
+[the English template](templates/README.en.template.md) for `README.md` and
+[the Chinese template](templates/README_CN.template.md) for `README_CN.md`.
+Keep relative links to each other at the top. Preserve useful existing content.
+
+| Project guide | Home | Main action or another state |
+| --- | --- | --- |
+| `README.md` | `preview/en/home.png` | `preview/en/action.png` |
+| `README_CN.md` | `preview/zh-CN/home.png` | `preview/zh-CN/action.png` |
+
+Capture the same two or more **different states** on the same build using
+the real device or native simulator. Reuse verified language evidence.
+Use matching state names, e.g. `full.png` instead of `action.png` in both guides.
+Include 480×480 images via relative Markdown links with descriptive alt text.
+Identify the source and actual UI language in each guide. A logo, cover,
+translated duplicate of one screen or a screenshot of a mockup cannot
+replace the second state. Never retouch text to fake a translation.
+If a locale is unavailable, use the app's real default UI for that entire
+guide, explain the fallback and keep the app unchanged. Language-neutral
+screens may share pixels after review. Do not expose private QR or key data.
+
+Run `python mosaico.py project readme-check --project projects/my_app --json`
+and inspect both rendered guides. This read-only check covers cross-links,
+native image paths, sizes, pixel duplication and state names. It cannot prove
+the visible language or translation quality. Include both guides and referenced
+images in source handoffs, including source-only archives. Verify after
+extraction. This check is separate from the single Ideas website README and
+does not block legacy firmware-only packaging. Do not rewrite a project for
+a cover-only or release-only request.
+
 ## Multilingual publication
 
 Publishing an existing Idea preserves its UI languages and preferences, even

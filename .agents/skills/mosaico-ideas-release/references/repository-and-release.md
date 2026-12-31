@@ -19,6 +19,11 @@ handoff, check the project version in CMake, sdkconfig.defaults and both
 READMEs. Explain external dependencies or pin embedded submodules and test
 the documented layout in a clean clone. Never bundle the SDK or workspace.
 
+- Pair the project root guides. Link `README.md` to `README_CN.md` and back.
+  Each embeds home and another native 480×480 state, with matching filenames
+  in `preview/en/` and `preview/zh-CN/`. Use accurate localized captions.
+  Include both image sets in source archives even when omitting `website/`.
+  Check image links after extraction and report unavailable languages honestly.
 - `mosaico-ideas.json` is author input. Use actual website paths and both
   device locales. Each locale selects generated or prebuilt resources.
 - The ZIP's root `manifest.json` describes the validated website and device

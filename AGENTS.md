@@ -118,7 +118,7 @@ rows here. Keep skills independently usable. Resolve overlap by stage:
 | Battery, DFS artifacts, display sleep or wake failure | [mosaico-power](.agents/skills/mosaico-power/SKILL.md) | Start with the power and display path. Add profiling only for measured rendering problems. |
 | Launcher artwork | [mosaico-idea-icons](.agents/skills/mosaico-idea-icons/SKILL.md) | Export assets without changing a listing unless requested. |
 | Read-only acceptance, settings review, credential audits or bilingual checks | [mosaico-idea-review](.agents/skills/mosaico-idea-review/SKILL.md) | Review alone covers these checks, including shared-setting evidence. No edits, device writes or packaging. |
-| Website cover design or review, Ideas listing, release ZIP, draft or published update | [mosaico-ideas-release](.agents/skills/mosaico-ideas-release/SKILL.md) | Cover-only requests stop at artwork or layout review. Keep launcher icons separate and firmware-only builds on the build path. Packaging stops after local validation. |
+| Project README pair with localized screenshots, website cover design or review, Ideas listing, release ZIP, draft or published update | [mosaico-ideas-release](.agents/skills/mosaico-ideas-release/SKILL.md) | Project README work stops after the bilingual docs and image checks. Cover-only requests stop at artwork or layout review. Keep launcher icons separate and firmware-only builds on the build path. Packaging stops after local validation. |
 
 For live diagnosis or installation follow [device operations](#device-operations-and-acceptance)
 even when the user only describes a symptom. A build failure goes through the

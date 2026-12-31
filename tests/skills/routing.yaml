@@ -209,3 +209,8 @@
   trigger: 低电量提醒
   guide: hardware-integration
   avoid: assuming Vibe Mode keeps monitoring the running Idea
+- prompt: 给现有项目准备中英文 README 和双语配图，网站不动
+  primary: mosaico-ideas-release
+  trigger: 双语配图
+  guide: ideas-release
+  avoid: rewriting the Ideas listing or uploading a draft

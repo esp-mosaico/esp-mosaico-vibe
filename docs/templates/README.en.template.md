@@ -52,7 +52,15 @@
 
 ## Demo media
 
-- App-in-use screenshots: {{COVER_AND_AT_LEAST_TWO_NATIVE_480X480_SCREENSHOTS_WITH_SIM_OR_DEVICE_SOURCE}}
+{{Identify device or native simulator, version, and actual UI language}}
+
+<!-- Keep the same states as README_CN.md. Adapt action.png to the real state.
+     Use authentic English captures when available. For a different UI language
+     use the actual locale directory and identify the fallback in the caption. -->
+![Home screen](preview/en/home.png)
+
+![Main action](preview/en/action.png)
+
 - Demo video: {{CURRENT_VERSION_SINGLE_LANGUAGE_16_9_MP4_NOTES}}
 
 ## Credits and permissions
