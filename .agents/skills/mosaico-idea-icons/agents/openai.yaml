@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Idea Icons"
+  short_description: "Create cohesive Mosaico launcher icons and exports"
+  default_prompt: "Use $mosaico-idea-icons to create an icon for this Idea that matches the existing Mosaico launcher."

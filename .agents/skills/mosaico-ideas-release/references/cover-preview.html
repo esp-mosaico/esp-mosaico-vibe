@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Mosaico · IDEA 封面预览 / Cover preview</title>
+<style>
+* { box-sizing:border-box }
+body { background:#111314; color:#f4f5f5; font:15px/1.55 system-ui,sans-serif; margin:0 }
+main { max-width:960px; margin:auto; padding:clamp(16px,4vw,40px) }
+header,.tools,.cards { display:flex; gap:16px; flex-wrap:wrap; align-items:center }
+header { justify-content:space-between; color:#ff815c; font-weight:650 }
+h1 { font-size:clamp(24px,4vw,32px); margin:24px 0 4px }
+p,figcaption { color:#bdc3c6; margin:0 0 12px }
+button,input { background:#292d30; border:1px solid #464c50; color:inherit; font:inherit; padding:8px; border-radius:9px; max-width:100% }
+button,input[type=file],label { cursor:pointer }
+label { display:flex; gap:7px; align-items:center; max-width:100% }
+input[type=text] { width:152px; min-width:0 }
+input[type=checkbox] { accent-color:#ff6439 }
+.tools { margin:24px 0; padding:16px; background:#1a1d1f; border-radius:16px }
+.cards { align-items:flex-start; gap:24px; padding:18px 0 }
+figure { margin:0; max-width:100% }
+.card { position:relative; aspect-ratio:16/10; max-width:100%; border-radius:12px; overflow:hidden; background:#252932 }
+.desktop { width:240px }
+.phone { width:182px }
+.narrow { width:147px }
+img { width:100%; height:100%; display:block; object-fit:cover; object-position:center }
+.tag,.action { position:absolute; background:#5548d7; color:white; font-size:12px; line-height:17px }
+.tag { top:12px; left:14px; padding:3px 10px; border-radius:4px; white-space:nowrap; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis }
+.action { right:10px; top:10px; width:40px; height:40px; border-radius:50%; font-size:22px; background:#1c1d20; display:grid; place-items:center; border:1px solid #777 }
+.card:not(.desktop) .tag { top:4px; left:6px; font-size:10px; line-height:15px }
+.card:not(.desktop) .action { top:4px; right:6px; width:30px; height:30px; font-size:17px }
+#original { width:100%; height:auto; max-height:410px; object-fit:contain; background:#1a1d1f; border-radius:12px }
+[hidden] { display:none!important }
+</style>
+<main>
+<header>Mosaico · IDEA <button id="lang">English</button></header>
+<h1 id="title"></h1>
+<p id="lead"></p>
+<div class="tools">
+  <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+  <label><span id="category"></span><input id="tag" type="text" maxlength="64" value="智能家居"></label>
+  <label><input id="overlays" type="checkbox" checked><span id="toggle"></span></label>
+</div>
+<p id="message" role="status"></p>
+<div hidden id="preview">
+  <div class="cards">
+    <figure><figcaption id="desktop"></figcaption><div class="card desktop"></div></figure>
+    <figure><figcaption id="phone"></figcaption><div class="card phone"></div></figure>
+    <figure><figcaption id="narrow"></figcaption><div class="card narrow"></div></figure>
+  </div>
+  <p id="check"></p>
+  <img id="original" alt="">
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const tag = byId('tag'), original = byId('original');
+let en = false, url = '', failed = false;
+for (const card of document.querySelectorAll('.card')) {
+  const image = new Image(), badge = document.createElement('span'), action = document.createElement('span');
+  image.alt = '';
+  badge.className = 'tag';
+  action.className = 'action';
+  action.textContent = '↓';
+  card.append(image, badge, action);
+}
+function update() {
+  const t = (zh, english) => en ? english : zh;
+  document.documentElement.lang = t('zh-Hans','en');
+  byId('lang').textContent = t('English','中文');
+  byId('title').textContent = t('IDEA 封面预览','IDEA cover preview');
+  byId('lead').textContent = t('选择首图，对照原图和 16:10 居中裁切。仅本地预览，不会上传或修改文件。',
+    'Compare the first cover with a centered 16:10 crop. Local preview only. No uploads or edits.');
+  byId('category').textContent = t('分类标签','Category');
+  byId('toggle').textContent = t('显示标签与下载按钮','Show badge and download control');
+  byId('desktop').textContent = t('桌面 · 240 px','Desktop · 240 px');
+  byId('phone').textContent = t('手机 · 182 px','Phone · 182 px');
+  byId('narrow').textContent = t('窄屏 · 147 px','Narrow · 147 px');
+  byId('check').textContent = t('检查标题、Logo、主体和关键数字。标签宽度随语言变化。示意仅供排版参考，发布前以实际列表卡片为准。',
+    'Check the title, logo, subject and key numbers in both languages. These samples approximate the card. Confirm the live layout before release.');
+  byId('message').textContent = failed ? t('无法读取图片，请重新选择。','Cannot read the image. Choose another file.')
+    : byId('preview').hidden ? '' : t('原图','Original') + ' · ' + original.naturalWidth + ' × ' + original.naturalHeight;
+  for (const badge of document.querySelectorAll('.tag')) badge.textContent = tag.value;
+  for (const item of document.querySelectorAll('.tag,.action')) item.hidden = !byId('overlays').checked;
+}
+byId('lang').onclick = () => {
+  if (tag.value === (en ? 'Smart Home' : '智能家居')) tag.value = en ? '智能家居' : 'Smart Home';
+  en = !en;
+  update();
+};
+byId('overlays').onchange = tag.oninput = update;
+byId('file').onchange = event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (url) URL.revokeObjectURL(url);
+  byId('preview').hidden = true;
+  failed = !/^image\/(png|jpeg|webp|gif)$/.test(file.type);
+  update();
+  if (failed) return;
+  url = URL.createObjectURL(file);
+  original.onload = () => {
+    for (const image of document.querySelectorAll('.card img')) image.src = url;
+    byId('preview').hidden = false;
+    update();
+  };
+  original.onerror = () => { failed = true; update(); };
+  original.src = url;
+};
+update();
+</script>
+</html>

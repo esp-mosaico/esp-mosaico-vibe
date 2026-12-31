@@ -1,14 +1,14 @@
 # 默认版本（单一维护点）
 
-> **范围：** 下列 IDF 默认**仅适用于独立 ESP-IDF 主流程**（`esp-idf.md`）。AT / ADF 各自按技术选型或兼容表选版本（见下文 / `esp-adf.md`）。
+> **范围：** 下列默认规则适用于 ESP-IDF 全新安装主流程（`esp-idf.md`）。
 
 ---
 
-## 解析规则（所有 SDK）
+## 解析规则
 
 ```
 用户是否指定了版本？
-├─ 是 → 使用用户指定（仍须做该 SDK 的合法性 / 兼容校验）
+├─ 是 → 使用用户指定（仍须做目标芯片合法性 / 兼容校验）
 └─ 否 → 主动询问，并告知本文件中的默认；客户接受后再用
 ```
 
@@ -120,82 +120,23 @@ git ls-remote --tags https://github.com/espressif/esp-idf.git
 
 ### 与 clone 的关系
 
-现查只为定版本；真正 `git clone` 仍按 [common.md § 第二步](common.md#第二步--网络检查与-git-镜像配置) 选直连或乐鑫 `insteadOf`。
-
----
-
-## ESP-AT：支持芯片与默认版本
-
-权威来源（开装前宜核对页面是否有更新）：
-[技术选型 — AT 软件方案选型](https://docs.espressif.com/projects/esp-at/zh_CN/latest/esp32/Get_Started/Technology_selection.html#at)
-
-### 芯片（未提供时只能从此表选）
-
-客户**未提供芯片**时：把下表芯片列表**按「向客户展示模板」编号原样**展示给客户选择；**禁止**改成「例如 ESP32 / ESP32C2 等」；**禁止**猜测、禁止推荐表外芯片、禁止默认第一项。
-
-客户**已提供芯片**时：须落在下表内；若不在表内 → STOP，说明本 skill / 官方 AT 方案未列该芯片，请客户改选或联系乐鑫商务/技术支持。
-
-### 版本（未提供时按「推荐的 AT 固件」）
-
-客户**未提供** `YOUR_AT_VERSION` 时：在客户已选定芯片后，用该行 **「推荐的 AT 固件」** 列的 tag 作为推荐默认，明确告知客户；客户接受后再用。
-**禁止**默认 `master`（除非客户明确要求新功能 / master）；版本取该芯片「推荐的 AT 固件」。
-
-客户**已提供**版本 → 用客户指定（仍建议告知该芯片官方推荐 tag，便于对照）。
-
-### 缓存表（以官网为准；有出入时以官网为准并更新本表）
-
-核对依据页同上；缓存日：2026-07-22。
-
-| 芯片 | Platform name（映射） | 推荐的 AT 固件（→ `YOUR_AT_VERSION`） | 说明 |
-|------|----------------------|--------------------------------------|------|
-| ESP32-C6 | `PLATFORM_ESP32C6` | `v4.1.1.0` | |
-| ESP32-C5 | `PLATFORM_ESP32C5` | `v5.0.1.0` | |
-| ESP32-C61 | `PLATFORM_ESP32C61` | `v5.0.1.0` | |
-| ESP32-C3 | `PLATFORM_ESP32C3` | `v4.1.1.0` | |
-| ESP32-C2 | `PLATFORM_ESP32C2` | `v4.1.1.0` | |
-| ESP32 | `PLATFORM_ESP32` | `v4.1.1.0` | |
-| ESP32-S2 | `PLATFORM_ESP32S2` | `v4.1.1.0` | 官网说明：推荐性价比更高的 ESP32-C 系列 |
-
-> 官网另述：稳定性优先可用该芯片最新已发布版本对应分支；要更多新功能可用 `master`——**仅当客户明确选择时**再用 `master`，不要当作未指定时的默认。
-
-### 向客户展示模板（未给芯片时）
-
-```
-本流程仅支持官方 AT 技术选型表中的芯片（https://docs.espressif.com/projects/esp-at/zh_CN/latest/esp32/Get_Started/Technology_selection.html#at）：
-1. ESP32-C6（推荐 AT 固件 v4.1.1.0）
-2. ESP32-C5（推荐 AT 固件 v5.0.1.0）
-3. ESP32-C61（推荐 AT 固件 v5.0.1.0）
-4. ESP32-C3（推荐 AT 固件 v4.1.1.0）
-5. ESP32-C2（推荐 AT 固件 v4.1.1.0）
-6. ESP32（推荐 AT 固件 v4.1.1.0）
-7. ESP32-S2（推荐 AT 固件 v4.1.1.0）
-请选择序号或芯片名。若不另行指定版本，将按该芯片「推荐的 AT 固件」安装。
-```
+现查只为定版本；真正 `git clone` 仍按 [common.md § 第二步](common.md#第二步--网络检查与-git-镜像配置) 选直连或已验证的镜像地址。
 
 ---
 
 ## 当前默认值（其它项）
 
-| SDK | 占位符 | 不指定时的默认 | 说明 |
-|-----|--------|----------------|------|
-| **ESP-IDF（独立）** | `YOUR_IDF_VERSION` | **在维护线各最新稳定 tag（现查）**；「你定」→ 服务期最新稳定 tag | 仅 `esp-idf.md`；见上文专节 |
-| **ESP-IDF（独立）** | `YOUR_TARGET_CHIP` | `esp32` | 仅独立 IDF |
-| **共用** | 默认父目录 | Windows `C:\esp`；Linux/macOS `~/esp` | **ESP-IDF / ESP-AT / ESP-ADF 相同**；未指定时告知完整路径并自主使用 |
-| **共用** | 默认工具链目录 | Windows `%USERPROFILE%\.espressif`；Linux/macOS `~/.espressif` | 未指定时告知该默认并自主 install，无需单独确认；见 [placeholders.md § IDF_TOOLS_PATH](placeholders.md#your_tools_path--idf_tools_path) |
-| **ESP-AT** | 芯片 / `YOUR_PLATFORM` | **无默认**；仅上表七款 | 见「ESP-AT：支持芯片与默认版本」 |
-| **ESP-AT** | `YOUR_AT_VERSION` | 该芯片行的「推荐的 AT 固件」 | **不要**默认 `master` |
-| **ESP-ADF** | `YOUR_ADF_VERSION` | `master` | 仅 `master` / `release/v2.x`；**Phase 0 须两档都展示**，禁止只推 v2.x |
-| **ESP-ADF** | 搭配的 IDF | 见 `esp-adf.md` 兼容表 | |
+| 占位符 | 不指定时的默认 | 说明 |
+|--------|----------------|------|
+| `YOUR_IDF_VERSION` | **在维护线各最新稳定 tag（现查）**；「你定」→ 服务期最新稳定 tag | 见上文专节 |
+| `YOUR_TARGET_CHIP` | `esp32` | Mosaico 工作区使用 `esp32s31` |
+| 默认父目录 | Windows `C:\esp`；Linux/macOS `~/esp` | 未指定时告知完整路径并自主使用 |
+| 默认工具链目录 | Windows `%USERPROFILE%\.espressif`；Linux/macOS `~/.espressif` | 未指定时告知该默认并自主 install，无需单独确认；见 [placeholders.md § IDF_TOOLS_PATH](placeholders.md#your_tools_path--idf_tools_path) |
 
 独立 IDF 默认完整路径 = 父目录 + `esp-idf-` + 现查到的 tag（例：`C:\esp\esp-idf-v6.0.2`）。
-AT 默认完整路径 = 父目录 + `esp-at-` + `YOUR_AT_VERSION`（例：芯片 ESP32-C2 未指定版本 → `C:\esp\esp-at-v4.1.1.0`）。
-ADF 默认完整路径 = 父目录 + `esp-adf-` + 分支名规则（例：`C:\esp\esp-adf-master`）。
 
 ---
 
 ## 与其它文档的关系
 
 - 父目录 / 路径 / Iron Law → [placeholders.md](placeholders.md)
-- ADF↔IDF 兼容 → [esp-adf.md](esp-adf.md)
-- AT 支持芯片与推荐固件 → [defaults.md](defaults.md)「ESP-AT」；权威页 [技术选型](https://docs.espressif.com/projects/esp-at/zh_CN/latest/esp32/Get_Started/Technology_selection.html#at)
-- AT 模组钉死的 IDF → 仓库内 `module_config/.../IDF_VERSION`（不以本文件 IDF 默认为准）

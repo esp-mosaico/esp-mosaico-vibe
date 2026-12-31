@@ -6,8 +6,8 @@
 
 **共用规则（勿在本文件重复；只读对应章节）：**
 - Iron Law / 父目录 / 路径 / `IDF_TOOLS_PATH` → [placeholders.md § Iron Law](placeholders.md#the-iron-law) · [§ 父目录](placeholders.md#父目录-vs-仓库根目录) · [§ IDF_TOOLS_PATH](placeholders.md#your_tools_path--idf_tools_path)
-- 独立 IDF 现查默认版本 → [defaults.md § 独立 ESP-IDF 默认版本](defaults.md#独立-esp-idf-默认版本必须现查并展示在维护线)（**勿**读 AT/ADF 节）
-- 芯片 / 父目录表项 → [defaults.md § 当前默认值](defaults.md#当前默认值其它项) 中 ESP-IDF 行
+- 独立 IDF 现查默认版本 → [defaults.md § 独立 ESP-IDF 默认版本](defaults.md#独立-esp-idf-默认版本必须现查并展示在维护线)
+- 芯片 / 父目录表项 → [defaults.md § 当前默认值](defaults.md#当前默认值其它项)
 - pip / 网络镜像 / submodule → [common.md § 第一步](common.md#第一步--pip-镜像配置)～[第三步](common.md#第三步--验证并修复-submodule任意-esp-idf-树均适用)；前提条件 → [prerequisites.md](prerequisites.md)
 
 ---
@@ -25,7 +25,7 @@
 2. **`YOUR_TARGET_CHIP`** — 如 `esp32`、`esp32s3`、`esp32s31`。不指定则用 [defaults.md § 当前默认值](defaults.md#当前默认值其它项) 中 `esp32`。
    - 若为 **ESP32-S31**：按 defaults 专节；**禁止**当成 ESP32-S3 笔误去「纠正」；勿默认塞稳定 `v6.0.x`。
 3. **安装父目录**（[placeholders.md § 父目录](placeholders.md#父目录-vs-仓库根目录)）。
-   - 未提供 → 告知并自主使用共用默认父目录（Windows `C:\esp`；Linux/macOS `~/esp`），说明该默认同样用于 ESP-AT / ESP-ADF；版本确定后回显完整 `YOUR_INSTALL_PATH`，无需单独确认。
+   - 未提供 → 告知并自主使用默认父目录（Windows `C:\esp`；Linux/macOS `~/esp`）；版本确定后回显完整 `YOUR_INSTALL_PATH`，无需单独确认。
    - 已提供 → 拼路径、回显并校验后使用。
 4. **工具链路径（`YOUR_TOOLS_PATH` / 默认 `.espressif`）**（[placeholders.md § IDF_TOOLS_PATH](placeholders.md#your_tools_path--idf_tools_path)）。
    - 未提供 → 告知并自主使用默认路径，无需单独确认；已提供 → 回显并校验；自定义则 install/export 前设 `IDF_TOOLS_PATH`。
@@ -78,7 +78,7 @@
 
 1. [prerequisites.md](prerequisites.md)。Windows 先完成 `esp-idf-windows.md` 终端选定。
 2. 若 Phase 0 **未指定**版本且尚未展示选项 → 按 [defaults.md § 独立 ESP-IDF](defaults.md#独立-esp-idf-默认版本必须现查并展示在维护线) 现查并**列出在维护线 + 稳定 tag** → 客户选定后定稿 `YOUR_IDF_VERSION` 与 `YOUR_INSTALL_PATH`。
-3. [common.md § 第一步](common.md#第一步--pip-镜像配置) → [§ 第二步](common.md#第二步--网络检查与-git-镜像配置)（直连或乐鑫 `insteadOf`；与「现查版本」分开：现查已优先打乐鑫）。
+3. [common.md § 第一步](common.md#第一步--pip-镜像配置) → [§ 第二步](common.md#第二步--网络检查与-git-镜像配置)（直连或已验证的镜像地址；与「现查版本」分开：现查已优先打乐鑫）。
 4. **克隆独立 IDF（不要 `--recursive`）** → 立刻 [common.md § 第三步](common.md#第三步--验证并修复-submodule任意-esp-idf-树均适用) 拉子模块（`YOUR_IDF_PATH` = `YOUR_INSTALL_PATH`）。
    - 父仓 clone 失败 → [troubleshooting-git.md § Q1](troubleshooting-git.md)
    - `submodule update` 失败/中断（wifi lib、openthread 等）→ [§ Q2](troubleshooting-git.md)（**不要**走 Q1）

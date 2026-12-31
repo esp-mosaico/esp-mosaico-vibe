@@ -1,6 +1,6 @@
-# 共用占位符与门禁（IDF / AT / ADF）
+# 共用占位符与门禁（ESP-IDF）
 
-> 各 SDK Phase 0 **只写差异**；下列规则一律按本文件执行，勿在 `esp-idf.md` / `esp-at.md` / `esp-adf.md` 再全文复制。
+> Phase 0 占位符与路径规则一律按本文件执行，勿在 `esp-idf.md` 重复复制。
 
 默认版本数值见 [defaults.md](defaults.md)。
 
@@ -12,71 +12,41 @@
 NO "环境装好了" CLAIM UNTIL 验证产物 bin 存在且大小非零
 ```
 
-| SDK | 验证物 |
-|-----|--------|
-| ESP-IDF / ESP-ADF | 当前验证工程 `build/` 下的 bootloader、partition table 与应用 bin，均须存在且大小非零 |
-| ESP-AT | `build/factory/` 下固件 bin |
+验证物：当前验证工程 `build/` 下的 bootloader、partition table 与应用 bin，均须存在且大小非零。
 
 在此之前**禁止**说「装好了 / 应该没问题了」。
 
-### 安装完成收尾 — 乐鑫镜像提示（条件）
-
 <a id="post-install-espressif-mirror-notice"></a>
 
-验证产物已通过、准备向客户报告 Done 时：
+## 安装完成收尾
 
-```
-本次搭建是否配置了乐鑫官方 Git 镜像？
-（即执行过：git config --global url."https://git.espressif.com.cn/".insteadOf "https://github.com/"）
-├─ 否（直连模式）→ 不必提镜像收尾
-└─ 是 → 报告成功后**必须加一句**告知客户（见下方模板）
-```
-
-**须告知：** 该 `insteadOf` 是**全局**的，之后凡 `https://github.com/` 的 clone / submodule 都会被重定向到 `git.espressif.com.cn`。乐鑫镜像**未收录**的非乐鑫仓库可能失败、变慢或拉错源。
-
-**向客户输出的提示模板（可原样或略改）：**
-
-```
-说明：本次安装配置了乐鑫官方 Git 镜像（将 github.com 重定向到 git.espressif.com.cn）。
-这会影响之后克隆非乐鑫官方仓库的工程。若不需要该镜像，可清除重定向：
-
-  git config --global --unset url."https://git.espressif.com.cn/".insteadOf
-
-清除命令见 mirrors.md「直连模式」。
-```
-
-命令权威出处：[mirrors.md § 直连模式](mirrors.md#direct-mode)。
-
----
+说明实际使用的来源、版本和验证结果。仅使用单次覆盖时无需清理用户配置。
 
 ## 父目录 vs 仓库根目录
 
 客户给出的通常是**父目录**（如 `E:\esp`），**不是**仓库根目录。
 
 ```
-YOUR_*_INSTALL_PATH = <父目录> + 分隔符 + <按版本命名的文件夹>
+YOUR_INSTALL_PATH = <父目录> + 分隔符 + <按版本命名的文件夹>
 ```
 
-| 客户输入 | SDK + 版本 | 实际仓库路径（示例） |
-|----------|------------|----------------------|
+| 客户输入 | 版本 | 实际仓库路径（示例） |
+|----------|------|----------------------|
 | （未指定，采用推荐默认） | IDF `v6.0.2` | Windows `C:\esp\esp-idf-v6.0.2`；Linux/macOS `~/esp/esp-idf-v6.0.2` |
 | `E:\esp` | IDF `v6.0.2` | `E:\esp\esp-idf-v6.0.2` |
-| `E:\esp` | AT `v4.1.1.0` | `E:\esp\esp-at-v4.1.1.0` |
-| `E:\esp` | ADF `release/v2.x` | `E:\esp\esp-adf-release-v2.x` |
 
 ### 未提供父目录时（自主采用默认）
 
 ```
 客户是否已给出父目录？
 ├─ 是 → 按命名规则拼完整路径 → 回显并校验 → clone / install
-└─ 否 → 自主采用共用默认父目录（Windows `C:\esp`；Linux/macOS `~/esp`）
-         → 说明：该默认父目录同时用于 ESP-IDF / ESP-AT / ESP-ADF
-           （其下再按命名规则分子目录，如 esp-idf-… / esp-at-… / esp-adf-…）
+└─ 否 → 自主采用默认父目录（Windows `C:\esp`；Linux/macOS `~/esp`）
+         → 其下按命名规则分子目录（如 esp-idf-…）
          → 同时回显将拼出的完整仓库路径
          → 无需单独确认，继续 clone / install
 ```
 
-推荐默认父目录数值见 [defaults.md § 当前默认值](defaults.md#当前默认值其它项)（IDF / AT / ADF **同一**默认父目录）。
+推荐默认父目录数值见 [defaults.md § 当前默认值](defaults.md#当前默认值其它项)。
 
 **禁止** `git clone ... E:\esp` 把仓库散落到父目录。Phase 0 必须
 **回显完整路径**；用户已指定时按指定值执行，未指定时按默认值自主继续。
@@ -85,11 +55,11 @@ YOUR_*_INSTALL_PATH = <父目录> + 分隔符 + <按版本命名的文件夹>
 
 | 版本类型 | 分支 / tag 示例 | 目录名示例 |
 |----------|-----------------|------------|
-| tag | `v6.0.2` / `v4.1.1.0` | `esp-idf-v6.0.2` / `esp-at-v4.1.1.0` |
-| master | `master` | `esp-idf-master` / `esp-at-master` / `esp-adf-master` |
-| release | `release/v6.0` / `release/v2.x` | `esp-idf-release-v6.0` / `esp-adf-release-v2.x` |
+| tag | `v6.0.2` | `esp-idf-v6.0.2` |
+| master | `master` | `esp-idf-master` |
+| release | `release/v6.0` | `esp-idf-release-v6.0` |
 
-前缀按 SDK：`esp-idf-` / `esp-at-` / `esp-adf-`。
+前缀为 `esp-idf-`。
 
 ---
 
@@ -101,14 +71,14 @@ YOUR_*_INSTALL_PATH = <父目录> + 分隔符 + <按版本命名的文件夹>
 
 ## `YOUR_TOOLS_PATH` / `IDF_TOOLS_PATH`
 
-默认工具链安装位置（乐鑫官方默认，IDF / AT / ADF **共用**）：
+默认工具链安装位置（乐鑫官方默认）：
 
 | 平台 | 默认路径 |
 |------|----------|
 | Windows | `%USERPROFILE%\.espressif`（如 `C:\Users\<用户名>\.espressif`） |
 | Linux / macOS | `~/.espressif` |
 
-### Phase 0 解析规则（IDF / AT / ADF 相同）
+### Phase 0 解析规则
 
 ```
 客户是否已给出工具链路径？

@@ -33,7 +33,7 @@ Write-Host "PowerShell OK"
 
 ## 第二步 — 前提条件检查（Python / Git）
 
-→ **共用文档 [prerequisites.md](prerequisites.md)**（IDF / AT / ADF 相同）。
+→ **共用文档 [prerequisites.md](prerequisites.md)**。
 本文件不再重复安装命令；检测失败时按该文档安装（当前用户：`InstallAllUsers=0` / `/CURRENTUSER`）。
 
 **Python 和 Git 都就绪** → 跳至 `references/common.md` 第一步（pip 镜像配置）

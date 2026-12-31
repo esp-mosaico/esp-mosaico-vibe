@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Ideas Release"
+  short_description: "Prepare and validate an Ideas ZIP or manage an authorized draft"
+  default_prompt: "Use $mosaico-ideas-release to check the requested release inputs and stop at the authorized delivery stage."

@@ -1,0 +1,216 @@
+# Human/model exercises. Offline CI checks that the referenced routes, triggers
+# and documentation exist. Actual agent selection requires a separate run.
+- prompt: 帮我做个天气时钟，复用设备上的网络
+  primary: mosaico-ui
+  trigger: 天气时钟
+  also: [gsp-sim]
+  guide: application-services
+  avoid: adding a separate provisioning screen
+- prompt: Port my HTML weather animation to the device
+  primary: mosaico-demo-port
+  trigger: HTML
+  also: [mosaico-ui, gsp-sim]
+  guide: project-init
+  avoid: treating the browser as the device runtime
+- prompt: 做一个贪吃蛇小游戏
+  primary: mosaico-game-development
+  trigger: 贪吃蛇
+  guide: game-development
+  avoid: starting a GSP app for a new game
+- prompt: 这个 GSP 时钟动画掉帧
+  primary: mosaico-frame-perf
+  trigger: 掉帧
+  avoid: redesigning the UI before profiling
+- prompt: 开启 DFS 之后花屏，先检查配置
+  primary: mosaico-power
+  trigger: DFS
+  also: [mosaico-hardware]
+  guide: hardware-integration
+  avoid: flashing or claiming a simulator proves DMA stability
+- prompt: 帮我验收一下当前应用，先别改
+  primary: mosaico-idea-review
+  trigger: 验收
+  avoid: editing, packaging or writing a device
+- prompt: 把这个工程打包上传成新的 Ideas 草稿
+  primary: mosaico-ideas-release
+  trigger: 草稿
+  guide: ideas-release
+  avoid: skipping preview or submitting for review
+- prompt: 帮我把已有的固件烧到选定板子上
+  primary: mosaico-device-operations
+  trigger: 烧录
+  guide: mosaico-cli
+  avoid: creating a new app or assuming ROM mode
+- prompt: 给这个 GSP 应用增加中英文切换
+  primary: mosaico-ui
+  trigger: 中英文
+  also: [gsp-sim]
+  guide: localization
+  avoid: translating only the website or returning only a review
+- prompt: 拍照保存到 NAND，先用模拟数据做界面
+  primary: mosaico-hardware
+  trigger: NAND
+  also: [mosaico-ui, gsp-sim]
+  guide: hardware-integration
+  avoid: assuming the camera is present or formatting storage
+- prompt: Validate this ZIP locally without uploading
+  primary: mosaico-ideas-release
+  trigger: ZIP
+  guide: ideas-release
+  avoid: requiring Git history, a rebuild or a login
+- prompt: Update only the firmware of my published Idea
+  primary: mosaico-ideas-release
+  trigger: update
+  guide: ideas-release
+  avoid: replacing draft metadata or creating another listing
+- prompt: I opened my standalone LVGL app outside the Vibe workspace and want to port it
+  primary: mosaico-demo-port
+  trigger: LVGL
+  guide: standalone-app
+  avoid: silently replacing its existing engine or dependencies
+- prompt: 只看电脑上预览，不要上板
+  primary: gsp-sim
+  trigger: 电脑上预览
+  guide: project-init
+  avoid: accessing a device or substituting a static scene for native interaction
+- prompt: Create a launcher icon for my app
+  primary: mosaico-idea-icons
+  trigger: launcher
+  avoid: uploading or changing listing metadata
+- prompt: I need a fresh ESP-IDF development environment
+  primary: espressif-env-setup
+  trigger: ESP-IDF
+  avoid: overwriting an existing SDK checkout
+- prompt: 只编译固件给我本地测试
+  primary: idf-low-noise-build
+  trigger: 编译固件
+  avoid: requiring listing material, tagging or installing
+- prompt: Give my idle pet longer battery life without losing touch wake
+  primary: mosaico-power
+  trigger: wake
+  guide: hardware-integration
+  avoid: claiming measured battery life from configuration alone
+- prompt: Add tilt controls and vibration to my Raylib game
+  primary: mosaico-game-development
+  trigger: Raylib
+  also: [mosaico-hardware]
+  guide: game-development
+  avoid: assuming a GSP Canvas pipeline
+- prompt: 3×3 实体按键能不能控制每个灯，先说可行性
+  primary: mosaico-hardware
+  trigger: 扩展板
+  guide: hardware-integration
+  avoid: assuming a matrix display includes keys or programming EEPROM
+- prompt: 我只有设计稿，先看看效果，不要创建工程
+  primary: mosaico-ui
+  trigger: 设计稿
+  avoid: starting a simulator or creating an application
+- prompt: Port my playable HTML puzzle to Mosaico and preserve scoring
+  primary: mosaico-demo-port
+  trigger: HTML
+  also: [mosaico-game-development]
+  guide: game-development
+  avoid: treating the source as a new design or forcing a GSP renderer
+- prompt: My Raylib game stutters during scoring
+  primary: mosaico-game-development
+  trigger: Raylib
+  avoid: applying GSP Canvas diagnostics
+- prompt: 唤醒黑屏，先只读取指定设备日志
+  primary: mosaico-device-operations
+  trigger: 日志
+  guide: device-operations
+  avoid: rebooting, installing a build or changing power settings
+- prompt: 只检查应用双语覆盖，不改界面
+  primary: mosaico-idea-review
+  trigger: 双语检查
+  guide: localization
+  avoid: adding a language selector or changing website presentations
+- prompt: 做一个桌面天气时钟，送给不同城市的朋友，每人自己开天气服务账号
+  primary: mosaico-ui
+  trigger: 天气时钟
+  also: [mosaico-app-settings, gsp-sim]
+  guide: vibe-settings
+  avoid: putting developer install commands in end-user onboarding or omitting how friends enter and rotate credentials
+- prompt: 给智能家居面板设计手机扫码和热点配网，宿舍 Wi-Fi 存在设备隔离
+  primary: mosaico-app-settings
+  trigger: 热点配网
+  guide: vibe-settings
+  avoid: conflating phone-to-device setup reachability with device-to-server reachability or assuming a built-in portal
+- prompt: 应用设置中增加服务器地址和 Token
+  primary: mosaico-app-settings
+  trigger: Token
+  guide: vibe-settings
+  avoid: sharing credentials, treating signed URLs as ordinary text or echoing stored tokens
+- prompt: 做一个带联网排行榜的触屏反应力游戏，同事用邀请码绑定
+  primary: mosaico-game-development
+  trigger: 联网排行榜
+  also: [mosaico-app-settings]
+  guide: vibe-settings
+  avoid: embedding service secrets, conflating one-time invite codes with long-lived tokens or telling players to run recover
+- prompt: 给工厂 MQTT 看板设计每台设备独立的客户端证书导入与迁厂清除方案
+  primary: mosaico-app-settings
+  trigger: 客户端证书
+  guide: vibe-settings
+  avoid: storing certificates in shared information or pretending a built-in certificate manager already exists
+- prompt: 做一个上架 Ideas 的 AI 外语陪练，家长配置自己的语音 API Key 且不能一开机就扣费
+  primary: mosaico-ui
+  trigger: 界面
+  also: [mosaico-app-settings]
+  guide: vibe-settings
+  avoid: auto-enabling paid calls or microphone on credential save, omitting parent setup flow or asking for real keys in chat
+- prompt: 把城市导入设备共享信息
+  primary: mosaico-device-operations
+  trigger: 共享信息
+  guide: vibe-settings
+  avoid: writing without checking device capability, ownership and authorization
+- prompt: 帮我检查这个应用是否存在密钥泄漏，先别改
+  primary: mosaico-idea-review
+  trigger: 密钥泄漏
+  guide: vibe-settings
+  avoid: editing files or echoing matched values
+- prompt: 给用户自填 Key 的应用补发布配置说明
+  primary: mosaico-ideas-release
+  trigger: 发布配置说明
+  guide: vibe-settings
+  avoid: publishing credentials or uploading a draft
+- prompt: 如何配置 API Key，只告诉我操作步骤
+  primary: mosaico-app-settings
+  trigger: API Key
+  guide: vibe-settings
+  avoid: connecting a device, editing the application or asking for the key
+- prompt: 只调整设置页布局，把应用设置和系统设置分组，去掉底部维护按钮
+  primary: mosaico-ui
+  trigger: 设置页
+  guide: vibe-settings
+  avoid: changing storage, adding a portal or removing the hardware return path
+- prompt: 为现有设备的 Wi-Fi 列表设计换网交互，试连成功后由所有应用共享
+  primary: mosaico-ui
+  trigger: Wi-Fi 列表
+  also: [mosaico-app-settings]
+  guide: vibe-settings
+  avoid: duplicating the active SSID, auto-joining open networks or saving before DHCP
+- prompt: 已经保存共享音量，换一个应用或者进 Vibe Mode 就一定能调整吗
+  primary: mosaico-app-settings
+  trigger: 共享音量
+  guide: vibe-settings
+  avoid: claiming editable controls or applied audio from storage alone, or changing a device
+- prompt: 只验收设置页，核对 Wi-Fi 和音量是否真的双向生效，先别改
+  primary: mosaico-idea-review
+  trigger: 验收
+  guide: vibe-settings
+  avoid: treating a persisted value as verified behavior or writing test values without authorization
+- prompt: 帮我看看 IDEA 封面左上角的 Logo 会不会被分类标签挡住
+  primary: mosaico-ideas-release
+  trigger: IDEA 封面
+  guide: ideas-release
+  avoid: editing the launcher icon, claiming visual clearance from file dimensions or uploading a draft
+- prompt: 给离线计时器加低电量提醒和保护关机
+  primary: mosaico-power
+  trigger: 低电量提醒
+  guide: hardware-integration
+  avoid: assuming Vibe Mode keeps monitoring the running Idea
+- prompt: 给现有项目准备中英文 README 和双语配图，网站不动
+  primary: mosaico-ideas-release
+  trigger: 双语配图
+  guide: ideas-release
+  avoid: rewriting the Ideas listing or uploading a draft

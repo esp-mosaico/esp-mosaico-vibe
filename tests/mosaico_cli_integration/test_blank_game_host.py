@@ -100,3 +100,52 @@ def test_host_fixture_skips_without_downloading(tmp_path, monkeypatch, missing_c
     with pytest.raises(pytest.skip.Exception, match=reason):
         next(game.__wrapped__(tmp_path))
     assert not workspace.run_dir.exists()
+
+
+@pytest.fixture
+def battery_game(request, tmp_path, monkeypatch):
+    header = TOOLS / "components/esp_mosaico_battery_guard/include/mosaico_battery_preview.h"
+    if not header.is_file():
+        pytest.skip("Selected Utils predates battery preview support")
+    monkeypatch.setenv("MOSAICO_BATTERY_PREVIEW", request.param)
+    yield from game.__wrapped__(tmp_path)
+
+
+@pytest.mark.parametrize("battery_game", ["zh:cycle", "en:cycle"], indirect=True)
+def test_game_battery_warning_freeze_and_cancellation(battery_game):
+    from PIL import Image
+    game = battery_game
+    game.pointer(0, 100, 120, True)
+    for _ in range(149):
+        game.step(False, False, False)
+    assert game.metadata()["pointer_down"]
+    warning = Image.open(io.BytesIO(game.frame())).convert("RGB")
+    assert warning.crop((30, 35, 450, 80)).getbbox()
+    game.step(False, False, False)
+    assert not game.metadata()["pointer_down"]
+    critical = Image.open(io.BytesIO(game.frame())).convert("RGB")
+    assert critical.crop((30, 220, 450, 255)).getbbox()
+    game.pointer(0, 280, 120, True)
+    game.control(3)
+    for _ in range(74):
+        game.step(False, False, False)
+    assert game.metadata()["tick"] == 149
+    assert game.metadata()["pointer_x"] == 100
+    game.step(False, False, False)
+    assert game.metadata()["tick"] == 150
+    assert Image.open(io.BytesIO(game.frame())).convert("RGB").getbbox() is None
+    game.pointer(0, 280, 120, True)
+    assert game.metadata()["pointer_x"] == 280
+
+
+@pytest.mark.parametrize("battery_game", ["zh:cycle"], indirect=True)
+def test_charge_recovery_does_not_unpause_a_paused_game(battery_game):
+    game = battery_game
+    game.control(1)
+    for _ in range(255):
+        game.step(False, False, False)
+    assert game.metadata()["phase"] == "paused"
+    assert game.metadata()["tick"] == 0
+    game.control(2)
+    game.step(False, False, False)
+    assert game.metadata()["tick"] == 1

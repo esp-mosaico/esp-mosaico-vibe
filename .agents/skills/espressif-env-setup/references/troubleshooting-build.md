@@ -88,9 +88,9 @@ PowerShell（管理员）：
 Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1
 ```
 
-同时开启 Git 长路径支持：
+仅在当前仓库按需开启 Git 长路径支持：
 ```bat
-git config --global core.longpaths true
+git config --local core.longpaths true
 ```
 
 **修改后需重启系统生效。**

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Application Review"
+  short_description: "Check behavior, UI resources and peripheral coverage without edits"
+  default_prompt: "Use $mosaico-idea-review for a read-only review of this application. Report findings and verification gaps."

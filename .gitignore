@@ -16,3 +16,6 @@
 
 # Optional developer checkout retained locally after Registry migration.
 /submodule/raylib-lite-engine/
+
+/deliverables/
+.mosaico-source-root

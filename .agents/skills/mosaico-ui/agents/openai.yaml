@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mosaico Device UI"
+  short_description: "Design or implement native screens, interactions and in-app language switching"
+  default_prompt: "Use $mosaico-ui to confirm unsettled design choices and implement the requested device screens."
