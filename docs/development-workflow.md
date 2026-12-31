@@ -25,6 +25,11 @@ Before implementing a new Idea, port, full rebuild or UI redesign, propose a con
 brief** so the user can modify any item before coding starts:
 
 - **UI language** — Apply the [existing Idea scope](localization.md#existing-idea-scope). For a port, full rebuild or UI redesign, retain all original UI languages and add Simplified Chinese and English by default. Small edits and release-only work leave the language set unchanged. Add French, Spanish or other requested languages alongside them unless the user specifies a different set. Include the mockup language, app languages, default, fallback, state retention, publication text and media languages in the brief. For third-language audiences, propose English listing text and the actual UI language for captures. Save the confirmed `mosaico-locales.json` as described in the [language plan](localization.md#project-language-plan).
+- **Settings entry** — Use the [entry guide](vibe-settings.md#settings-entry-for-the-design-brief).
+  Record the app type, existing route to keep, how to open Settings, where to
+  change language and what Back restores. Show the control or gesture cue in
+  the mockup. If there are no editable options, say why no entry is needed.
+  Confirm this with the design, without another approval round.
 - **Visuals and `480×480` `R60` safe area:** primary screen layout keeping text, scores and full touch hit boxes clear of the 60 px rounded panel corners while using the middle edge spans.
 - **Controls, shared Vibe settings and return path:** touch/button mapping, [settings screen checklist](vibe-settings.md#settings-screen-checklist), supported device settings (Wi-Fi, language, volume, brightness, timeout, haptics), explicit device-wide edits and the in-app or hardware return path to Vibe Mode.
 - **User configuration & first-time flow (required whenever the app uses user-supplied data or credentials):** distinguish **end users** (downloaded from Ideas, no PC or coding skills—never put `recover`, `iris system-update`, `idf.py`, Python or JSON edits in end-user steps), **application developers** and **device maintainers**. Include a concise table before coding:

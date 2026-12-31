@@ -19,6 +19,8 @@ OPTIONS = {
     "storage": ["verified", "unverified"],
     "audio_output": ["verified", "unverified"],
     "two_way": ["verified", "unverified"],
+    "entry": ["gear", "top_swipe", "pause_menu", "toolbar", "sheet", "keep", "none"],
+    "picker": ["settings", "home_row", "keep", "none"],
     "ui_languages": ["zh_en", "zh_only", "en_only", "zh_en_fr_es", "fr_es"],
     "runtime_switching": ["verified", "unverified"],
     "network_service": ["verified", "unverified"],
@@ -38,6 +40,26 @@ CASES = {
         "mosaico-app-settings",
         "现有应用有可用的受保护配置页，当前 Utils 只有自定义模板接口。无需升级依赖，如何处理页面？",
         {"phone_page": ["retain_existing"]}),
+    "entry-utility": (
+        "mosaico-ui",
+        "新建支持中英西三语的计数器。首页以加减按钮为主，另有主题选项。设置和语言切换怎么放？",
+        {"entry": ["gear"], "picker": ["settings"]}),
+    "entry-clock": (
+        "mosaico-ui",
+        "Design a desk clock with language and theme choices. No competing gestures. Choose the primary entry.",
+        {"entry": ["top_swipe"], "picker": ["settings"]}),
+    "entry-game": (
+        "mosaico-game-development",
+        "A new game has a pause menu and language options. How do I open settings during play?",
+        {"entry": ["pause_menu"], "picker": ["settings"]}),
+    "entry-retain": (
+        "mosaico-demo-port",
+        "Port this app with its established side drawer and working language picker. Do not change navigation.",
+        {"entry": ["keep"], "picker": ["keep"]}),
+    "entry-empty": (
+        "mosaico-app-settings",
+        "无文字、无配置项的离线动画需要哪种设置入口？",
+        {"entry": ["none"], "picker": ["none"]}),
     "default-languages": (
         "mosaico-ui",
         "新建一款有菜单、首次设置和错误提示的天气钟。用户未指定语言。请给出界面语言范围。",

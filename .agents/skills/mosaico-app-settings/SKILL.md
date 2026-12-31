@@ -10,6 +10,24 @@ description: >
 
 # Mosaico Application Settings
 
+## Settings entry in the design brief
+
+Keep working entry points and any established language picker. Agree on one
+route and Back behavior with the UI or game brief. For new navigation prefer
+a gear for utilities, a hinted top swipe for clocks and full-screen apps,
+Pause → Settings for games, a camera toolbar gear or a compact sheet for
+minimal apps. Avoid conflicting gestures. In Vibe consult
+`docs/vibe-settings.md#settings-entry-for-the-design-brief` and
+`python mosaico.py project settings-plan --help` when available.
+
+Default to Settings → App settings → Language, or a compact language sheet
+when it is the only choice. Include Follow system where supported. Keep the
+selection app-local. Use one Scan to configure action only for enrollment.
+Keep the existing network owner and confirmation flow. Back must preserve
+state. Do not create a portal or empty menu for an offline app.
+
+## Phone enrollment
+
 For a new GSP app requiring QR service-key setup on trusted Wi-Fi, check
 `python mosaico.py project init --help` and prefer
 `python mosaico.py project init <name> --phone-setup` when supported.

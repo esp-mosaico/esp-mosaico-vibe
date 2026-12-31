@@ -44,6 +44,10 @@ concise **editable game brief** (`docs/development-workflow.md`). For new games,
 ports, full rebuilds and UI redesigns, keep all original languages and add
 Simplified Chinese and English by default for menus, HUD, pause and results.
 Keep existing languages for minor fixes, added screens and release-only work.
+Include the settings entry in the first game brief. Keep established controls.
+For a new entry prefer Pause → Settings, or Main menu → Settings. Put the
+language selector there and omit empty sections. Avoid gameplay swipes and
+keep the game paused on Back until Resume. Verify score and level survive.
 Preserve the existing startup and fallback choices. For new games follow the
 system preference by default. Add approved languages from the design brief and respect
 an explicit language set (`docs/localization.md`). Verify state retention,

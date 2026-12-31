@@ -139,3 +139,16 @@ def test_documented_product_calls_have_public_declarations():
             declarations.update(re.findall(r"\b(\w+)\s*\(", source))
     missing = {symbol: pages for symbol, pages in references.items() if symbol not in declarations}
     assert not missing, missing
+
+
+def test_settings_plan_from_workspace_before_scaffolding(tmp_path):
+    result = subprocess.run(
+        [sys.executable, ROOT / "mosaico.py", "--workspace", ROOT, "project", "settings-plan",
+         "--app-type", "clock", "--locale", "es", "--locale", "en", "--json"],
+        cwd=tmp_path, capture_output=True, text=True, check=True,
+    )
+    plan = json.loads(result.stdout)
+    assert plan["entry"] == "swipe-down"
+    assert plan["language"] == "settings/app-language"
+    assert plan["surface"] == "language-sheet"
+    assert not any(tmp_path.iterdir())

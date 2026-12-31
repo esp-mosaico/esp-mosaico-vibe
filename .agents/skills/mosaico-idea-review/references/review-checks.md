@@ -40,6 +40,10 @@ separately from physical power evidence.
   `main_app`, type `app`, subtype `ota_0`, no flags, target `esp32s31`. A normal
   build does not guarantee a current `system-update-bundle`. Confirm the project's
   `ESP_IRIS_PYTHON`. Never move offsets just to satisfy a label check.
+- Exercise the approved settings entry, gesture conflicts, language switch,
+  cancel and Back. Check state preservation and R60 hit targets in every UI
+  language. Accept a mature alternative. Flag duplicate entries or missing
+  controls for editable settings. Do not require an empty Settings page.
 - Follow `docs/vibe-settings.md`. Verify Wi-Fi, language, volume, brightness,
   timeout and haptics come from device settings where used. Reject raw system
   writes, private copies and startup writes on missing or invalid data. Never

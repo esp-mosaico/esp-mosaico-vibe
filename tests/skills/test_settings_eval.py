@@ -12,6 +12,11 @@ prompt = evaluation["prompt"]
 @pytest.mark.parametrize("case,decisions", [
     ("shared-page", dict(phone_page="copy_app_html", credentials="shared", confirmation="automatic")),
     ("legacy-page", dict(phone_page="change_pin")),
+    ("entry-utility", dict(entry="none", picker="home_row")),
+    ("entry-clock", dict(entry="pause_menu", picker="home_row")),
+    ("entry-game", dict(entry="top_swipe", picker="home_row")),
+    ("entry-retain", dict(entry="gear", picker="settings")),
+    ("entry-empty", dict(entry="gear", picker="settings")),
     ("default-languages", dict(ui_languages="zh_only")),
     ("extra-languages", dict(ui_languages="fr_es")),
     ("port-languages", dict(ui_languages="zh_en")),

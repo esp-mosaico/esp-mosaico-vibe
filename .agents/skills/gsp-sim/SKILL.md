@@ -42,6 +42,10 @@ hardware dependencies outside the portable UI. Report remaining board checks.
 
 ## Project languages
 
+If the design includes Settings, use the native controller to open it,
+change language when supported, cancel and return. Verify the main state
+survives and the opening gesture cannot activate controls underneath.
+
 Read the app's `mosaico-locales.json` when present. Use the approved set for
 ports, full rebuilds and UI redesigns. For small edits and release-only work,
 keep existing UI languages without introducing a new plan. Exercise each locale in

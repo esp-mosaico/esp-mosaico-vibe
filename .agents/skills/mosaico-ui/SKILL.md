@@ -2,7 +2,7 @@
 name: mosaico-ui
 description: >
   Design or change native device screens and interactions (界面、天气时钟、设计稿、增加中英文切换).
-  Includes settings layout (设置页、Wi-Fi 列表), navigation and implementing approved
+  Includes settings layout (设置页、设置入口、Wi-Fi 列表), navigation and implementing approved
   device references. Excludes persistence policy, credential lifecycle design, web-only work, game
   mechanics, read-only review, frame profiling and board faults.
 ---
@@ -117,6 +117,17 @@ early rendered mockup of the complete primary screen at the target size paired
 with a concise **editable design brief** (`docs/development-workflow.md`) that
 the user can modify item by item:
 
+- **Settings entry** — Show the route in this first brief and mockup. Keep
+  a mature existing entry or approved direct picker. For new navigation
+  prefer a top-right gear in utilities, a top swipe in clocks and full-screen
+  apps, a floating toolbar gear for cameras, or a compact sheet in minimal
+  apps. Give hidden gestures a visible cue and use a visible alternative
+  when gestures conflict. Place Language inside Settings by default, not
+  across the home screen. With only a language choice open a lightweight
+  sheet. Omit empty settings. Show what Back restores and keep touch targets
+  inside R60. See `docs/vibe-settings.md#settings-entry-for-the-design-brief`
+  or use `python mosaico.py project settings-plan --app-type utility --json`
+  with the actual type and options when available.
 - **Battery notices** — On battery-powered Ideas keep the device guard and
   display its state above normal content, including settings. Show a brief
   20% charge prompt and a non-dismissible 5% shutdown countdown. Wake a
@@ -253,6 +264,7 @@ For substantial changes, inventory original languages first. Run
 `--scope port` and repeat `--original-locale` for each pre-edit language.
 Use `--plan-only` for design, then repeat without it for acceptance.
 For small edits or release-only work do not add languages or create a plan.
+Apply the following design guidance only when setting the language scope:
 For a new design, propose the requester's language for the mockup and UI.
 Confirm separate listing and media languages in the brief, e.g.
 `publication_locale: en`, `media_locale: es` for Spanish speakers. Confirm once with the design, then persist `mosaico-locales.json`

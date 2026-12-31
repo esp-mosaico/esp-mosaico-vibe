@@ -138,6 +138,14 @@ messages. Neither default nor fallback may name an unsupported app language.
 Use short BCP 47 tags, optionally with script, region or variants. Reuse the
 plan at every stage. Existing projects without this file remain supported.
 
+## Where to switch languages
+
+Use the [approved settings entry](vibe-settings.md#settings-entry-for-the-design-brief).
+For a new multilingual UI put Language in App settings by default. When it
+is the only preference, the gear may open a small Language sheet. Retain
+an established picker unless asked to move it. Check switching during use
+and returning without resetting state or changing system preferences.
+
 ## Acceptance evidence
 
 Run the real controller and save at least the home and a meaningful second

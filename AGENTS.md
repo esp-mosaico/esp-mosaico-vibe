@@ -161,6 +161,9 @@ For review plus release, hand off the project revision and evidence.
   even for offline games and apps without a battery indicator.
 - For networked apps default to [Vibe Mode configuration](docs/vibe-settings.md).
   Reuse the template adapter and keep offline apps independent of Wi-Fi.
+- Include the [settings entry](docs/vibe-settings.md#settings-entry-for-the-design-brief)
+  in the first design brief. Reuse established navigation, put new language
+  controls in Settings and omit empty menus. Keep UI or game design primary.
 - Apply the [settings screen checklist](docs/vibe-settings.md#settings-screen-checklist)
   when designing, implementing or reviewing settings. Use the routing table
   above to distinguish layout, behavior and review.

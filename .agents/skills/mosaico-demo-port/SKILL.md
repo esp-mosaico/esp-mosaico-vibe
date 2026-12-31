@@ -42,6 +42,9 @@ requested deliverable. A port alone does not authorize board writes or publishin
   external ROMs, servers or API keys are absent, and replace third-party brand
   names or copyrighted assets unless rights are confirmed. Reuse an approved
   design. Keep an unknown dependency visible in the report.
+- Record the original settings entry, language picker and Back behavior in
+  the port brief. Keep mature navigation. If missing and needed, choose the
+  type-specific entry in `docs/vibe-settings.md` and put Language inside it.
 - When mapping settings, use `docs/vibe-settings.md#settings-screen-checklist` if available.
   Preserve custom fields. Map device preferences to supported platform controls
   and verify the new navigation against the source.

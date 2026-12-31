@@ -110,6 +110,55 @@ private storage, receipt and shutdown. Test expiry and rejected writes. Check
 the same profile in the app. The example alone proves neither board integration
 nor service connectivity.
 
+## Settings entry for the design brief
+
+Before drawing a new screen, inspect the app's current controls and gestures.
+An established, usable entry or user-approved layout takes priority, including
+an existing language picker. Preserve its behavior, visual style and location.
+Do not add a second gear, swipe or menu just to follow a recommendation.
+For small edits, reviews and release-only work, leave navigation alone.
+
+For new navigation, include a discoverable entry whenever there are editable
+preferences, a language choice or phone setup. A visible hint or first-use
+cue must explain gesture-only entry. Keep the whole target in the 480×480 R60
+safe area. Use an alternative only where it fits existing controls.
+
+| App type | Preferred entry | Alternative |
+| --- | --- | --- |
+| Utility (`utility`) | Top-right Settings gear | Swipe down from the top |
+| Desk clock (`clock`) | Swipe down from the top | Tap to reveal a gear |
+| Full-screen animation or pet (`fullscreen`) | Swipe down from the top | Long press unused space |
+| Game (`game`) | Pause menu → Settings | Main menu → Settings |
+| Camera (`camera`) | Gear on the floating toolbar | Swipe down from the top |
+| Minimal utility (`minimal`) | Compact button opening a sheet | Swipe down from the top |
+
+If a gesture conflicts with play, touch actions, scrolling, camera controls
+or system gestures, prefer a visible control. Do not cover capture indicators.
+For games, keep gameplay paused until the user explicitly resumes.
+
+Default to **Settings → App settings → Language**. When language is the only
+choice, open a compact Language sheet directly from the settings entry.
+Use native language names and offer Follow system where supported. Keep an
+app-only selection local. Changing the device language is a separate explicit
+system action. Avoid a permanent row of language buttons on the main screen.
+An offline app needs no portal just to switch languages. Without configurable
+options or a language choice, omit Settings entirely.
+
+From Vibe, preview the recommendation without creating an app or writing files:
+
+```sh
+python mosaico.py project settings-plan --app-type clock --locale es --locale en --locale zh-CN --json
+python mosaico.py project settings-plan --app-type game --has-settings --existing-entry --json
+```
+
+Pass `--project PATH` to read the app language plan, or repeat `--locale` for
+the approved UI languages. Inspect the existing app before choosing
+`--existing-entry`. The planner does not infer navigation from source code.
+Use `--has-settings` for preferences beyond language, `--phone-setup` for a
+single Scan to configure action, `--text-free` for a UI without text and
+`--gesture-conflict` to avoid gesture shortcuts. These flags only describe
+the brief. They do not implement the screen or enable a service.
+
 ## Settings screen checklist
 
 Apply the relevant rows when creating or changing settings. Leave offline Ideas
@@ -118,7 +167,8 @@ fields, artwork and engine. A user-approved layout takes precedence.
 
 | Surface | Default interaction | Check before delivery |
 | --- | --- | --- |
-| Settings home | Back and title, one **Scan to configure** action if needed, then **App settings** and **System settings**. Group only controls the app uses. | Tap each row and return. Keep the footer free of old notices and maintenance buttons. For standard Vibe devices document holding AI during power-on. Preserve any required in-app exit. |
+| Settings entry | Use the approved route and hint. | Open, cancel, reopen, change language and go Back. Verify focus, counter, game progress and timer policy. Check for accidental triggers and touch-through. |
+| Settings home | Back and title, one **Scan to configure** action if needed, then **App settings** and **System settings**. Group only controls the app uses. | Tap each row and return. Keep the footer free of old notices and maintenance buttons. Document the verified [physical entry](device-operations.md#physical-entry) separately. Preserve any required in-app exit. |
 | App settings | Put service status, account actions and business preferences here. Guide a missing key to the same setup entry. | Distinguish missing authorization from offline Wi-Fi. Never reveal a stored credential or start a paid service automatically. |
 | System settings | Show supported device controls such as Wi-Fi, volume and language. State the scope before changing shared data. | Test an explicit save, failure and reopening. Missing values fall back in RAM. If the shared writer is supported, commit a changed volume once on slider release. |
 | Wi-Fi editor | Pin the connected SSID once. Sort nearby networks by signal. Show security, signal and a row affordance. Refresh and manual entry remain accessible. | Scroll past one screen. Verify a long SSID, empty scan, masked entry, open-network confirmation, failed join and confirmed forget in details. Preserve other networks and keys. |
