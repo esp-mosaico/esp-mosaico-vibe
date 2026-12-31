@@ -149,3 +149,23 @@ Chinese/English `16:9` demo MP4s in the web gallery after the static cover) live
 and [demo video guide](../.agents/skills/mosaico-ideas-release/references/demo-video-guide.md).
 Review screenshots and metadata for private data, verify playback in the saved draft,
 and for smaller updates reuse accurate material.
+
+## Multilingual publication
+
+Use the [approved language plan](localization.md#project-language-plan) and
+[acceptance evidence](localization.md#acceptance-evidence).
+Use a single source language for summary, listing body, captions and change
+notes. Keep the product name when it is a brand. Use `publication_locale`
+for text and `media_locale` for captures, cover and single-language video.
+Describe the actual UI language in the listing. Avoid text-heavy covers.
+
+Under release/1, use Chinese or English standard sections. A third language
+such as `--language es` selects the English template without an extra section.
+No plan and no explicit language keeps the Chinese starter. Existing author
+files and optional extra sections are preserved. Never rewrite published copy
+or app languages automatically. Both launcher presentations remain required.
+
+The CLI sends one ZIP. These tags are local settings, not transport fields.
+The preview shell follows the device default. Do not infer a source locale
+or translation capability from the launcher, the channel or a translated GET.
+Only change this fallback after the server contract is confirmed and tested.

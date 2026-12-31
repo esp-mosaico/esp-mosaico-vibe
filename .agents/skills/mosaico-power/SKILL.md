@@ -83,3 +83,8 @@ For artifacts under DFS or a black screen after wake, follow the workspace's
 `docs/hardware-integration.md`. Without a board, review configuration and plan
 comparisons. Report actual current and panel stability only for observed hardware.
 Record supply, brightness, connectivity, sample interval and firmware revision.
+
+## Project languages
+
+For additional app languages in `mosaico-locales.json`, verify overlay behavior
+and disclose any English/Chinese-only battery messages separately.

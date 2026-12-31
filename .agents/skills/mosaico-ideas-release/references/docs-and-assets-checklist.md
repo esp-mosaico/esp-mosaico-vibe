@@ -180,7 +180,7 @@ Recommend a [demo video](demo-video-guide.md) for new or substantially changed
 experiences when no current clip exists. For bilingual apps, recommend **separate
 single-language Chinese and English 16:9 MP4s** (do not mix Chinese and English
 captions on the same frame); if uploading only one clip for a bilingual app,
-prefer English first (or Chinese only for Chinese-only apps). Skip repeat prompts
+prefer the agreed media language, or English if no plan exists and supported. Skip repeat prompts
 for small fixes. After an authorized draft upload, check project identity,
 version and actual media order. Use the gallery for video, normally after the
 first static cover (static cover in slot 1, video(s) in slot 2+).

@@ -54,3 +54,10 @@ checkout or infer shared behavior from an app-local value.
    steps, expectations, changes and remaining risks. Separate source inspection,
    host tests, simulation and hardware evidence. Hand off the revision and
    results if a release was also requested.
+
+## Project languages
+
+Read `mosaico-locales.json` and `locale-evidence.json` when present.
+Run `python mosaico.py project locale-check --project PATH --json` in Vibe.
+Compare the recorded language with actual screens and verify state retention,
+restart, missing glyphs and clipping. Compare captions with the actual UI and media_locale. A different publication_locale is permitted. Report incomplete evidence honestly.

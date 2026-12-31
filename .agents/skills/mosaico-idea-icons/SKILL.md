@@ -40,3 +40,8 @@ and verify the finished package.
 Use a stable lowercase slug independent of the cloud project ID. Integrate
 only when requested. Report the concept, accent, source, sizes and integration
 status with a side-by-side small preview.
+
+## Project languages
+
+Check the approved `mosaico-locales.json` before adding any lettering.
+Prefer a language-neutral symbol. Check glyphs and legibility at device size.

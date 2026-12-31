@@ -35,7 +35,7 @@ identified unsubmitted draft. No account login, upload or submission is part
 of this command. Do not manually chain the individual stages for this flow.
 
 1. On a new project the command creates missing starter files and stops.
-   Use `--language en` for English on the first run. **Read the generated
+   Read the project language plan first. Without a plan, `--language en` selects English and `--language es` also uses the English template. **Read the generated
    website/README.md before writing.** Keep its headings, table headers and
    required row labels exactly. Preserve existing files and user choices.
    If planning without command access read the actual language template in
@@ -167,3 +167,27 @@ on and release when Vibe Mode appears. Holding AI while powering on is an
 alternative. Check the installed bootloader or a verified in-app exit before
 claiming device verification. An app update alone does not establish the
 installed bootloader version. Boot selects ROM download mode.
+
+## Carry the design through release
+
+Read `mosaico-locales.json` and `locale-evidence.json` at the app root.
+Use one language for title (except brand names), summary, all eight standard
+sections, captions and changelog. Use `publication_locale` (zh-CN or en).
+For other audiences use English copy by default. Do not append a duplicate
+translation. Preserve existing content on updates and flag conflicts.
+
+Use `media_locale` independently for artwork, authentic UI captures and
+single-language video. Prefer minimal cover text. For example, an English
+listing can show Spanish UI with English captions identifying Spanish.
+Record actual per-file languages in `media_locales`. Explain any limited
+UI support. Never simulate translation by replacing text in screenshots.
+Never present unverified languages as tested. Refresh stale captions and
+credits after recapture. Disclose system overlays with narrower coverage.
+Keep the project root README in English, including language names (write
+"Simplified Chinese" there). Keep localized listing copy in website/README.md.
+Distinguish sim_bridge results from check_app tests and report exit errors.
+Run `project locale-check` for planned apps, then `project release-check`.
+Keep device/zh-CN and
+device/en only. Never upload the local plan or evidence as manifest fields.
+Review mismatches and check the final ZIP preview. Do not change an existing
+app's languages during a release-only task.

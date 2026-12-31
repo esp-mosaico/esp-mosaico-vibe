@@ -39,3 +39,11 @@ Confirm that the native backend ran and exercise a real callback with visible st
 change. Scene-only rendering cannot verify interactions or produce behavioral
 evidence. Check clicks, held input, counters and timers as applicable. Keep
 hardware dependencies outside the portable UI. Report remaining board checks.
+
+## Project languages
+
+Read the app's `mosaico-locales.json` before capturing. Exercise each locale in
+the running controller, capture home and action states under `preview/<tag>/`,
+and record the real locale and source in `locale-evidence.json` as specified
+in `docs/localization.md`. Inspect every label for missing characters and
+overflow. Repeat after a font or translation change. Select the verified `media_locale` captures for publication, independently of listing text.

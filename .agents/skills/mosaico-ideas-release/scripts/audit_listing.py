@@ -115,7 +115,7 @@ def publication_reminders(stage: str, kind: str | None, *, has_cover: bool = Fal
     if kind in ("new", "major"):
         reminders.append(
             "If no current demo exists, consider single-language 16:9 video(s) "
-            "(English and/or Chinese MP4, never mixed captions on one frame) in the web gallery after the static cover."
+            "(MP4 in the agreed media language, e.g. English, Chinese or Spanish, never mixed captions on one frame) in the web gallery after the static cover."
         )
     elif kind == "patch":
         reminders.append("Reuse accurate listing material and review changed assets, credits and release notes.")

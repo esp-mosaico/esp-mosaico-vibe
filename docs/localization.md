@@ -10,7 +10,7 @@ errors, menus, HUD and results. Text-free screens need no artificial labels.
 For a scoped change to an existing app, preserve supported languages and
 report gaps outside scope. Honor an explicit request for a different set.
 
-Add other languages only on request. For example, “add French and Spanish”
+Add other languages on request or as part of the approved design. For example, “add French and Spanish”
 means `zh-CN`, `en`, `fr` and `es` unless the user narrows the scope.
 Verify accents, punctuation, plural forms, formatted values and long labels.
 Use the device language by default. Keep `sysmeta/vibe_prefs/lang` strictly `1`
@@ -21,7 +21,8 @@ adapter's supported values (such as a trilingual `zh-CN`/`en`/`es` or bilingual
 
 - Store only an optional app-local `locale_override` in the app's own `nvs`
   namespace (empty or absent means **Follow system**).
-- When following the system, read `mosaico_system_language_read()`: use that
+- For a confirmed app-specific startup language, distinguish first use from
+  a saved Follow system choice. When following the system, read `mosaico_system_language_read()`: use that
   language if the app supports it, or fall back in RAM to the app's documented
   default locale without modifying `vibe_prefs/lang`.
 - Selecting a non-system locale writes only `locale_override` (labelled as
@@ -63,3 +64,80 @@ Exercise both directions, selection of the current language, failed saves,
 restart and a later system language change. A request to **check** localization
 ends with findings. A request to **add** localization changes the running app,
 independently of listing translation.
+
+## Project language plan
+
+When the requester uses a third language, reply in that language and propose it
+for the mockup and app alongside the usual Chinese and English UI.
+Agree separately on listing text and media languages. For a Spanish audience
+propose English copy and authentic Spanish UI captures.
+Confirm this **once in the editable design brief**. A conversation language
+alone does not change an existing product. If the user delegates the design,
+state the choices and proceed. Show the primary mockup in the design language.
+Keep translated labels out of fixed backgrounds. Save the approved values in
+`mosaico-locales.json` at the app root before implementation. For example:
+
+```json
+{
+  "design_locale": "es",
+  "app_locales": ["zh-CN", "en", "es"],
+  "default_locale": "es",
+  "fallback_locale": "en",
+  "publication_locale": "en",
+  "media_locale": "es"
+}
+```
+
+Use `publication_locale` for the single source language of the website text.
+Use `media_locale` for the cover, UI captures and demo. Record what each file
+actually shows in `media_locales`. Older plans without `media_locale` inherit
+the original publication tag for assets, even if the copy falls back to English.
+These settings do not change the launcher. Implement the
+confirmed initial choice in the controller. Prefer Follow system unless the
+brief specifies an app default for first use. Distinguish that first use from
+an explicit Follow system choice on the next boot. Use the fallback for missing
+messages. Neither default nor fallback may name an unsupported app language.
+Use short BCP 47 tags, optionally with script, region or variants. Reuse the
+plan at every stage. Existing projects without this file remain supported.
+
+## Acceptance evidence
+
+Run the real controller and save at least the home and a meaningful second
+state per language. Use the simulated language selector or the device settings,
+never translate a captured image. Compare each against the confirmed design.
+Record the following in `locale-evidence.json` beside the plan. This fragment
+shows one language. Include an entry for **every** approved UI language.
+
+```json
+{
+  "languages": {
+    "es": {
+      "source": "simulator",
+      "screens": ["preview/es/home.png", "preview/es/full.png"],
+      "fonts": {"components/app_hello/ui/fonts/UI.otf": "Aforo Entrada Salida ¡Completo! 0123456789 /"},
+      "layout_ok": true,
+      "switch_ok": true,
+      "restart_ok": false
+    }
+  },
+  "media_locales": {"website/covers/hero.png": "es", "website/resources/home.png": "es"}
+}
+```
+
+Supply actual characters per final font file (including spaces, accents,
+punctuation, numerals and every reachable string). Use `"text_free": true`
+only for screens without any text. Verify the GSP baked charset too. The
+check also reads literal text and explicit `font_charset` values in GSP
+`components/*/ui/main.json`. Font coverage alone cannot detect clipping,
+shaping or a missing glyph
+in a rendered atlas. Inspect screenshots, dialogs, errors, settings and alerts.
+Record only observed checks. Unknown restart or switching behavior needs review.
+Use `und` for language-neutral artwork. Record actual UI languages independently
+from launcher translations. Preserve evidence locally, outside the release ZIP.
+
+Run `python mosaico.py project locale-check --project projects/my_app --json`.
+Fix missing captures, glyphs and layout failures, regenerate affected assets
+and repeat. The offline release check repeats these checks for planned apps.
+Compare the actual launch and action captures with the media locale.
+A mismatch needs review and an accurate caption, not a fabricated image.
+If low-battery overlays use only English and Chinese, disclose this limitation.

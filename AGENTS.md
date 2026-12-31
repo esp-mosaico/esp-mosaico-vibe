@@ -147,7 +147,10 @@ For review plus release, hand off the project revision and evidence.
 - For new Ideas with user-facing text, include Simplified Chinese and English
   in the design, implementation and acceptance checks without waiting for a
   language request. Add other languages only when requested. Respect explicit
-  scope changes. Follow [localization](docs/localization.md) and avoid claiming
+  scope changes. For other conversation languages propose the UI, initial
+  language, fallback, mockup, listing text and media languages in one design decision.
+  Save the agreed app-local `mosaico-locales.json` and reuse it through release.
+  Follow [localization](docs/localization.md) and avoid claiming
   runtime support from listing translations or a language getter.
 - Follow [hardware integration](docs/hardware-integration.md) and use the pinned BSP.
 - Every battery-powered Idea must handle low charge and protective shutdown

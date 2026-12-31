@@ -42,7 +42,7 @@ separate Python or browser renderer. Inspect real APIs before implementation.
 Confirm unsettled visuals and interactions before implementing them with a
 concise **editable game brief** (`docs/development-workflow.md`). Build and test
 Simplified Chinese and English by default for menus, HUD, pause and results.
-Follow the system preference. Add other languages only on request and respect
+Follow the system preference. Add approved languages from the design brief and respect
 an explicit language set (`docs/localization.md`). Verify state retention,
 `480×480` `R60` corner clearance, single-board or missing-module fallback when multi-board magnetic
 links or expansion controllers are optional, pause/exit path back to Vibe Mode
@@ -95,3 +95,9 @@ For ESP32-S31 firmware builds, set `IDF_PATH` (or pass `--idf-path`) to a
 compatible ESP-IDF checkout (`>=6.2`, see `AGENTS.md`) before running `python mosaico.py game build --project projects/<name>`.
 To build an `.irisfw` bundle offline without flashing a board, pass `--target iris`
 and verify the resulting bundle version against `CMakeLists.txt`.
+
+## Project languages
+
+Include menu, HUD, pause and results in the project language plan
+(`mosaico-locales.json`, see `docs/localization.md`). Confirm the design
+and separate publication text and media languages with the game brief and verify each supported UI.

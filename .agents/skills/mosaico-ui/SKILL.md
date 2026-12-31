@@ -241,3 +241,12 @@ persist only intentional, supported device-wide edits.
   rather than substituting the concept image for the working UI.
 - Use a compatible build environment per AGENTS.md and update documentation for separately packaged
   scenes, fonts, and images so device checks cannot silently use stale assets.
+
+## Project languages
+
+For a third conversation language propose it for the mockup and app UI.
+Confirm separate listing and media languages in the brief, e.g.
+`publication_locale: en`, `media_locale: es` for Spanish speakers. Confirm once with the design, then persist `mosaico-locales.json`
+as in `docs/localization.md`. Reuse it for implementation and acceptance.
+Check the actual font cmap including ASCII, accents and punctuation.
+Do not rely on Droid Sans Fallback alone for Latin labels.
